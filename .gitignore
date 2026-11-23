@@ -1,0 +1,44 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python virtual environment and caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Databases (rebuilt from the generator; never committed) ---
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+data/*.db
+
+# --- Local run output ---
+logs/
+traces/*.jsonl
+.streamlit/secrets.toml
+
+# --- n8n local data (contains credentials) ---
+.n8n/
+n8n/.n8n/
+
+# --- Private working notes (job-search context; keep local, see PLAN.md decision D1) ---
+CLAUDE.md
+docs/flagship-main.md
+docs/flagship-deep-dive.md
+private/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

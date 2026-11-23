@@ -1,0 +1,26 @@
+# Merchant Dispute and Complaint Desk - Python dependencies (Python 3.12)
+# Exact installed versions are recorded in requirements.lock.txt after each install.
+
+# AI and agent
+anthropic>=0.40          # Claude API: triage agent, LLM judge, model comparison
+mcp>=1.2                 # Python MCP SDK: exposes desk tools (get_mandate, check_deadline, ...)
+
+# API layer (webhooks, OpenAPI file, Postman target, n8n target)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+httpx>=0.27              # API tests and the n8n/Postman smoke checks
+
+# UI and analysis
+streamlit>=1.38          # case queue, approval queue, scorecard, dashboard
+pandas>=2.2
+plotly>=5.22             # funnel and scorecard charts
+
+# Retrieval (rules corpus)
+rank-bm25>=0.2.2         # chunked keyword retrieval baseline (no embeddings API needed)
+
+# Data, config, tests
+faker>=26.0              # synthetic, fictional data only
+pyyaml>=6.0              # autonomy policy file
+python-dotenv>=1.0       # reads .env without printing the key
+pytest>=8.2              # eval runner and refusal tests
