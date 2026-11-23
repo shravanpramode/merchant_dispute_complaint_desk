@@ -1,0 +1,163 @@
+# Decision Notes (research behind PLAN.md Part E)
+
+Prepared 24 Nov 2026. This file holds the reasoning and sources for each open decision, so every choice can be explained later. Numbers are labeled **verified** (checked against the primary text), **reported** (from a cited secondary source) or **modeled** (my assumption).
+
+> Prototype on synthetic data; no production users. Every rupee limit below is a design proposal for fictional merchants, not advice to any real business.
+
+---
+
+## D2. Refund approval bands
+
+### What the desk is deciding
+When the desk recommends a refund, someone must approve it before money moves (the autonomy ladder puts "trigger a refund" at **confirms first**). The question is **who approves, by amount**, and above what amount the desk is not allowed to act at all (**never**).
+
+### What the research found
+| Evidence | What it says | Label |
+|---|---|---|
+| RBI customer liability circular, RBI/2017-18/15, 6 Jul 2017 | Banks cap a customer's loss on an unauthorized electronic payment at **₹5,000** (basic accounts), **₹10,000** (most savings accounts and cards up to ₹5 lakh limit) or **₹25,000** (other current accounts, cards above ₹5 lakh). Zero liability if reported within 3 working days. The regulator itself treats these three amounts as risk tiers. | verified |
+| NPCI UPI Circle | A person can fully delegate UPI payments up to **₹5,000 per payment**. NPCI treats ₹5,000 as a safe "act without asking" ceiling. | verified (NPCI press release) |
+| UPI AutoPay without extra authentication | Up to **₹15,000** per debit (₹1 lakh for insurance, mutual funds, card bills). | reported, ⚠️ verify |
+| UPI per-payment limit for most merchant payments | **₹1 lakh** standard (some categories higher). | reported, ⚠️ verify |
+| Worldline India Digital Payments Report, calendar 2025 | Average UPI merchant payment (P2M) ticket **₹592**; all UPI ₹1,314. | reported |
+| Checkout.com dashboard "refund approval rules" | A PSP lets merchants set an amount threshold; any refund at or above it needs an approver, and **a user cannot approve their own request**. Requests expire after a week. | reported (PSP docs) |
+| Support refund-matrix guides (eesel.ai and others) | Common pattern: agents approve small refunds, team leads a middle band, managers or finance the large or off-policy ones. **Don't set the first threshold too low**: a manager's time on a tiny refund costs more than the refund. | reported (vendor blogs) |
+| Mastercard and Javelin, "true cost of a chargeback" (2025–26) | Merchants spend about **US$82 in internal cost per chargeback** (global average, US-weighted). | reported |
+
+### Proposed bands (modeled; set per merchant in `policy/autonomy.yaml`)
+| Band | Refund amount per case | Who approves | Why this line |
+|---|---|---|---|
+| R1 | up to ₹5,000 | Any ops agent, one click (not the person who raised it) | Covers about 8× the average UPI merchant payment, so nearly all everyday orders. Matches RBI's lowest liability tier and NPCI's UPI Circle delegation ceiling. |
+| R2 | ₹5,001 to ₹25,000 | Team lead | Up to RBI's highest liability tier. Includes AutoPay's ₹15,000 and Reserve Pay's ₹10,000 limits, so most mandate complaints land here. |
+| R3 | ₹25,001 to ₹1,00,000 | Two people (maker-checker: ops lead plus finance or risk) | Electronics-sized orders. The two-person check is standard for higher-value money movement. ₹1 lakh is the usual UPI per-payment ceiling. |
+| R4 | above ₹1,00,000 | **Never** through the desk | The desk builds the evidence pack and hands the case to finance outside the desk. |
+
+**Rules that apply at every amount (enforced in code):**
+1. No self-approval: the requester can never approve their own refund (the Checkout.com pattern).
+2. Fraud-lane cases (type D) never get a refund decision from the desk; they go to the risk team.
+3. A refund can never exceed the captured amount minus earlier refunds, and repeat clicks are blocked by an idempotency key (a unique request ID that stops one refund being paid twice).
+4. Repeat-refund check: more than 2 refunds to the same customer token within 30 days moves the case up one band (modeled).
+5. Daily cap per approver of ₹2,00,000 (modeled); beyond it, the case escalates.
+
+**Accept-or-fight floor (modeled):** for a card chargeback, the desk compares *(chance of winning × amount)* against an assumed handling cost of ₹750 per case (about one hour of an ops analyst's time, an India assumption, much lower than the US$82 global figure). Below that line it recommends ACCEPT, unless the case looks like abuse. Win chances per case type start as assumptions and get replaced by measured rates on synthetic data.
+
+**What this changes from the first draft:** the earlier D2 said "never above ₹25,000". That would block normal refunds for the electronics merchant persona. Four bands let the demo show single approval, team-lead approval and maker-checker.
+
+**Later, not in the MVP:** an "acts alone" auto-refund band (for example up to ₹500) could unlock only after the eval scorecard proves the recommendation is reliable. That is the "graduation" idea in the PRD.
+
+---
+
+## D4. Card dispute deadlines (researched and verified)
+
+### Verified against Visa's own rules
+Source: *Visa Core Rules and Visa Product and Service Rules*, edition 24 October 2026 (the public rulebook, 936 pages), chapter 11.
+
+| Step | Visa time limit | Where |
+|---|---|---|
+| Customer's bank raises a 10.4 card-absent fraud dispute | 120 calendar days from the transaction processing date | ID# 0030255 |
+| Customer's bank raises a 13.3 not-as-described dispute | 120 days from processing date or from receipt of goods/services (max 540); must first wait 15 days after the return or cancellation | ID# 0030328 |
+| Merchant's bank (acquirer) answers a category 12 or 13 dispute with evidence ("Dispute Response") | **30 calendar days** from the dispute processing date | Table 11-3 |
+| Fraud and authorization disputes (categories 10 and 11) | No Dispute Response step. The acquirer answers with a **pre-arbitration attempt within 30 calendar days** of the dispute processing date; the issuer then has 30 days; arbitration within 10 days | Table 11-2 |
+| Day counting | The processing date of the earlier event does not count as a day | ID# 0030211 |
+
+### Reported, not yet verified
+- **Mastercard** 4837 and 4853: chargeback within 120 days; the merchant side answers ("second presentment") within about 45 days. Mastercard's own Chargeback Guide refuses automated downloads, so this stays ⚠️ until the PDF is saved by hand into `docs/sources/` and checked.
+- **RuPay** (India's domestic card network): not researched yet; stays ⚠️ and uses the PSP notice only.
+
+### Why the PSP notice still governs
+The 30 days belong to the acquirer, not the merchant. The acquirer needs time to review, so the PSP gives the merchant a shorter window. Adyen's published timeframes give merchants **9 or 18 days** for Visa disputes and 40 for Mastercard. Razorpay shows a per-dispute deadline and, for some international stages, as little as T+2 business days.
+
+### Decision
+1. The governing clock for a card case is the **respond-by date on the PSP notice** (stored per case, never computed by the AI).
+2. Code also checks that date against the verified **network outer limit** (Visa: 30 days). If the notice date is later than the network limit, or missing, the case is flagged red for a human. The desk never guesses a deadline.
+3. Each fictional PSP in the synthetic data gets a contract SLA (for example 7 or 10 days), labeled **modeled**.
+4. New finding for the agent module: Visa's Compelling Evidence rules for 10.4 now accept a matching **login ID at an agentic payment provider** as one of the matching data points. The evidence builder will capture the agent platform login ID for agent payments. (This is the 24 Oct 2026 text; it partly answers the "agent traffic lacks matching device data" problem.)
+5. Visa rule 4.1.23.10 (cardholder responsible for an agentic payment provider's actions) and 4.1.23.11 (Visa can disqualify a provider) are now **verified**. Section 11 has no separate dispute condition for agent payments.
+
+---
+
+## D7. Comparing AI models
+
+**Where it sits in the flow:** the triage agent step: read the complaint, classify the case, call the tools, draft the evidence pack and explanation. Code still sets clocks and permissions, so a weaker model can be wrong about wording or category, never about a deadline.
+
+**What it is:** an offline bench test. Every model answers the same 60 golden-set cases, and we score accuracy, cost per case and time per case. It is **not an A/B test**: an A/B test splits real users between two versions and watches what they do. We have no users. The metrics module includes one written A/B design for the future (for example, AI-drafted evidence pack versus manual drafting, measured on time to respond and win rate).
+
+**Price per million tokens (Anthropic list price, Nov 2026):**
+
+| Model | Input | Output | Modeled cost per case (≈20k input, 3k output) | 60 cases |
+|---|---|---|---|---|
+| Claude Haiku 5.5 | $0.10 | $0.50 | ≈ $0.004 | ≈ $0.25 |
+| Claude Sonnet 5.5 | $2.00 | $10.00 | ≈ $0.07 | ≈ $4.20 |
+| Claude Opus 5.5 | $4.00 | $20.00 | ≈ $0.14 | ≈ $8.40 (or ≈ $2.80 on a 20-case slice) |
+
+**Options:**
+- A. Haiku 5.5 vs Sonnet 5.5 only.
+- B. **Haiku 5.5 vs Sonnet 5.5 on all 60, plus Opus 5.5 on a 20-case slice as the quality ceiling; code written so another vendor's model can be plugged in later.** (Recommended)
+- C. B plus Google Gemini and OpenAI GPT now. It needs two more API keys and accounts (Gemini has a free tier; OpenAI needs prepaid credit), and each vendor handles tool calls differently, so about 2 extra hours.
+
+**Routing rule (decided after the comparison):** easy, rules-heavy types (A, B, J) go to the cheapest model that matches the strong model's accuracy on them; ambiguous types (C, D, I) go to the stronger model. The real rule comes from measured numbers on Day 2.
+
+---
+
+## D8 and D9. Retrieval, UI, database and hosting
+
+### What the HelloPM guides recommend
+- **Retrieval:** hybrid search, scored as 0.7 × meaning match (embeddings) + 0.3 × keyword match. Chunks of 500 characters with 100 overlapping. Top 3–5 chunks. "Answer only from context". Forced citations. A confidence label (Explicit / Implied / Not found). Low temperature for factual work.
+- **Shipping:** success means a deployed product with a **public URL**, a **separate landing page**, deployed on **Vercel**. Add a **Supabase** database once you need to store data.
+
+### D8 options (retrieval comparison)
+| Option | What it compares | Cost |
+|---|---|---|
+| A | Keyword (BM25) vs tree-style | Nothing extra |
+| B | HelloPM hybrid vs tree-style | One-time download of a small free embedding model (about 130 MB) |
+| **C (recommended)** | **Three-way: keyword only (the baseline) vs HelloPM hybrid (the industry standard) vs tree-style (reasoning over the document's table of contents; the newer "vectorless" approach)** | Same as B |
+
+Embeddings run locally with an open-source model, so there is no new account and no cost. Anthropic does not sell its own embedding model, and its recommended partner (Voyage AI) would need a new account.
+
+### D9 options (UI, database, hosting)
+Streamlit cannot run properly on Vercel. It keeps one live connection open for the whole visit, and Vercel closes such connections when a function reaches its time limit; Python WebSockets on Vercel are still in beta. Vercel also has no lasting disk, so SQLite cannot save approvals there. That is why Supabase matters for hosting.
+
+| Option | UI | Database | Hosting | Trade-off |
+|---|---|---|---|---|
+| A | Streamlit | SQLite | Streamlit Community Cloud | Fastest build. The app sleeps when idle (slow first load), looks like a data tool, and is acceptable but clumsy on phones. Doesn't use Vercel or Supabase. |
+| **B (recommended)** | **Next.js + Tailwind (React web app, mobile-first), with a separate landing page** | **SQLite locally for tests and evals; Supabase Postgres for the hosted demo** | **Vercel for both the web app and the FastAPI backend** | Always-on public link that works well on phone, tablet and desktop; matches the HelloPM shipping checklist and the tools already used for Glosilex. Costs about 3–4 more build hours and has more parts to set up. |
+| C | Streamlit for internal pages and Next.js for the public demo | Both | Both | Two UIs to maintain; not worth it in two days. |
+
+**Hosted demo safety (applies to B):** the public site runs in **replay mode** by default, showing saved AI results from eval runs, so strangers cannot spend Anthropic credit. A live AI run needs a demo passcode, and a "reset demo data" button restores the synthetic data. No login for the MVP, following the guide's "no auth for first version".
+
+---
+
+## D12. Calendar days and holidays (plain explanation)
+
+- A **calendar day** counts every day, Sundays and holidays included. A **working day** skips them.
+- The rules we use are written in calendar days. RBI's TAT circular says "T is the day of transaction and refers to the calendar date", and Visa's limits say "calendar days". So T+5 for a UPI payment made on Friday 25 Dec 2026 means Wednesday 30 Dec, even with Christmas and a weekend in between.
+- One rule we cite uses **working days**: RBI's customer-liability circular (3 and 7 working days, 10 working days for the shadow credit). It belongs to the bank's fraud process, and the desk only routes fraud cases to the risk team, so the desk shows it for information without running a clock on it.
+- **IST** (India Standard Time) means a payment at 11:30 pm counts as that day, never as the next day in another time zone.
+- **Not modeled yet:** bank holiday calendars, which differ by state. Any clock that would need them carries a ⚠️ note.
+
+---
+
+## D13. Spending limit (plain explanation)
+
+Using the Claude API is pay-as-you-go: each call costs a small amount based on the length of the question and the answer (see D7). A spending limit works like a prepaid recharge with a cap. In the Anthropic Console you add some credit, set a monthly limit and turn on an email alert. If the limit is reached, calls stop working, so a bug that loops can never run up a surprise bill.
+
+- **Suggested:** US$20 monthly limit, alert at US$10.
+- **Modeled spend for the whole sprint:** about US$8–15. Most of it goes to the Day 2 model comparison and the judge, plus a few re-runs.
+- The desk also records the cost of every AI call, so the scorecard shows **measured** cost per case.
+- Only you set this up in the Console; I never handle payment details.
+
+---
+
+## Sources
+- Visa Core Rules and Visa Product and Service Rules, 24 Oct 2026: https://usa.visa.com/dam/VCOM/download/about-visa/visa-rules-public.pdf
+- Adyen, dispute timeframes: https://docs.adyen.com/risk-management/understanding-disputes/dispute-timeframes
+- Razorpay disputes docs and dispute guide: https://razorpay.com/docs/payments/disputes/ and https://razorpay.com/dispute-guide/
+- Mastercard Chargeback Guide (blocked for automated reading; manual download pending): https://www.mastercard.us/content/dam/mccom/en-us/documents/rules/chargeback-guide.pdf
+- Chargebacks911, Mastercard chargeback time limits (reported): https://chargebacks911.com/mastercard-chargeback-time-limit/
+- RBI, Limiting Liability of Customers in Unauthorised Electronic Banking Transactions, 6 Jul 2017: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040&Mode=0
+- RBI, TAT for failed transactions, 20 Sep 2019: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11693
+- Worldline, India Digital Payments Report, calendar 2025 in review: https://worldline.com/en-in/home/main-navigation/resources/reports-and-insights/2025/india-digital-payment-report-calendar-year-2025-in-review
+- Checkout.com, configure account rules (refund approvals): https://www.checkout.com/docs/business-operations/use-the-dashboard/configure-account-rules
+- eesel.ai, support refund approval matrix: https://www.eesel.ai/blog/support-refund-approval-matrix
+- Mastercard, "What's the true cost of a chargeback in 2025": https://mastercard.com/us/en/news-and-trends/Insights/2025/what-s-the-true-cost-of-a-chargeback-in-2025.html
+- Vercel, WebSocket support for Python Functions: https://vercel.com/changelog/websocket-support-is-now-available-for-python-functions ; FastAPI on Vercel: https://vercel.com/docs/frameworks/backend/fastapi
+- HelloPM Building Guide and Concept Guide (course material, private; not in the repo)

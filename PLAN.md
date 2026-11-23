@@ -600,10 +600,25 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 
 ---
 
-## PART E: DECISIONS (recommended options; you decide)
+## PART E: DECISIONS (status 24 Nov 2026; reasoning and sources in [docs/DECISIONS.md](docs/DECISIONS.md))
 
-| ID | Decision | Recommended | Alternative |
+| ID | Decision | Status | Current choice |
 |---|---|---|---|
+| D1 | Private files out of the repo | Pending your answer | `CLAUDE.md` and the two doc exports stay git-ignored (they include job-search material); the public repo carries the project content in brainstorm, PRD, PLAN |
+| D2 | Refund approval bands | Proposed, pending your answer | R1 up to ₹5,000 any agent; R2 to ₹25,000 team lead; R3 to ₹1,00,000 two-person; R4 above ₹1,00,000 never. No self-approval; fraud lane never refunds (modeled) |
+| D3 | Recommendation set (merchant's view) | **Approved** | REFUND / ACCEPT / FIGHT + ROUTE_TO_FRAUD + WAIT_AND_INFORM |
+| D4 | Card deadlines | **Researched** | PSP notice respond-by date governs; code checks it against the verified Visa outer limits (30 days); Mastercard and RuPay stay ⚠️ |
+| D5 | n8n hosting | Recommended | Local self-hosted n8n (free, no paid plan needed) |
+| D6 | API tool | **Approved** | Postman (existing account) + Newman |
+| D7 | Models compared | Proposed, pending your answer | Haiku 5.5 vs Sonnet 5.5 on 60 cases + Opus 5.5 on a 20-case slice; vendor-neutral adapter so Gemini or GPT can be added later |
+| D8 | Retrieval comparison | Proposed, pending your answer | Three-way: keyword (BM25) vs HelloPM hybrid (0.7 meaning + 0.3 keyword, local embeddings) vs tree-style |
+| D9 | UI, database, hosting | Proposed, pending your answer | Next.js + Tailwind on Vercel with a separate landing page; FastAPI on Vercel; SQLite locally, Supabase Postgres hosted; public demo in replay mode |
+| D10 | Golden set | **Approved** | 60 cases, 6 per type; you review all |
+| D11 | Pushing to GitHub | **Approved** | Push to the private repo after each block |
+| D12 | Calendar | Pending your answer | IST calendar days (matches RBI and Visa wording); holidays not modeled |
+| D13 | Spend limit | Pending your answer | US$20 monthly limit, alert at US$10 |
+
+---|---|---|---|
 | D1 | Keep `CLAUDE.md` and the two flagship doc exports out of the repo (they hold job-search notes) | **Yes: git-ignored, kept locally** (already set; reversible) | Commit them |
 | D2 | Refund limit beyond which a refund is "never" for the desk | **₹25,000 per case** (modeled) | ₹10,000 or ₹50,000 |
 | D3 | Recommendation set | **REFUND / ACCEPT / FIGHT + ROUTE_TO_FRAUD + WAIT_AND_INFORM** | Only the three |

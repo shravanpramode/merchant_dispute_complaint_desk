@@ -30,5 +30,12 @@ A running record of what was built, what I decided, and what confused me. It bec
 ### What confused me
 - (To fill in after reading the PRD and plan.)
 
+### Decision research (24 Nov, after first review)
+- Researched refund approval bands, card dispute deadlines, model comparison, retrieval and hosting. Full notes and sources: [docs/DECISIONS.md](docs/DECISIONS.md).
+- **Verified against Visa's own rulebook (24 Oct 2026 edition):** 120-day filing limits for 10.4 and 13.3; the acquirer's 30-day reply window; fraud disputes go straight to pre-arbitration; Visa's agent rules 4.1.23.10 and 4.1.23.11. New: Visa's compelling-evidence rule now accepts a login ID at an agentic payment provider as matching evidence, so the agent module should capture it.
+- **Verified against RBI's 2017 customer-liability circular:** ₹5,000 / ₹10,000 / ₹25,000 liability tiers. These became anchors for the proposed refund approval bands.
+- **Not verified:** Mastercard deadlines (Mastercard's PDF blocks automated download) and RuPay.
+- Approved: D3 (recommendation set, merchant's view), D6 (Postman with my existing account), D10 (60-case golden set), D11 (push after each block).
+
 ### Next
-- Wait for my "approved". Then Day 1, 10:30: rules table and synthetic data generator.
+- My answers on D1, D2, D7, D8, D9, D12, D13. Then Day 1, 10:30: rules table and synthetic data generator.

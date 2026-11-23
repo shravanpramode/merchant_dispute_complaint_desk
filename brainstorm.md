@@ -212,8 +212,17 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
 | R-UPI-CIRCLE | UPI Circle full delegation | ₹5,000/payment, ₹15,000/month | NPCI press release, GFF 2024 | ✅ |
 | R-VISA-VAMP | Visa dispute monitoring ratio | 1.5% from 1 Apr 2026 | Chargeflow (vendor) | ⚠️ |
 | R-MC-ECM | Mastercard Excessive Chargeback Merchant | 1.5%–2.99% | Chargeflow (vendor) | ⚠️ |
-| R-CARD-CODES | Reason codes 10.4, 13.3, 4837, 4853 | Labels only; **response deadlines not verified, not invented** | Scheme documents | ⚠️ |
-| R-VISA-AGENT | Visa Core Rules 4.1.23.10 / 4.1.23.11 on agentic payment providers | Cardholder responsible; Visa may disqualify a provider; no agent dispute procedure | Chargeflow | ⚠️ |
+| R-VISA-CODES | Visa dispute conditions 10.4 (Other Fraud, card-absent) and 13.3 (Not as Described or Defective) | Labels as named in the rules | Visa Core Rules and Visa Product and Service Rules, 24 Oct 2026 edition, sections 11.8.5 and 11.11.4 | ✅ |
+| R-VISA-104-FILE | Visa 10.4: how long the customer's bank has to raise the dispute | 120 calendar days from the transaction processing date | Same, ID# 0030255 | ✅ |
+| R-VISA-133-FILE | Visa 13.3: how long the customer's bank has to raise the dispute | 120 calendar days from processing date or from when goods/services were received (max 540 days); bank must first wait 15 days after the return or cancellation | Same, ID# 0030328 | ✅ |
+| R-VISA-RESP-1213 | Visa categories 12 and 13: merchant's bank (acquirer) replies with evidence ("Dispute Response") | 30 calendar days from the dispute processing date | Same, Table 11-3, ID# 0030213 | ✅ |
+| R-VISA-PREARB-1011 | Visa categories 10 and 11 (fraud, authorization): no "Dispute Response" step; the acquirer replies with a pre-arbitration attempt | 30 calendar days from the dispute processing date; issuer responds within 30; arbitration filing within 10 | Same, Table 11-2, ID# 0030212 | ✅ |
+| R-VISA-DAYCOUNT | How Visa counts days | The processing date of the earlier event is not counted as a day | Same, ID# 0030211 | ✅ |
+| R-PSP-NOTICE | The merchant's own deadline is the PSP notice's respond-by date, which is earlier than the network limit (e.g. one large PSP gives merchants 9 or 18 days for Visa) | Taken from each notice; never computed by the AI | Adyen dispute timeframes page (PSP doc) | ✅ reported |
+| R-MC-CODES | Mastercard 4837 (No Cardholder Authorization), 4853 (Cardholder Dispute): chargeback 120 days, second presentment about 45 days | Labels plus reported time frames | Third-party guides; Mastercard's own Chargeback Guide blocks automated download | ⚠️ |
+| R-VISA-AGENT | Visa Core Rules 4.1.23.10 / 4.1.23.11 on agentic payment providers | Cardholder is responsible for an agentic payment provider's actions "as if the Cardholder initiated the Transaction"; Visa may disqualify a provider. No separate dispute condition for agent payments in section 11 | Visa Core Rules, 24 Oct 2026, ID# 0031176, 0031177 | ✅ |
+| R-VISA-CE-AGENT | Compelling Evidence for 10.4 can match the login ID used at an agentic payment provider (clear text, recognizable to the customer) | Evidence field the agent module should capture | Same, section 11.8.5 pre-arbitration requirements | ✅ |
+| R-RBI-LIABILITY | RBI limits on customer liability for unauthorized electronic transactions | ₹0 if reported within 3 working days; caps ₹5,000 / ₹10,000 / ₹25,000 by account type for 4–7 days; bank shadow-credits within 10 working days; resolves within 90 days | RBI/2017-18/15, 6 Jul 2017 | ✅ |
 | R-AMEX-APP | Amex Agent Purchase Protection | Launched 14 Apr 2026 | Chargeflow | ⚠️ |
 
 ---
