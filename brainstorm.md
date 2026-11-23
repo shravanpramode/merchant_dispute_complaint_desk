@@ -3,7 +3,7 @@
 > **Working title:** Merchant Dispute and Complaint Desk ("the desk")
 > **Status:** Prototype on synthetic data. No production users. Nothing in this document has been validated with a real merchant yet.
 > **Scope (MVP):** Indian merchants on one or more payment providers. Rails: UPI (including AutoPay and Reserve Pay mandates) and cards (Visa, Mastercard, RuPay patterns). Plus an agent-payment evidence module for payments an AI agent made.
-> **Build:** Claude Code, 2-day sprint, Python + SQLite + FastAPI + Streamlit + Claude API + MCP, with n8n workflows and a Postman collection.
+> **Build:** Claude Code, 2-day sprint, Python core + FastAPI + Claude API + MCP; Next.js web app on Vercel; SQLite locally and Supabase Postgres when hosted; n8n workflows and a Postman collection.
 > **Prepared:** 24 Nov 2026, from the analysis completed 14 to 23 Nov 2026. Where earlier notes differ, the 23 Nov 2026 revisions win.
 
 **How to read the numbers in this file.** Every figure carries one of three labels:
@@ -219,7 +219,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
 | R-VISA-PREARB-1011 | Visa categories 10 and 11 (fraud, authorization): no "Dispute Response" step; the acquirer replies with a pre-arbitration attempt | 30 calendar days from the dispute processing date; issuer responds within 30; arbitration filing within 10 | Same, Table 11-2, ID# 0030212 | ✅ |
 | R-VISA-DAYCOUNT | How Visa counts days | The processing date of the earlier event is not counted as a day | Same, ID# 0030211 | ✅ |
 | R-PSP-NOTICE | The merchant's own deadline is the PSP notice's respond-by date, which is earlier than the network limit (e.g. one large PSP gives merchants 9 or 18 days for Visa) | Taken from each notice; never computed by the AI | Adyen dispute timeframes page (PSP doc) | ✅ reported |
-| R-MC-CODES | Mastercard 4837 (No Cardholder Authorization), 4853 (Cardholder Dispute): chargeback 120 days, second presentment about 45 days | Labels plus reported time frames | Third-party guides; Mastercard's own Chargeback Guide blocks automated download | ⚠️ |
+| R-MC-CODES | Mastercard 4837 (No Cardholder Authorization) and 4853 (Cardholder Dispute): issuer chargeback within 120 calendar days; acquirer second presentment within 45 calendar days of the chargeback settlement date; issuer arbitration chargeback within 45 calendar days of the second presentment | Labels plus time frames | Mastercard Chargeback Guide, **13 Dec 2018 edition** (the copy Mastercard serves at its public URL), saved in docs/sources | ✅ for that edition; ⚠️ recheck against a newer edition |
 | R-VISA-AGENT | Visa Core Rules 4.1.23.10 / 4.1.23.11 on agentic payment providers | Cardholder is responsible for an agentic payment provider's actions "as if the Cardholder initiated the Transaction"; Visa may disqualify a provider. No separate dispute condition for agent payments in section 11 | Visa Core Rules, 24 Oct 2026, ID# 0031176, 0031177 | ✅ |
 | R-VISA-CE-AGENT | Compelling Evidence for 10.4 can match the login ID used at an agentic payment provider (clear text, recognizable to the customer) | Evidence field the agent module should capture | Same, section 11.8.5 pre-arbitration requirements | ✅ |
 | R-RBI-LIABILITY | RBI limits on customer liability for unauthorized electronic transactions | ₹0 if reported within 3 working days; caps ₹5,000 / ₹10,000 / ₹25,000 by account type for 4–7 days; bank shadow-credits within 10 working days; resolves within 90 days | RBI/2017-18/15, 6 Jul 2017 | ✅ |
@@ -281,7 +281,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
  │ UDIR complaint │ Chargeback notice │ AutoPay / Reserve Pay complaint │       │
  │ Support ticket (free text) │ Failed-payment webhook │ Agent-payment complaint│
  └───────┬───────────────┬──────────────────┬─────────────────┬────────────────┘
-         │ PSP webhook   │ n8n intake agent │ Streamlit form  │ REST API (Postman)
+         │ PSP webhook   │ n8n intake agent │ Web app form    │ REST API (Postman)
          ▼ (idempotent)  ▼ (free text→JSON) ▼                 ▼
  ┌──────────────────────────────────────────────────────────────────────────────┐
  │ 1. CASE CREATED  (one case per problem; duplicates rejected by idempotency)  │
@@ -321,7 +321,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
  └───────────────────────────────────┬──────────────────────────────────────────┘
                                      ▼
  ┌──────────────────────────────────────────────────────────────────────────────┐
- │ 7. HUMAN DECISION (Streamlit approval queue): approve / edit / reject        │
+ │ 7. HUMAN DECISION (web app approval queue): approve / edit / reject          │
  │    → simulated action recorded (no real money moves) → audit log             │
  └───────────────────────────────────┬──────────────────────────────────────────┘
                                      ▼
@@ -422,7 +422,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
        Override rate and reasons feed the scorecard and the ladder gate
 ```
 
-### 7.6 Screen flow (Streamlit; responsive on desktop, tablet and phone)
+### 7.6 Screen flow (Next.js web app; responsive on phone, tablet and desktop; separate landing page first)
 
 ```
  [Home / Case queue]  filters: rail, type, PSP, due-in, status, verify-flag
@@ -452,7 +452,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
 - **Processing:**
   - PSP webhooks hit `POST /v1/webhooks/{psp}`; a mock HMAC signature is checked; the event ID is stored in a `webhook_events` table so a replay returns the original result (idempotent).
   - Free text goes through the **n8n intake agent** (an n8n AI Agent node using Claude) that extracts amount, date, rail hints, order ID and complaint type into JSON, then calls `POST /v1/cases` with an `Idempotency-Key` header.
-  - Manual entries come from the Streamlit intake page or Postman.
+  - Manual entries come from the web app intake page or Postman.
 - **Outputs:** a `Case` row (status NEW) linked to transaction, order and customer token.
 - **Code vs LLM:** parsing structured webhooks is code; extracting fields from free text is the LLM (n8n agent); de-duplication is code.
 
@@ -492,7 +492,7 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
 
 ### M8. Rules retrieval with citations (RAG)
 - **Corpus:** short excerpts and my plain-language summaries of the rule sources (RBI TAT circular, NPCI and scheme material, e-mandate framework), each tagged with rule ID, source URL, section and status.
-- **Two retrieval methods compared on 20 rule questions:** (1) chunked retrieval (BM25 keyword ranking over paragraph chunks), (2) tree-style retrieval (a hierarchy of sources → sections → rules with one-line summaries; the LLM walks down the tree, inspired by the PageIndex idea, whose 98.7% FinanceBench figure is a vendor claim, not checked).
+- **Three retrieval methods compared on 20 rule questions:** (1) keyword retrieval (BM25 ranking over chunks), the baseline; (2) hybrid retrieval as taught in the HelloPM guide (0.7 × meaning match from a small local embedding model + 0.3 × keyword match, 500-character chunks with 100 overlapping, top 3–5); (3) tree-style retrieval (a hierarchy of sources → sections → rules with one-line summaries; the LLM walks down the tree, inspired by the PageIndex idea, whose 98.7% FinanceBench figure is a vendor claim, not checked).
 - **Rule:** every answer cites a rule ID and source; if nothing relevant is found, the desk says so.
 
 ### M9. Business case one-pager
@@ -700,7 +700,7 @@ Workflows are exported as JSON into the repo. n8n runs locally; credentials stay
 - Authorization-rate optimization and routing.
 - Cross-border export payments.
 - Fraud adjudication (detected and routed only).
-- Production deployment, authentication and multi-tenant security (an optional Streamlit share at the end is the only hosting).
+- Production-grade deployment, user authentication and multi-tenant security. The hosted demo (Vercel + Supabase) holds synthetic data only, runs in replay mode and has no login.
 
 ---
 

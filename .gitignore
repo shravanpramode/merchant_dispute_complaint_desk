@@ -42,3 +42,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Source documents (copyrighted rulebooks; kept locally, never published)
+docs/sources/*.pdf

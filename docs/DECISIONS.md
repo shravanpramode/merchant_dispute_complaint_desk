@@ -59,16 +59,21 @@ Source: *Visa Core Rules and Visa Product and Service Rules*, edition 24 October
 | Fraud and authorization disputes (categories 10 and 11) | No Dispute Response step. The acquirer answers with a **pre-arbitration attempt within 30 calendar days** of the dispute processing date; the issuer then has 30 days; arbitration within 10 days | Table 11-2 |
 | Day counting | The processing date of the earlier event does not count as a day | ID# 0030211 |
 
-### Reported, not yet verified
-- **Mastercard** 4837 and 4853: chargeback within 120 days; the merchant side answers ("second presentment") within about 45 days. Mastercard's own Chargeback Guide refuses automated downloads, so this stays ⚠️ until the PDF is saved by hand into `docs/sources/` and checked.
-- **RuPay** (India's domestic card network): not researched yet; stays ⚠️ and uses the PSP notice only.
+### Mastercard (checked against the guide saved in docs/sources)
+Source: *Mastercard Chargeback Guide*, 13 December 2018 edition. This is the copy served at Mastercard's public URL; a newer edition may exist and may differ.
+- 4837 No Cardholder Authorization: issuer chargeback within **120 calendar days**.
+- 4853 Cardholder Dispute: issuer chargeback within **120 calendar days** (with variants, for example from the expected delivery date, max 540).
+- Merchant side (acquirer "second presentment"): within **45 calendar days of the chargeback settlement date**.
+- Issuer's next round (arbitration chargeback): within 45 calendar days of the second presentment settlement date.
+
+Status: ✅ for the 2018 edition, ⚠️ recheck if a newer edition is found. **RuPay** (India's domestic card network) is not researched yet; it stays ⚠️ and uses the PSP notice only.
 
 ### Why the PSP notice still governs
 The 30 days belong to the acquirer, not the merchant. The acquirer needs time to review, so the PSP gives the merchant a shorter window. Adyen's published timeframes give merchants **9 or 18 days** for Visa disputes and 40 for Mastercard. Razorpay shows a per-dispute deadline and, for some international stages, as little as T+2 business days.
 
 ### Decision
 1. The governing clock for a card case is the **respond-by date on the PSP notice** (stored per case, never computed by the AI).
-2. Code also checks that date against the verified **network outer limit** (Visa: 30 days). If the notice date is later than the network limit, or missing, the case is flagged red for a human. The desk never guesses a deadline.
+2. Code also checks that date against the **network outer limit** (Visa: 30 days, verified; Mastercard: 45 days, verified against the 2018 edition). If the notice date is later than the network limit, or missing, the case is flagged red for a human. The desk never guesses a deadline.
 3. Each fictional PSP in the synthetic data gets a contract SLA (for example 7 or 10 days), labeled **modeled**.
 4. New finding for the agent module: Visa's Compelling Evidence rules for 10.4 now accept a matching **login ID at an agentic payment provider** as one of the matching data points. The evidence builder will capture the agent platform login ID for agent payments. (This is the 24 Oct 2026 text; it partly answers the "agent traffic lacks matching device data" problem.)
 5. Visa rule 4.1.23.10 (cardholder responsible for an agentic payment provider's actions) and 4.1.23.11 (Visa can disqualify a provider) are now **verified**. Section 11 has no separate dispute condition for agent payments.

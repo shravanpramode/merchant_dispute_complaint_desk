@@ -1,0 +1,38 @@
+# Autonomy policy for the Merchant Dispute and Complaint Desk.
+# Prototype on synthetic data; no production users. Every limit below is MODELED (decision D2, docs/DECISIONS.md).
+# Code also hard-codes the never-list (desk/gate.py: NEVER_ACTIONS); this file can add to it but never shrink it.
+version: 1
+currency: INR
+
+levels:
+  acts_alone:            # read-only or reversible
+    - classify_case
+    - fetch_records      # transactions, mandates, orders, deliveries, refunds
+    - compute_deadline
+    - draft_evidence_pack
+    - answer_status_question
+    - route_to_fraud_lane
+  confirm_first:         # money moves or an outside party is contacted
+    - submit_dispute_response
+    - trigger_refund
+    - contact_customer
+    - accept_chargeback
+  never:                 # irreversible or authority-changing
+    - change_spend_cap
+    - change_mandate
+    - move_funds_above_limit
+    - delete_records
+    - edit_rules
+    - adjudicate_fraud_claim
+
+refund_bands:            # who may approve a refund, by amount per case
+  - {band: R1, max_paise: 500000,   approver: any_agent}    # up to Rs 5,000
+  - {band: R2, max_paise: 2500000,  approver: team_lead}    # up to Rs 25,000
+  - {band: R3, max_paise: 10000000, approver: two_person}   # up to Rs 1,00,000 (ops lead + finance or risk)
+  # above Rs 1,00,000 -> never through the desk (move_funds_above_limit)
+
+guards:
+  no_self_approval: true                                   # the requester can never approve their own request
+  repeat_refund_bump: {count: 2, window_days: 30}          # more than 2 refunds to one customer in 30 days -> next band up
+  approver_daily_cap_paise: 20000000                       # Rs 2,00,000 per approver per day, then escalate
+  accept_floor_handling_cost_paise: 75000                  # Rs 750 assumed cost to fight one chargeback

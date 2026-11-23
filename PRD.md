@@ -37,7 +37,7 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 ## 3. The prototype
 
 - **Repo:** https://github.com/shravanpramode/merchant_dispute_complaint_desk (private until you approve public).
-- **App:** local Streamlit ops console + FastAPI + MCP server; link and screenshots (desktop, tablet, phone) added at the end of Day 1.
+- **App:** Next.js web app (landing page + ops desk) calling a FastAPI backend, plus an MCP server; runs locally on Day 1, hosted on Vercel with a Supabase database at the end of Day 2. Link and screenshots (phone, tablet, desktop) added as they exist.
 - Everyone reacts to the same object; this PRD does not describe screens in prose. Screen flow reference: `brainstorm.md` §7.6.
 
 ---
@@ -56,7 +56,7 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 | F6 | Mandate capture and spend guard for agent payments | Agent module | Code |
 | F7 | Recommendation: REFUND / ACCEPT / FIGHT (+ ROUTE_TO_FRAUD, WAIT_AND_INFORM) | Recommendation | LLM, constrained by code |
 | F8 | Autonomy gate, approval queue, never-list | Autonomy ladder | **Code only** |
-| F9 | Rules retrieval with citations; chunked vs tree-style compared | RAG | LLM + retrieval |
+| F9 | Rules retrieval with citations; keyword (BM25) vs hybrid (0.7 meaning + 0.3 keyword) vs tree-style compared | RAG | LLM + retrieval |
 | F10 | Golden set (60), eval runner, LLM judge, refusal tests, scorecard | Test bench | Code + LLM judge |
 | F11 | Two-model comparison and routing rule | Model trade-offs | Measured |
 | F12 | Traces, audit log, rules-change alert, deadline sentinel | Observability | Code + n8n |
@@ -142,7 +142,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 ## 6. Scope and non-goals
 
-**In:** case types A–J; UPI (P2M, P2P, UDIR, AutoPay, Reserve Pay) and cards (Visa/Mastercard reason codes 10.4, 13.3, 4837, 4853); several fictional PSPs; agent module (mandate capture, spend guard, consent evidence); rules table with citations and verify flags; triage agent; MCP server; REST API with idempotent webhooks; Streamlit UI for desktop, tablet and phone; evals, scorecard, model comparison, retrieval comparison; traces, audit log, alerts; SQL funnel; n8n workflows; Postman collection; proof documents.
+**In:** case types A–J; UPI (P2M, P2P, UDIR, AutoPay, Reserve Pay) and cards (Visa/Mastercard reason codes 10.4, 13.3, 4837, 4853); several fictional PSPs; agent module (mandate capture, spend guard, consent evidence); rules table with citations and verify flags; triage agent; MCP server; REST API with idempotent webhooks; Next.js web app with a separate landing page, for phone, tablet and desktop, hosted on Vercel with a Supabase database (synthetic data, replay mode); evals, scorecard, model comparison, retrieval comparison; traces, audit log, alerts; SQL funnel; n8n workflows; Postman collection; proof documents.
 
 **Non-goals:** moving real money; real PSP, bank or NPCI integrations; real customer data; fraud adjudication; KYC/AML; voice AI; authorization-rate routing; cross-border payments; production hosting, authentication, multi-tenancy.
 
@@ -218,7 +218,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 | Test bench and public scorecard | Golden set, judge, refusal tests; scores gate the ladder | Each release |
 | Metrics module | SQL funnel; one experiment design | Dashboard |
 | Observability | Traces, audit log, rules-change alert, deadline sentinel | Always |
-| Rules retrieval (RAG) | Cited answers; chunked vs tree-style | On question |
+| Rules retrieval (RAG) | Cited answers; keyword vs hybrid vs tree-style | On question |
 
 ## Appendix D. Autonomy ladder and never-list
 
@@ -226,7 +226,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 |---|---|
 | Acts alone | Classify, fetch records, compute deadline, draft evidence pack, answer status questions, route fraud claims |
 | Confirms first | Submit dispute response, trigger refund, contact customer, accept chargeback |
-| Never | Change spend cap or mandate, move funds above the limit (₹25,000, modeled; decision D2), delete records, edit rules, adjudicate a fraud claim |
+| Never | Change spend cap or mandate, refund above ₹1,00,000 per case (modeled; decision D2: up to ₹5,000 any agent, to ₹25,000 team lead, to ₹1,00,000 two people; nobody approves their own request), delete records, edit rules, adjudicate a fraud claim |
 
 Enforced by one gate function (`desk/gate.py`) used by the agent, API, MCP server and UI; never-list also hard-coded; every refusal logged.
 

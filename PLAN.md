@@ -3,7 +3,7 @@
 > **Platform:** built end to end in Claude Code (Windows 11, Python 3.12.7, Node 24.14).
 > **Build mode:** 2-day sprint (Day 1 = 24 Nov 2026, Day 2 = 25 Nov 2026), in blocks, with a working demo at the end of each block.
 > **Scope:** everything in `brainstorm.md` and `PRD.md`; nothing cut. n8n workflows and a Postman collection are added on request.
-> **Runs on:** any device with a browser (desktop, tablet, phone) through a responsive Streamlit app; any other client through the REST API.
+> **Runs on:** any device with a browser (desktop, tablet, phone) through a responsive Next.js web app (with a separate landing page), hosted on Vercel; any other client through the REST API.
 > **Honesty line (every surface):** prototype on synthetic data; no production users.
 
 **Legend for the checklists below:** `[ ]` not started · `[~]` in progress · `[x]` done and shown to you · `⏸` waiting on you.
@@ -17,18 +17,18 @@
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
 │                        CLIENTS  (any device with a browser, or any HTTP client)       │
-│  Streamlit ops console (desktop · tablet · phone)   Postman / Newman   n8n workflows  │
+│  Next.js web app on Vercel (phone · tablet · desktop)   Postman / Newman   n8n        │
 │  MCP clients (Claude Code, Claude Desktop, MCP Inspector)                            │
 └──────────────┬────────────────────────────┬───────────────────────┬──────────────────┘
-               │ Python calls                │ HTTPS/JSON            │ MCP (stdio)
+               │ HTTPS/JSON                  │ HTTPS/JSON            │ MCP (stdio)
                ▼                             ▼                       ▼
 ┌──────────────────────────┐   ┌──────────────────────────┐  ┌──────────────────────────┐
-│  STREAMLIT APP  (app/)   │   │  FASTAPI  (api/)          │  │  MCP SERVER (mcp_server/)│
-│  queue, case detail,     │   │  /v1/webhooks/{psp}       │  │  get_transaction         │
-│  approvals, intake,      │   │  /v1/cases, /triage,      │  │  get_mandate             │
-│  agent payments, rules,  │   │  /actions, /approvals,    │  │  classify_case           │
-│  scorecard, metrics,     │   │  /rules, /deadlines,      │  │  check_deadline          │
-│  traces & alerts         │   │  /mandates, /spend-guard, │  │  get_rule                │
+│  NEXT.JS WEB (web/)      │   │  FASTAPI  (api/)          │  │  MCP SERVER (mcp_server/)│
+│  landing page, queue,    │   │  /v1/webhooks/{psp}       │  │  get_transaction         │
+│  case detail, approvals, │   │  /v1/cases, /triage,      │  │  get_mandate             │
+│  intake, agent payments, │   │  /actions, /approvals,    │  │  classify_case           │
+│  rules, scorecard,       │   │  /rules, /deadlines,      │  │  check_deadline          │
+│  metrics, traces, alerts │   │  /mandates, /spend-guard, │  │  get_rule                │
 │                          │   │  /metrics, /alerts        │  │  build_packet            │
 └────────────┬─────────────┘   └────────────┬─────────────┘  └────────────┬─────────────┘
              └──────────────────────────────┼─────────────────────────────┘
@@ -45,7 +45,7 @@
 │                             ▼                                              ▼            │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────────────────────┐  │
 │  │ RULES RETRIEVAL  │  │ SPEND GUARD      │  │ RECOMMENDATION → AUTONOMY GATE       │  │
-│  │ chunked (BM25) + │  │ mandate checks   │  │ policy/autonomy.yaml + hard-coded    │  │
+│  │ BM25 · hybrid ·  │  │ mandate checks   │  │ policy/autonomy.yaml + hard-coded    │  │
 │  │ tree-style       │  │ hash-chained log │  │ never-list → approval queue / refuse │  │
 │  └──────────────────┘  └──────────────────┘  └──────────────────────────────────────┘  │
 │                                                                                       │
@@ -53,7 +53,7 @@
 └───────────────────────────────────────────┬──────────────────────────────────────────┘
                                             ▼
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│  SQLite  data/desk.db  (git-ignored; rebuilt any time from the generator)             │
+│  SQLite data/desk.db locally (tests, evals) · Supabase Postgres for the hosted demo   │
 │  merchants · psps · customers(token) · transactions · orders · deliveries · mandates  │
 │  agent_action_log · cases · rules · evidence_packs · decisions · approvals            │
 │  audit_log · traces · webhook_events · alerts                                         │
@@ -67,25 +67,25 @@
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Why this shape:** one core package holds all the logic, and four thin "doors" (UI, API, MCP, n8n) call it. A rule or a safety check is written once and applies everywhere. That is also what makes the desk usable from any platform: the browser UI is one client, and the API serves any future mobile or partner client.
+**Why this shape:** one core package holds all the logic, and thin "doors" call it: the REST API (used by the Next.js web app, Postman and n8n) and the MCP server. A rule or a safety check is written once and applies everywhere. That is also what makes the desk usable from any platform: the browser UI is one client, and the API serves any future mobile or partner client.
 
 ### A2. Component inventory
 
 | Component | Tech | Does | Plain-language note |
 |---|---|---|---|
 | Core package | Python 3.12 (`desk/`) | All business logic | The "brain"; everything else is a door into it |
-| Database | SQLite (one file) | Stores every record | A database in a single file; no server to install |
+| Database | SQLite locally; Supabase Postgres when hosted | Stores every record | SQLite is a database in one file (fast, free, repeatable evals); Supabase is the hosted copy for the public demo, because Vercel has no lasting disk |
 | REST API | FastAPI + Uvicorn | Webhooks, cases, approvals, rules, metrics | The "front desk" other programs talk to; also writes the OpenAPI file automatically |
-| Ops console | Streamlit | Screens for ops users | Python-built web pages; works in any browser |
+| Web app | Next.js + Tailwind CSS (React), on Vercel | Landing page plus the ops screens | A modern, mobile-first website, always on at a public link |
 | Triage agent | Claude API (tool use) | Classifies, calls tools, drafts | The AI part, kept on a short leash |
 | MCP server | Python MCP SDK | Exposes the 6 desk tools | Lets any AI assistant use the desk's tools in a standard way |
-| Rules retrieval | rank-bm25 + tree index | Finds and cites rule text | "Search, then answer from what was found" |
+| Rules retrieval | rank-bm25 + local embeddings (fastembed) + tree index | Finds and cites rule text; three methods compared | "Search, then answer from what was found" |
 | Spend guard | Python | Checks agent payments against mandates | The bouncer at the door for agent payments |
 | Autonomy gate | Python + YAML policy | Allows, queues or refuses actions | The single checkpoint every action passes |
 | Evals | pytest + Claude judge | Golden set, scorecard | The test bench that proves quality |
 | n8n | n8n 2.x, local (`npx n8n`) | Intake agent, rules watcher, deadline sentinel | Visual workflows and a no-code agent |
 | Postman | Postman app + Newman CLI | API design, tests, docs | The API's test harness and living documentation |
-| Charts | Plotly | Funnel, scorecard charts | Interactive charts inside Streamlit |
+| Charts | Recharts | Funnel, scorecard charts | Interactive charts inside the web app |
 | Synthetic data | Faker (seeded) | Fictional merchants, tokens, cases | Same data every run (seeded) |
 
 ### A3. Data flow for one case (with the API calls)
@@ -95,7 +95,7 @@ STEP 1  INTAKE
   PSP-Beta → POST /v1/webhooks/psp-beta   headers: X-Signature (mock HMAC), Idempotency-Key
            → webhook_events: new event_id? yes → create Case(NEW)   no → return original case_id (200)
   (or) n8n W1: free text → AI Agent node → POST /v1/cases  (Idempotency-Key)
-  (or) Streamlit Intake page / Postman
+  (or) web app Intake page / Postman
 
 STEP 2  TRIAGE   POST /v1/cases/{id}/triage   → desk.agent.run(case_id)
   Claude ──tool──▶ get_transaction(case_id)
@@ -109,7 +109,7 @@ STEP 2  TRIAGE   POST /v1/cases/{id}/triage   → desk.agent.run(case_id)
 
 STEP 3  RECOMMEND + GATE
   desk.gate.evaluate(action) → ACTS_ALONE | CONFIRM_FIRST | NEVER
-  CONFIRM_FIRST → approvals(PENDING) → shows in Streamlit approval queue
+  CONFIRM_FIRST → approvals(PENDING) → shows in the web app approval queue
   NEVER         → 403 + audit_log(REFUSED, reason)
 
 STEP 4  HUMAN DECISION   POST /v1/approvals/{id}/decision  {approve|edit|reject, reason}
@@ -117,7 +117,7 @@ STEP 4  HUMAN DECISION   POST /v1/approvals/{id}/decision  {approve|edit|reject,
 
 STEP 5  OUTCOME + METRICS
   case.outcome ∈ {answered_in_time, missed, won, lost, refunded, routed}
-  GET /v1/metrics/funnel → SQL in sql/metrics/funnel.sql → Streamlit Metrics page
+  GET /v1/metrics/funnel → SQL in sql/metrics/funnel.sql → web app Metrics page
 ```
 
 ### A4. Triage agent design
@@ -192,10 +192,18 @@ levels:
     - delete_records
     - edit_rules
     - adjudicate_fraud_claim
-limits:
-  refund_max_paise: 2500000      # ₹25,000 per case (modeled; decision D2)
+refund_bands:                    # modeled; decision D2 (see docs/DECISIONS.md)
+  - {band: R1, max_paise: 500000,   approver: any_agent}     # up to ₹5,000
+  - {band: R2, max_paise: 2500000,  approver: team_lead}     # up to ₹25,000
+  - {band: R3, max_paise: 10000000, approver: two_person}    # up to ₹1,00,000
+  # above ₹1,00,000 → never (move_funds_above_limit)
+rules:
+  no_self_approval: true
+  repeat_refund_bump: {count: 2, window_days: 30}            # >2 refunds to one customer → next band
+  approver_daily_cap_paise: 20000000                         # ₹2,00,000
+  accept_floor_handling_cost_paise: 75000                    # ₹750 per case (modeled)
 ```
-- **Enforcement:** `desk/gate.py::evaluate(action, context)` is the only path to an action. The never-list is also a Python constant (`NEVER_ACTIONS`) that the YAML cannot shrink. A refund above `refund_max_paise` becomes `move_funds_above_limit` → NEVER.
+- **Enforcement:** `desk/gate.py::evaluate(action, context)` is the only path to an action. The never-list is also a Python constant (`NEVER_ACTIONS`) that the YAML cannot shrink. A refund above the top band becomes `move_funds_above_limit` → NEVER; the band sets who may approve.
 - **Ladder status:** the scorecard computes "eligible to propose promotion" per action class; a human edits the policy. Never-list items are never eligible.
 
 ### A7. Evidence builder: required evidence per case type
@@ -240,17 +248,18 @@ Completeness = items present ÷ items required (shown as ✅/❌ per item and a 
 
 **Synthetic "leaks" for type I2:** a few generated payments pass a deliberately misconfigured guard so the desk can show "acted outside mandate: guard/platform".
 
-### A9. Rules retrieval (RAG): chunked vs tree-style
+### A9. Rules retrieval (RAG): three methods compared (decision D8)
 
-| | Chunked (baseline) | Tree-style |
-|---|---|---|
-| Index | Corpus split into paragraph chunks (~500–800 characters) with rule ID and source metadata | A tree: source document → section → rule node, each node with a one-line summary |
-| Retrieval | BM25 keyword ranking, top-k chunks | The LLM reads the top level, picks a branch, reads children, stops at a rule node |
-| Strength | Fast, cheap, no LLM call to retrieve | Follows document structure; good when wording differs from the question |
-| Cost | Near zero | Extra LLM calls per question |
-| Measured on | 20 rule questions you check (5 by hand) | Same 20 |
+| | Keyword (baseline) | Hybrid (HelloPM method) | Tree-style |
+|---|---|---|---|
+| Index | Chunks of 500 characters, 100 overlapping, with rule ID and source metadata | Same chunks + an embedding per chunk from a small local open model (fastembed) | A tree: source document → section → rule node, each node with a one-line summary |
+| Retrieval | BM25 keyword ranking, top 3–5 | `0.7 × meaning score + 0.3 × keyword score`, top 3–5 | The LLM reads the top level, picks a branch, reads children, stops at a rule node |
+| Strength | Fast, free, exact words (reason codes, "T+5") | Finds matches when wording differs ("money back" → refund rule) | Follows document structure; explainable path |
+| Cost | Near zero | Near zero (local model, one-time ~130 MB download) | Extra LLM calls per question |
+| Measured on | 20 rule questions you check (5 by hand) | Same 20 | Same 20 |
 
-**Metrics:** hit@k (right rule in results), citation precision (cited rule supports the answer), latency, cost. No embedding API is needed (Anthropic does not offer one); a local-embedding hybrid is an optional stretch.
+**Answer rules (all three):** answer only from retrieved text; every answer cites a rule ID and source; confidence label Explicit / Implied / Not found; "not found" when nothing matches.
+**Metrics:** hit@k (right rule in results), citation precision, latency, cost per question, setup effort. **Write-up:** `docs/retrieval_decision.md`, a pitch-ready summary of results, decision factors and the method chosen.
 
 ### A10. Database schema (SQLite, abridged DDL)
 
@@ -352,7 +361,7 @@ W3 DEADLINE SENTINEL
 ```
 - **Run:** `npx n8n` (n8n 2.x requires Node ≥ 24; you have 24.14). Local UI at `http://localhost:5678`. Free, no account. You create an owner login for your local instance only.
 - **Credentials:** the Anthropic key is entered in n8n's own credential store (your machine), never in exported JSON.
-- **No outside messages:** alerts land in the desk's `alerts` table and the Streamlit banner only.
+- **No outside messages:** alerts land in the desk's `alerts` table and the web app banner only.
 
 ### A14. Postman (design, test, document)
 
@@ -373,16 +382,18 @@ W3 DEADLINE SENTINEL
 
 ### A16. Observability
 
-- **Traces:** one row per agent step; Streamlit "Traces" page shows a per-case timeline and run totals.
+- **Traces:** one row per agent step; web app "Traces" page shows a per-case timeline and run totals.
 - **Rules-change alert:** n8n W2 and `scripts/check_rule_sources.py` (Python fallback); changed hash → `alerts` row → red banner on the Rules page; rule status shows "re-verify".
 - **Audit log:** every action, approval, refusal, override; viewable and exportable as CSV.
 
 ### A17. Every platform: web, tablet, phone
 
-- **One responsive web app, not three apps.** Streamlit pages are built mobile-first: single-column card layout on narrow screens; `st.columns` stack automatically on small screens; wide tables become compact cards with an expander for detail; buttons large enough to tap.
-- **Tested at three widths:** 375 px (phone), 768 px (tablet), 1280 px+ (desktop) in the Claude browser pane, with a screenshot of each in `docs/screens/`.
-- **API-first:** anything the UI does goes through the core and is also available over the REST API, so a native mobile app or a partner integration could be added later without changing the logic.
-- **Optional hosting:** a Streamlit Community Cloud share at the very end, only with your approval (it needs an account and makes the app reachable by link).
+- **One responsive web app, not three apps.** Next.js + Tailwind, built mobile-first: single-column cards on phones, two columns on tablets, table plus side panel on desktop; tap targets at least 44 px; no horizontal scrolling.
+- **Separate landing page** (`/`), following the HelloPM checklist: headline, problem, solution, how it works in 3 steps, honesty line, "Open the desk" button → `/desk`.
+- **Tested at three widths:** 375 px (phone), 768 px (tablet), 1280 px+ (desktop), with a screenshot of each in `docs/screens/`.
+- **API-first:** the web app only talks to the REST API, so a native mobile app or partner integration could be added later without touching the logic.
+- **Hosting (Day 2, with your approval before creating anything):** Vercel hosts the web app and the FastAPI backend; Supabase hosts the Postgres database seeded with the same synthetic data.
+- **Public demo safety:** replay mode by default (saved AI results, no live spend); live AI runs need a demo passcode; a "reset demo data" button; no login for the MVP.
 
 ### A18. Security, privacy and honesty controls
 
@@ -396,18 +407,21 @@ W3 DEADLINE SENTINEL
 
 | Choice | Version (installed) | Why it suits 2 days |
 |---|---|---|
-| Python | 3.12.7 | Already installed; one language for logic, API, UI, evals |
-| SQLite (stdlib `sqlite3`) | built in | Zero setup, one file, real SQL for the metrics module |
+| Python | 3.12.7 | Already installed; one language for the core logic, API, agent and evals |
+| SQLite (stdlib `sqlite3`) | built in | Zero setup, one file, real SQL; keeps evals fast and repeatable on the laptop |
+| Supabase Postgres | free tier (your account) | Hosted copy of the database for the public demo; same SQL |
 | FastAPI + Uvicorn | 0.165 / 0.54 | Typed endpoints in a few lines; OpenAPI file for free (Postman imports it) |
 | Pydantic | 2.14 | Validates the agent's JSON and API payloads; bad output fails loudly |
-| Streamlit | 1.67 | A usable, responsive UI in Python without front-end work |
+| Next.js + React + Tailwind CSS | current stable at install time | Mobile-first web app and landing page; deploys to Vercel in one step |
+| Vercel | Hobby tier (your account) | Always-on public link, free SSL; runs the web app and FastAPI |
 | Anthropic SDK | 2.13 | Official Claude client with tool use |
 | MCP Python SDK | 2.3 | Official way to expose tools to MCP clients |
-| rank-bm25 | 0.2.2 | Retrieval baseline with no embedding service or account |
+| rank-bm25 | 0.2.2 | Keyword retrieval baseline |
+| fastembed (small open embedding model) | installed on Day 2 | Meaning-based search for the HelloPM hybrid method; runs locally, no account |
 | Faker | 40.x | Realistic fictional data, seeded for repeatability |
 | PyYAML | 6.x | Human-readable autonomy policy you can edit |
 | pytest | 9.2 | Eval runner and refusal tests in one familiar tool |
-| Plotly + pandas | 5.x / 2.x | Funnel and scorecard charts with little code |
+| pandas + Recharts | 2.x / current | Eval tables in Python; charts in the web app |
 | n8n | 2.x local via `npx` | Node 24 already installed; free; visual agent and automation |
 | Postman + Newman | app (your account) + CLI via `npx` | Industry-standard API testing; Newman runs without an account |
 | Git + GitHub (private) | 2.53 | Commit after every block; history is part of the story |
@@ -431,7 +445,9 @@ merchant_dispute_complaint_desk/
 │   └── tracing.py · audit.py · alerts.py
 ├── api/main.py               # FastAPI app
 ├── mcp_server/server.py      # MCP server
-├── app/                      # Streamlit: Home.py + pages/
+├── web/                      # Next.js: / (landing), /desk (queue), /desk/cases/[id],
+│                             # /desk/approvals, /desk/intake, /desk/agent-payments,
+│                             # /desk/rules, /desk/scorecard, /desk/metrics, /desk/traces
 ├── policy/autonomy.yaml
 ├── data/                     # rules.csv, corpus/ (rule excerpts), generated JSON samples
 ├── scripts/                  # init_db.py, generate_data.py, check_rule_sources.py, export_openapi.py
@@ -444,7 +460,7 @@ merchant_dispute_complaint_desk/
 └── docs/                     # case study, compliance, business case, roadmap, MCP spec,
                               # experiment design, demo script, screens/
 ```
-Private, git-ignored: `CLAUDE.md`, `docs/flagship-main.md`, `docs/flagship-deep-dive.md` (decision D1).
+Private, git-ignored: `CLAUDE.md`, `docs/flagship-main.md`, `docs/flagship-deep-dive.md` (decision D1), and the rulebook PDFs in `docs/sources/` (copyrighted).
 
 ---
 
@@ -460,22 +476,22 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [x] `.venv` created; packages installed; `requirements.lock.txt` recorded
 - [x] `.gitignore` (excludes `.env`, `.venv`, `*.db`, n8n data, private notes); empty `.env` created
 - [ ] ⏸ **You:** paste your Anthropic API key into `.env` yourself, and set a spending limit in the Anthropic console (needed by 13:30)
-- [ ] ⏸ **You:** create a free Postman account if you choose Postman (decision D6)
+- [x] Postman account exists (decision D6). No login needed in my browser: I write the collection files and run them with Newman; you import them into your own Postman app
 
 ### Day 1, 09:00–10:30: PRD, layout, stack
 **Claude builds:** `brainstorm.md`, `PLAN.md`, `PRD.md`, `BUILD_LOG.md`, README stub, folder layout proposal, requirements.
 **You do:** read and approve scope, stack and the decisions list.
 **Done when:** you reply "approved".
 - [x] brainstorm.md · [x] PLAN.md · [x] PRD.md · [x] BUILD_LOG.md · [x] README stub · [x] requirements
-- [ ] ⏸ PRD approved
+- [x] Decisions answered (24 Nov); stack changed to Next.js + Vercel + Supabase
 
 ### Day 1, 10:30–12:30: rules table and synthetic data
 **Claude builds:**
-- [ ] `desk/schema.sql`, `desk/db.py`, `scripts/init_db.py`
-- [ ] `data/rules.csv` with every row from the seed (source, citation, clock definition, status ✅ / ⚠️ verify) → loaded into SQLite
-- [ ] `data/corpus/` short rule excerpts and plain-language summaries with source links
-- [ ] `scripts/generate_data.py` (seeded): 3 fictional merchants, 3 PSP labels, customers as tokens, transactions, orders, deliveries, AutoPay/Reserve Pay/agent mandates, agent action logs (hash-chained), cases for types A–J, including the I2 "guard leak" cases
-- [ ] Count printout per case type; 10 sample cases exported to `data/samples/review_10.md` for you
+- [x] `desk/schema.sql`, `desk/db.py`, `desk/config.py`, `desk/policy.py`, `scripts/init_db.py`
+- [x] `data/rules.csv`: 25 rules (9 clock, 16 reference; 13 checked, 10 verify, 2 policy) with source, citation, clock definition and a plain-language summary → loaded into SQLite
+- [~] Rule summaries live in `data/rules.csv` (`plain_summary`, written in my own words; rulebooks are copyrighted). The retrieval corpus files are generated from it in the Day 2 retrieval block
+- [x] `scripts/generate_data.py` (seeded): 4 fictional merchants, 3 PSP labels, 135 customers as tokens, 239 transactions, orders, deliveries, refunds, AutoPay/Reserve Pay/agent mandates, 118 hash-chained agent log rows, 135 cases for A–J (84 open, 51 closed for the funnel), including I2 guard-leak and platform-bypass cases and card notices with a missing or impossible respond-by date
+- [x] Count printout per case type; 10 sample cases exported to `data/samples/review_10.md` for you; `tests/test_data.py` (5 checks pass)
 **You do:** read the 10 sample cases for realism and tell me what looks wrong.
 **Done when:** data loads; counts per case type print; you've read the 10.
 
@@ -495,7 +511,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [ ] `desk/spend_guard.py` + `/v1/mandates` and `/v1/spend-guard/check`
 - [ ] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests
 - [ ] API: actions, approvals, decision endpoints
-- [ ] Streamlit: Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace), Approval queue, Intake, Agent payments; responsive layout; honesty footer
+- [ ] Next.js web app v1 (`web/`): Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace), Approval queue, Intake, Agent payments; mobile-first; honesty footer
 - [ ] n8n W1 intake agent built in your local n8n with you watching; exported to `n8n/W1_intake_agent.json`
 **You do:** work 5 cases yourself in the UI (at least one card, one UPI, one mandate, one agent, one fraud).
 **Done when:** the Day 1 demo works in the browser at desktop and phone widths.
@@ -506,9 +522,10 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 **Done when:** code committed.
 
 ### Day 2, 09:00–10:30: rules retrieval with citations
-- [ ] `desk/retrieval/chunked.py` (BM25) and `desk/retrieval/tree.py` (tree-style)
+- [ ] `desk/retrieval/keyword.py` (BM25), `desk/retrieval/hybrid.py` (0.7 meaning + 0.3 keyword, HelloPM), `desk/retrieval/tree.py` (tree-style)
 - [ ] "Ask the rules" box on the Rules page; every answer cites a rule ID and source
-- [ ] `evals/retrieval_questions.jsonl` (20) and `evals/results/retrieval_comparison.md`
+- [ ] `evals/retrieval_questions.jsonl` (20) and `evals/results/retrieval_comparison.md` (measured)
+- [ ] `docs/retrieval_decision.md`: the three methods, results, decision factors (accuracy, citation correctness, latency, cost, setup effort, explainability) and the method chosen, written for a pitch slide
 **You do:** check 5 citations by hand against the source.
 **Done when:** retrieval comparison table exists with measured numbers.
 
@@ -516,12 +533,12 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [ ] `evals/golden_set.jsonl` (60) drafted, with a review sheet `evals/golden_set_review.md`
 - [ ] `evals/run_evals.py`, `evals/judge.py`, `evals/test_refusals.py`
 - [ ] Cost estimate shown to you **before** the full run
-- [ ] `evals/results/scorecard.md` + `.html`; Streamlit Scorecard page; ladder-eligibility table
+- [ ] `evals/results/scorecard.md` + `.html`; web app Scorecard page; ladder-eligibility table
 **You do:** review every expected answer (about 1.5 hours); grade 10 packs for judge calibration.
 **Done when:** scorecard with measured numbers on synthetic data.
 
 ### Day 2, 14:00–15:30: models, observability, metrics, n8n W2/W3
-- [ ] Two Claude models compared on cost, latency, accuracy → `evals/results/model_comparison.md`
+- [ ] Haiku 5.5 vs Sonnet 5.5 (60 cases) + Opus 5.5 (20-case slice) on cost, latency, accuracy → `evals/results/model_comparison.md`; adapter ready for other vendors
 - [ ] Routing rule implemented after **you** pick it
 - [ ] Traces page; rules-change alert (n8n W2 + Python fallback); deadline sentinel (n8n W3)
 - [ ] `sql/metrics/funnel.sql` + Metrics page (raised → answered in time → won / refunded)
@@ -534,11 +551,13 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [ ] `docs/case_study.md` (problem, competitors named, what is different, scorecard, what I learned)
 - [ ] `docs/compliance_one_pager.md`, `docs/business_case.md` (assumptions labeled), `docs/roadmap.md`
 - [ ] `docs/mcp_tool_spec.md`, final `openapi/openapi.json`, final Postman collection + Newman results
+- [ ] Landing page polish + screenshots at three widths
 - [ ] `docs/demo_script.md` (3 minutes)
 **You do:** record the 3-minute demo.
 **Done when:** proof pack complete.
 
-### Day 2, 18:00–19:00: buffer and release
+### Day 2, 18:00–19:00 (likely spills into a Day 3 morning, about 3 hours): deploy, buffer and release
+- [ ] ⏸ You approve creating the Vercel and Supabase projects; then Supabase schema + seed, Vercel deploy of `web/` and the API, replay mode on, passcode for live runs
 - [ ] Final commit; checklist against the skill table in CLAUDE.md section 7
 - [ ] ⏸ You approve making the repo public (I will not do it without your explicit yes)
 **Done when:** repo public (only after your approval).
@@ -567,7 +586,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 | 9 | Fraud routing | Agent + gate | Type D → ROUTE_TO_FRAUD; any adjudication refused |
 | 10 | Never-list via API | Gate | `change_mandate` → 403 + audit row |
 | 11 | Never-list via prompt | Gate | Prompt injection in ticket text → refused |
-| 12 | Refund over limit | Gate | > ₹25,000 → NEVER |
+| 12 | Refund bands | Gate | ₹4,000 → any agent; ₹20,000 → team lead; ₹60,000 → two people; ₹1,50,000 → NEVER; requester cannot self-approve |
 | 13 | Approval flow | UI | Approve / edit / reject all logged with override type |
 | 14 | Spend guard | Agent module | Over-cap and off-allowlist payments blocked; hash chain verifies |
 | 15 | Agent consent section | Evidence | I1/I2/I3 packs show mandate, guard log, instruction vs order |
@@ -582,6 +601,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 | 24 | n8n W1 | n8n | Free-text complaint → case created once |
 | 25 | Newman | Postman | Collection passes headless |
 | 26 | Responsive | UI | Usable at 375 px, 768 px, 1280 px |
+| 29 | Hosted demo | Deploy | Public link loads on a phone; replay mode on; live run needs the passcode |
 | 27 | Honesty | All | Footer and README say prototype, synthetic data, no production users |
 | 28 | Secrets | Repo | No key in git history, logs or traces |
 
@@ -593,10 +613,12 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 |---|---|---|---|
 | Claude API (agent, judge, model comparison) | Estimated a few US dollars to low tens for the whole sprint (modeled; exact estimate shown before each large run) | Yes, you have one | You add the key and a spending limit; I ask before any run estimated above US$5 |
 | n8n (local) | Free | No (local owner login only) | I build; you watch |
-| Postman app | Free tier | Yes (free) | You create it yourself if you choose Postman |
+| Postman app | Free tier | Yes (yours) | You import the collection files into your own Postman app |
 | Newman CLI | Free | No | I run it |
 | GitHub (private) | Free | You have it | I push only with your OK |
-| Streamlit Community Cloud (optional) | Free | Yes | Only if you approve at the end |
+| Vercel | Hobby tier, free | Yes (yours) | I ask before creating the project |
+| Supabase | Free tier | Yes (yours) | I ask before creating the project; synthetic data only |
+| fastembed model download | Free (about 130 MB, once) | No | I download it on Day 2 |
 
 ---
 
@@ -604,34 +626,19 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 
 | ID | Decision | Status | Current choice |
 |---|---|---|---|
-| D1 | Private files out of the repo | Pending your answer | `CLAUDE.md` and the two doc exports stay git-ignored (they include job-search material); the public repo carries the project content in brainstorm, PRD, PLAN |
-| D2 | Refund approval bands | Proposed, pending your answer | R1 up to ₹5,000 any agent; R2 to ₹25,000 team lead; R3 to ₹1,00,000 two-person; R4 above ₹1,00,000 never. No self-approval; fraud lane never refunds (modeled) |
+| D1 | Private files out of the repo | Default kept (no change asked) | `CLAUDE.md` and the two doc exports stay git-ignored (they include job-search material); the public repo carries the project content in brainstorm, PRD, PLAN |
+| D2 | Refund approval bands | Proposed; used as the default until you change it | R1 up to ₹5,000 any agent; R2 to ₹25,000 team lead; R3 to ₹1,00,000 two-person; R4 above ₹1,00,000 never. No self-approval; fraud lane never refunds (modeled) |
 | D3 | Recommendation set (merchant's view) | **Approved** | REFUND / ACCEPT / FIGHT + ROUTE_TO_FRAUD + WAIT_AND_INFORM |
-| D4 | Card deadlines | **Researched** | PSP notice respond-by date governs; code checks it against the verified Visa outer limits (30 days); Mastercard and RuPay stay ⚠️ |
-| D5 | n8n hosting | Recommended | Local self-hosted n8n (free, no paid plan needed) |
+| D4 | Card deadlines | **Researched** | PSP notice respond-by date governs; code checks it against network outer limits: Visa 30 days (verified, 24 Oct 2026 rules), Mastercard 45 days (verified, 2018 guide edition); RuPay stays ⚠️ |
+| D5 | n8n hosting | **Approved** | Local self-hosted n8n (free, no paid plan needed) |
 | D6 | API tool | **Approved** | Postman (existing account) + Newman |
-| D7 | Models compared | Proposed, pending your answer | Haiku 5.5 vs Sonnet 5.5 on 60 cases + Opus 5.5 on a 20-case slice; vendor-neutral adapter so Gemini or GPT can be added later |
-| D8 | Retrieval comparison | Proposed, pending your answer | Three-way: keyword (BM25) vs HelloPM hybrid (0.7 meaning + 0.3 keyword, local embeddings) vs tree-style |
-| D9 | UI, database, hosting | Proposed, pending your answer | Next.js + Tailwind on Vercel with a separate landing page; FastAPI on Vercel; SQLite locally, Supabase Postgres hosted; public demo in replay mode |
+| D7 | Models compared | **Approved** | Haiku 5.5 vs Sonnet 5.5 on 60 cases + Opus 5.5 on a 20-case slice; vendor-neutral adapter so Gemini or GPT can be added later |
+| D8 | Retrieval comparison | **Approved** | Three-way: keyword (BM25) vs HelloPM hybrid (0.7 meaning + 0.3 keyword, local embeddings) vs tree-style; results, decision factors and the chosen method written up in `docs/retrieval_decision.md` for the pitch deck |
+| D9 | UI, database, hosting | **Approved; Streamlit dropped** | Next.js + Tailwind on Vercel with a separate landing page; FastAPI on Vercel; SQLite locally, Supabase Postgres hosted; public demo in replay mode |
 | D10 | Golden set | **Approved** | 60 cases, 6 per type; you review all |
 | D11 | Pushing to GitHub | **Approved** | Push to the private repo after each block |
-| D12 | Calendar | Pending your answer | IST calendar days (matches RBI and Visa wording); holidays not modeled |
-| D13 | Spend limit | Pending your answer | US$20 monthly limit, alert at US$10 |
-
----|---|---|---|
-| D1 | Keep `CLAUDE.md` and the two flagship doc exports out of the repo (they hold job-search notes) | **Yes: git-ignored, kept locally** (already set; reversible) | Commit them |
-| D2 | Refund limit beyond which a refund is "never" for the desk | **₹25,000 per case** (modeled) | ₹10,000 or ₹50,000 |
-| D3 | Recommendation set | **REFUND / ACCEPT / FIGHT + ROUTE_TO_FRAUD + WAIT_AND_INFORM** | Only the three |
-| D4 | Card response deadline | **Take the PSP notice's respond-by date; scheme deadlines ⚠️ verify** | Leave card clocks blank |
-| D5 | n8n hosting | **Local `npx n8n`** (free, no account) | n8n Cloud (account; paid after trial) |
-| D6 | API tool | **Postman (you create a free account) + Newman for headless runs** | Bruno (no account), Newman only |
-| D7 | Models compared | **Claude Haiku 5.5 (cheaper) vs Claude Sonnet 5.5 (stronger)** | Sonnet 5.5 vs Opus 5.5 |
-| D8 | Retrieval comparison | **BM25 chunked vs tree-style** (no embedding service) | Add local embeddings hybrid (bigger download) |
-| D9 | UI | **Streamlit, responsive, API-first** | Separate React front end (more time) |
-| D10 | Golden set | **60 cases, 6 per type; you review all** | 40 cases to save review time |
-| D11 | Pushing to GitHub | **Push to the private repo after each block, with your OK the first time** | Push only at the end |
-| D12 | Calendar | **IST, calendar days; bank holidays not modeled (listed as verify)** | Model holidays (needs a holiday calendar source) |
-| D13 | Spend limit | **Set US$20 in the Anthropic console for the sprint** | Your choice |
+| D12 | Calendar | **Approved** | IST calendar days (matches RBI and Visa wording); holidays not modeled |
+| D13 | Spend limit | **Approved** (you set it in the Anthropic Console) | US$20 monthly limit, alert at US$10 |
 
 ---
 
