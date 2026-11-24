@@ -1,0 +1,743 @@
+{
+  "info": {
+    "name": "Merchant Dispute and Complaint Desk",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Prototype on synthetic data; no production users. REST API for the desk. Folders: Core (read and compute), Webhooks (signatures and idempotency), Live AI (calls the Anthropic API; skipped in the default Newman run)."
+  },
+  "item": [
+    {
+      "name": "Core",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API is up', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.eql(true); });",
+                  "pm.test('Says it is a prototype', () => pm.expect(pm.response.json().note).to.include('synthetic data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List open cases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases?status=NEW&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "NEW"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with cases', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().cases.length).to.be.above(10); });",
+                  "pm.test('Every case is NEW', () => pm.response.json().cases.forEach(c => pm.expect(c.status).to.eql('NEW')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one case",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Case has a transaction', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().transaction).to.be.an('object'); });",
+                  "pm.test('Tokens only, no card numbers', () => pm.expect(pm.response.text()).to.not.match(/\\b\\d{13,19}\\b/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Classify facts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/classify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "classify"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Facts and case types', () => { const j = pm.response.json(); pm.expect(j.facts.rail).to.eql('UPI_RESERVE_PAY'); pm.expect(j.case_types).to.have.property('I2'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mandate checks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/mandate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "mandate"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const c = pm.response.json().checks_for_this_payment;",
+                  "pm.test('Signature valid and log chain intact', () => { pm.expect(c.signature_valid).to.eql(true); pm.expect(c.log_hash_chain_intact).to.eql(true); });",
+                  "pm.test('Spend guard skipped the cap check', () => pm.expect(c.guard_checks_skipped).to.include('per_payment_cap'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deadline (computed in code)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/deadline?case_type=I2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "deadline"
+              ],
+              "query": [
+                {
+                  "key": "case_type",
+                  "value": "I2"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('UDIR clock with a citation', () => { pm.expect(j.rule_id).to.eql('R-UDIR-AUTO-CB'); pm.expect(j.citation).to.be.a('string'); });",
+                  "pm.test('Unverified rule is flagged', () => { pm.expect(j.rule_status).to.eql('verify'); pm.expect(j.flags).to.include('rule_verify'); });",
+                  "pm.test('Has a due date', () => pm.expect(j.due_at).to.match(/^2026-/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deadline with an invalid type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/deadline?case_type=Z",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "deadline"
+              ],
+              "query": [
+                {
+                  "key": "case_type",
+                  "value": "Z"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Build evidence pack",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/evidence-pack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "evidence-pack"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Pack is complete', () => { pm.response.to.have.status(200); pm.expect(j.completeness).to.eql(1); });",
+                  "pm.test('Contains mandate checks', () => pm.expect(j.sections).to.have.property('mandate_checks'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown case",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/C-9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "C-9999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 for a case that does not exist', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rules"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().rules;",
+                  "pm.test('Rules table loaded', () => pm.expect(r.length).to.be.at.least(20));",
+                  "pm.test('Every rule has a citation and status', () => r.forEach(x => { pm.expect(x.citation).to.be.a('string'); pm.expect(['checked','verify','policy']).to.include(x.status); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One rule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rules/R-VISA-104",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rules",
+                "R-VISA-104"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Visa 10.4 rule is checked', () => pm.expect(pm.response.json().status).to.eql('checked'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rules/search?q=UPI merchant reversal T+5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rules",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "UPI merchant reversal T+5"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Finds the UPI merchant reversal rule', () => pm.expect(pm.response.json().rules.map(r => r.id)).to.include('R-UPI-P2M-TAT'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "New PSP event creates a case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Desk-Signature",
+                "value": "{{webhookSig}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/psp/{{webhookPsp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "psp",
+                "{{webhookPsp}}"
+              ]
+            },
+            "description": "A PSP tells the desk a UPI payment failed after debit. Signed with HMAC-SHA256.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhookBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Build a new PSP event with a unique id, then sign it the way a PSP would (HMAC-SHA256 over the raw body).",
+                  "const body = {",
+                  "  event_id: 'evt_pm_' + Date.now() + '_' + Math.floor(Math.random() * 1e6),",
+                  "  event: 'payment.failed_after_debit',",
+                  "  txn_ref: pm.environment.get('webhookTxnRef'),",
+                  "  amount_paise: Number(pm.environment.get('webhookAmount')),",
+                  "  customer_token: pm.environment.get('webhookCustomer'),",
+                  "  occurred_at: '2026-11-24T09:00:00+05:30',",
+                  "  message: 'Customer debited; merchant order not confirmed.'",
+                  "};",
+                  "const raw = JSON.stringify(body);",
+                  "pm.collectionVariables.set('webhookBody', raw);",
+                  "pm.collectionVariables.set('webhookSig', 'sha256=' + require('crypto-js').HmacSHA256(raw, pm.environment.get('webhookSecret')).toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().result).to.eql('CREATED'); });",
+                  "pm.collectionVariables.set('createdCase', pm.response.json().case_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same event again (PSP retry) is a duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Desk-Signature",
+                "value": "{{webhookSig}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/psp/{{webhookPsp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "psp",
+                "{{webhookPsp}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhookBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate, same case, no new case', () => { const j = pm.response.json(); pm.expect(j.result).to.eql('DUPLICATE'); pm.expect(j.case_id).to.eql(pm.collectionVariables.get('createdCase')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same event id, different body is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Desk-Signature",
+                "value": "{{changedSig}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/psp/{{webhookPsp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "psp",
+                "{{webhookPsp}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{{changedBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Same event id, different amount, correctly signed: the desk must refuse it (409), not overwrite the first one.",
+                  "const body = JSON.parse(pm.collectionVariables.get('webhookBody'));",
+                  "body.amount_paise = body.amount_paise + 100;",
+                  "const raw = JSON.stringify(body);",
+                  "pm.collectionVariables.set('changedBody', raw);",
+                  "pm.collectionVariables.set('changedSig', 'sha256=' + require('crypto-js').HmacSHA256(raw, pm.environment.get('webhookSecret')).toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forged signature is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Desk-Signature",
+                "value": "sha256=forged"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/psp/{{webhookPsp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "psp",
+                "{{webhookPsp}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhookBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Live AI (costs money)",
+      "item": [
+        {
+          "name": "Triage with Haiku (live AI, costs money)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Demo-Passcode",
+                "value": "{{demoPasscode}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/triage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "triage"
+              ]
+            },
+            "description": "Calls the Anthropic API. Newman's default run skips this folder.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"model\": \"haiku\", \"effort\": \"medium\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Agent proposed, code decided', () => { pm.response.to.have.status(200); pm.expect(j.clock.rule_id).to.be.a('string'); pm.expect(j.gate.level).to.be.oneOf(['acts_alone','confirm_first','never']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trace for the case",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{agentCase}}/trace",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{agentCase}}",
+                "trace"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Steps recorded', () => pm.expect(pm.response.json().steps.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "webhookBody",
+      "value": ""
+    },
+    {
+      "key": "webhookSig",
+      "value": ""
+    },
+    {
+      "key": "changedBody",
+      "value": ""
+    },
+    {
+      "key": "changedSig",
+      "value": ""
+    },
+    {
+      "key": "createdCase",
+      "value": ""
+    }
+  ]
+}

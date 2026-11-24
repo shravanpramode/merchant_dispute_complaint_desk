@@ -51,3 +51,9 @@ def test_no_card_number_like_strings(conn):
 def test_every_clock_rule_has_a_source_and_status(conn):
     for r in conn.execute("SELECT * FROM rules WHERE role='clock'"):
         assert r["clock_def"] and r["citation"] and r["status"] in ("checked", "verify", "policy")
+
+
+def test_rebuilding_twice_in_one_process_gives_identical_data():
+    from scripts import generate_data
+    a, b = generate_data.build_world(), generate_data.build_world()
+    assert a.rows["cases"] == b.rows["cases"] and a.rows["synthetic_truth"] == b.rows["synthetic_truth"]

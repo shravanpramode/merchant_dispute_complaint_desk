@@ -339,7 +339,8 @@ def type_e(w: World, closed: bool, strong: bool, notice_variant: str = "normal")
     t_at = at(ago + rng.randint(20, 60), hour=rng.randint(9, 22)); received = at(ago, hour=rng.randint(10, 18))
     sku, name, price, color = rng.choice([e for e in ELECTRONICS if e[2] < 10000000])
     if strong:
-        w.history(cust, m, psp, "CARD", 2, (130, 330), network=network, items_pool=[(s, n, p) for s, n, p, _ in ELECTRONICS[-1:]])
+        pay_days = int((NOW - t_at).total_seconds() // 86400)  # Compelling Evidence ages count back from the disputed payment
+        w.history(cust, m, psp, "CARD", 2, (pay_days + 130, pay_days + 330), network=network, items_pool=[(s, n, p) for s, n, p, _ in ELECTRONICS[-1:]])
         t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds=rng.choice(["Y", "N"]))
     else:
         t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds="N", device=hexid("dev", 32), ip=sha(fake.ipv4())[:16])
@@ -495,7 +496,7 @@ def type_i1(w: World, closed: bool, card: bool = False) -> None:
     # Card-on-file agent purchase, customer files a Visa 10.4 fraud chargeback although the agent acted inside the mandate.
     m, psp = "m_goldleaf", "psp_gamma"
     md = agent_mandate(w, cust, "CARD", [m], 500000, 2000000, "Buy Rs 2,000 to Rs 5,000 of digital gold when the price dips")
-    w.history(cust, m, psp, "CARD", 2, (130, 250), network="VISA", items_pool=[("GOLD-1G", "Digital gold 1 g", 450000)], login=md["agent_login_id"])
+    w.history(cust, m, psp, "CARD", 2, (int(ago) + 20 + 130, int(ago) + 20 + 250), network="VISA", items_pool=[("GOLD-1G", "Digital gold 1 g", 450000)], login=md["agent_login_id"])
     ts = at(ago + 20, hour=11); price = 450000
     txns = agent_purchase(w, cust, md, m, psp, "CARD", [{"sku": "GOLD-1G", "name": "Digital gold 1 g", "qty": 1, "price_paise": price}], price, ts,
                           "ALLOW", "mandate_valid,not_expired,allowlist,category,per_payment_cap,total_cap,duplicate_window|all checks passed", network="VISA")
@@ -599,6 +600,8 @@ def type_j(w: World, closed: bool, sub: str, big: bool = False) -> None:
 
 
 def build_world() -> World:
+    rng.seed(SEED)  # reset on every build, so rebuilding twice in one process gives identical data
+    Faker.seed(SEED)
     w = World()
     plan = [
         # (builder, kwargs, open_count, closed_count)

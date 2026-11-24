@@ -13,7 +13,18 @@ A prototype exploring how a merchant's operations team could resolve UPI and car
 ```powershell
 .venv\Scripts\python -m scripts.init_db        # builds data/desk.db: rules table + synthetic cases, prints counts
 .venv\Scripts\python -m scripts.export_review  # writes data/samples/review_10.md
-.venv\Scripts\python -m pytest -q              # data checks
+.venv\Scripts\python -m pytest -q              # 34 checks: data, deadline engine, gate, evidence, tools, API (no AI calls)
+.venv\Scripts\python -m scripts.run_case C-0065 --model haiku   # one live AI triage with a full trace (needs ANTHROPIC_API_KEY in .env)
+.venv\Scripts\python -m uvicorn api.main:app --reload            # REST API; open http://127.0.0.1:8000/docs
+.venv\Scripts\python -m mcp_server.server                        # MCP server (stdio) for Claude Desktop / Claude Code
+npx newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json --folder Core --folder Webhooks
+```
+
+To use the tools from Claude Desktop, add this to its MCP settings (adjust the path):
+
+```json
+{"mcpServers": {"dispute-desk": {"command": "E:\\path\\to\\payments-dispute-desk\\.venv\\Scripts\\python.exe",
+  "args": ["-m", "mcp_server.server"], "cwd": "E:\\path\\to\\payments-dispute-desk"}}}
 ```
 
 **How numbers are labeled here:** *measured* (from this project's own eval runs on synthetic data), *reported* (from a cited source) or *modeled/targeted* (an assumption or goal).

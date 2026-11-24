@@ -61,3 +61,47 @@ A running record of what was built, what I decided, and what confused me. It bec
 ### Next
 - I read the 10 sample cases and mark anything unrealistic.
 - Day 1, 13:30: deadline engine, triage agent, MCP server, first API endpoints, Postman collection v0. Needs my Anthropic key in `.env`.
+
+## Day 1, 13:30 block: deadline engine, triage agent, MCP server, API (24 Nov)
+
+### What was built
+- **API key:** created in a separate Anthropic workspace (`dispute-desk`) with a US$20 monthly limit (D13). Checked with a yes/no test that never prints the key.
+- **Deadline engine** (`desk/rules_engine.py`): plain code. It picks the one clock rule that matches the case type, rail, network and reason code, starts the clock, and cites the source. Rail, network and reason code always come from the payment record and the notice, never from the AI. A notice with a missing or impossible respond-by date goes to a person. **Matches the answer key on all 135 synthetic cases** (rule, due date and flags).
+- **Autonomy gate** (`desk/gate.py`, pulled forward from the 16:00 block): acts alone / confirm first / never, the refund bands, and a hard-coded never-list that the YAML file cannot shrink. Fraud claims can only be routed, never decided. Matches the answer key's permission level on every case.
+- **Evidence builder v0** (`desk/evidence.py`, pulled forward): one pack per case, with code-run checks: mandate signature, expiry, revocation, caps, allowlist, AutoPay 24-hour notice, the agent's spend-guard log (which checks it skipped), cart vs payment, the hash chain, and Visa Compelling Evidence history.
+- **Desk playbook** (`policy/playbook.md`): the merchant's policy for choosing refund, accept, fight, wait-and-inform or route-to-fraud, per case type. I own this file; the agent reads it as instructions.
+- **Six tools** (`desk/tools.py`) shared by the agent, the MCP server and the API: classify_case, get_transaction, get_mandate, check_deadline, get_rule, build_packet.
+- **Triage agent** (`desk/agent.py`): a hand-written Claude tool loop. Claude gathers facts and calls `submit_triage`; then code sets the deadline and the permission level. Every model turn and tool call is written to the `traces` table with tokens, modeled cost and time. If the model declines, never submits, or runs out of turns, the case goes to a person.
+- **MCP server** (`mcp_server/server.py`): the same six tools for AI assistants. Checked by starting it and calling a tool, the way Claude Desktop would.
+- **REST API** (`api/main.py`, FastAPI): cases, tools, rules, triage, trace, and a PSP webhook that checks an HMAC signature and is idempotent (a resent event never creates a second case; same id with a changed body is refused).
+- **OpenAPI file** (`openapi/openapi.json`) and **Postman collection** (`postman/`, built by `scripts/build_postman.py`), run with Newman.
+
+### Results (measured on synthetic data)
+- Code tests: **34 pass** (`pytest`). API checks: **24 of 24 pass** in Newman (16 requests).
+- One live case (C-0065: an AI agent overspent its ₹3,000 cap because the spend guard skipped the cap check), run once on each model:
+
+| Model | Type, recommendation, deadline, permission vs answer key | Model turns | Time | Modeled cost |
+|---|---|---|---|---|
+| Haiku 5.5 | all 4 match | 4 | 21.0 s | US$0.0026 |
+| Sonnet 5.5 | all 4 match | 3 | 10.6 s | US$0.0316 |
+
+  One case per model is a smoke test, not a comparison. The 60-case comparison is on Day 2. Haiku asked for a person both times it ran this case, because it was unsure whether to refund the full ₹3,666 or only the ₹666 above the cap. That is a fair question for my playbook: it currently says "refund" without saying how much.
+
+### Bugs the tests caught
+- **Compelling Evidence dates:** the generator dated a customer's past orders from *today*, but Visa counts 120 to 365 days back from the *disputed payment*. One "strong evidence" case had a past order only 99 days older than the payment. Fixed in the generator.
+- **Data not identical across rebuilds in one test run:** the random generator carried on from the previous rebuild. Now it resets its seed on every build, and a test checks it.
+
+### Decisions made (Claude's, for my review)
+- **Hand-written tool loop** rather than the SDK's beta tool runner: full control over tracing, cost tracking and safe stops.
+- **Server-side model fallback switched off:** Anthropic can silently re-run a declined request on another model. That would hide which model answered in the Day 2 comparison, so a decline goes to a person instead.
+- **Effort "medium"** for both models for now; the comparison can test other levels.
+- **Demo-only secrets:** the webhook signing secret and the mandate signing key are fixed demo values in code, labeled as not secret.
+
+### Plain-language notes
+- *Why does the AI pick the case type but not the deadline?* Picking a type is judgment (reading a complaint). The deadline is a lookup plus date arithmetic, which code does perfectly every time and can cite.
+- *What is a trace?* A step-by-step record of what the agent did: each model turn, each tool it called, how long it took and what it cost. It is how you audit an AI decision later.
+- *What does idempotent mean for webhooks?* PSPs resend events when they are unsure we got them. Storing each event id means a resent event returns "duplicate" instead of opening a second case.
+
+### Next
+- I read `data/samples/review_10.md` (regenerated today with the date fix) and decide: should the I2 refund be the full amount or only the excess?
+- Day 1, 16:00: spend guard API, approvals and decision endpoints, Next.js web app v1, n8n intake agent.

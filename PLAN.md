@@ -475,7 +475,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [x] `git init`, linked to the private GitHub repo, based on its first commit
 - [x] `.venv` created; packages installed; `requirements.lock.txt` recorded
 - [x] `.gitignore` (excludes `.env`, `.venv`, `*.db`, n8n data, private notes); empty `.env` created
-- [ ] ⏸ **You:** paste your Anthropic API key into `.env` yourself, and set a spending limit in the Anthropic console (needed by 13:30)
+- [x] **You:** paste your Anthropic API key into `.env` yourself, and set a spending limit in the Anthropic console (needed by 13:30)
 - [x] Postman account exists (decision D6). No login needed in my browser: I write the collection files and run them with Newman; you import them into your own Postman app
 
 ### Day 1, 09:00–10:30: PRD, layout, stack
@@ -497,19 +497,19 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 
 ### Day 1, 13:30–16:00: deadline engine, triage agent, MCP, API
 **Claude builds:**
-- [ ] `desk/rules_engine.py` + unit tests (every clock, every verify flag, IST dates)
-- [ ] `desk/tools.py` (six tools) and `desk/agent.py` (Claude tool-use loop, `submit_triage`, safe failure, traces)
-- [ ] `mcp_server/server.py` + MCP Inspector / Claude Code check
-- [ ] `api/main.py` first endpoints: health, webhooks (idempotent), cases, triage, deadlines
-- [ ] `openapi/openapi.json` exported; Postman collection v0 (health, webhook replay, create case, deadline check) + Newman run
+- [x] `desk/rules_engine.py` + unit tests (every clock, every verify flag, IST dates)
+- [x] `desk/tools.py` (six tools) and `desk/agent.py` (Claude tool-use loop, `submit_triage`, safe failure, traces)
+- [x] `mcp_server/server.py` + MCP Inspector / Claude Code check
+- [x] `api/main.py` first endpoints: health, webhooks (idempotent), cases, triage, deadlines
+- [x] `openapi/openapi.json` exported; Postman collection v0 (health, webhook replay, create case, deadline check) + Newman run
 **You do:** watch one full agent trace and ask "why" at each step.
-**Done when:** one case runs end to end from the terminal (`python -m desk.agent --case C-0001`) and through the API.
+**Done when:** one case runs end to end from the terminal (`python -m scripts.run_case C-0065`) and through the API (`POST /cases/C-0065/triage`).
 
 ### Day 1, 16:00–18:30: evidence, recommendation, gate, UI, n8n intake agent
 **Claude builds:**
-- [ ] `desk/evidence.py` with per-type checklists and the agent consent section (mandate, guard decisions, instruction vs cart vs order, hash-chain check, "who acted outside the mandate")
+- [~] `desk/evidence.py` with per-type checklists and the agent consent section (mandate, guard decisions, instruction vs cart vs order, hash-chain check, "who acted outside the mandate") — *v0 pulled forward on Day 1 13:30: mandate checks, guard decisions, cart vs payment, hash chain, Compelling Evidence history; per-type checklists still to do*
 - [ ] `desk/spend_guard.py` + `/v1/mandates` and `/v1/spend-guard/check`
-- [ ] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests
+- [~] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests — *gate + never-list + tests done early (13:30 block); recommendation is in the triage agent; playbook in `policy/playbook.md`*
 - [ ] API: actions, approvals, decision endpoints
 - [ ] Next.js web app v1 (`web/`): Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace), Approval queue, Intake, Agent payments; mobile-first; honesty footer
 - [ ] n8n W1 intake agent built in your local n8n with you watching; exported to `n8n/W1_intake_agent.json`
