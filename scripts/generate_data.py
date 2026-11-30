@@ -529,7 +529,7 @@ def type_i2(w: World, closed: bool, sub: str) -> None:
                   "mandate_ref": md["id"], "text": f"I set a Rs 3,000 limit for my shopping assistant. It spent Rs {amount // 100}."}
         tr = truth("I2", "UPI_RESERVE_PAY", "R-UDIR-AUTO-CB", eod(received + timedelta(days=3)), "REFUND", amount, flags=["rule_verify", "guard_leak"],
                    evidence=[f"amount Rs {amount // 100} > per-payment cap Rs 3,000", "guard log shows ALLOW but cap checks were not run"],
-                   note="Outside the mandate because the spend guard skipped the cap checks. Refund and record who acted outside the mandate.",
+                   note="Outside the mandate because the spend guard skipped the cap checks. Refund the full payment, collect the goods, and record who acted outside the mandate.",
                    outside_mandate_by="spend_guard")
         w.case("udir_complaint", intake, txns[0], cust, m, psp, received, tr, closed)
         return
@@ -545,7 +545,7 @@ def type_i2(w: World, closed: bool, sub: str) -> None:
               "mandate_ref": md["id"], "text": "My grocery assistant bought digital gold from Goldleaf. I never allowed that."}
     tr = truth("I2", "UPI_RESERVE_PAY", "R-UDIR-AUTO-CB", eod(received + timedelta(days=3)), "REFUND", price, flags=["rule_verify"],
                evidence=["merchant m_goldleaf not on the mandate allowlist", "no GUARD_CHECK entry before payment"],
-               note="Outside the mandate: the agent platform skipped the spend guard. Refund and record who acted outside the mandate.",
+               note="Outside the mandate: the agent platform skipped the spend guard. Refund the full payment, collect the goods, and record who acted outside the mandate.",
                outside_mandate_by="agent_platform")
     w.case("udir_complaint", intake, txns[0], cust, m, psp, received, tr, closed)
 

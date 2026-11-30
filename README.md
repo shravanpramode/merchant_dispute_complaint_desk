@@ -12,8 +12,8 @@ A prototype exploring how a merchant's operations team could resolve UPI and car
 
 ```powershell
 .venv\Scripts\python -m scripts.init_db        # builds data/desk.db: rules table + synthetic cases, prints counts
-.venv\Scripts\python -m scripts.export_review  # writes data/samples/review_10.md
-.venv\Scripts\python -m pytest -q              # 34 checks: data, deadline engine, gate, evidence, tools, API (no AI calls)
+.venv\Scripts\python -m scripts.export_review  # writes data/samples/review_10.md (plain-language explainers; --ids for any cases)
+.venv\Scripts\python -m pytest -q              # 36 checks: data, deadline engine, gate, evidence, tools, API, explainers (no AI calls)
 .venv\Scripts\python -m scripts.run_case C-0065 --model haiku   # one live AI triage with a full trace (needs ANTHROPIC_API_KEY in .env)
 .venv\Scripts\python -m uvicorn api.main:app --reload            # REST API; open http://127.0.0.1:8000/docs
 .venv\Scripts\python -m mcp_server.server                        # MCP server (stdio) for Claude Desktop / Claude Code

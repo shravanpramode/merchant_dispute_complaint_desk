@@ -105,3 +105,22 @@ A running record of what was built, what I decided, and what confused me. It bec
 ### Next
 - I read `data/samples/review_10.md` (regenerated today with the date fix) and decide: should the I2 refund be the full amount or only the excess?
 - Day 1, 16:00: spend guard API, approvals and decision endpoints, Next.js web app v1, n8n intake agent.
+
+## Decision: I2 refund amount (30 Nov 2026)
+
+### What I decided
+- **When an AI agent pays outside the customer's mandate, refund the full payment and collect the goods** (plain "Option A"). The playbook now says so, which answers the question Haiku raised on C-0065.
+- **The customer's choice ("keep the goods and get only the excess back") is a planned v1.1 trust improvement**, with a hard fallback to a full refund if the customer doesn't reply before the UDIR deadline.
+
+### Why plain A and not the choice
+- With the choice, a customer who keeps the groceries leaves the merchant ₹666 down (goodwill). With plain A the merchant's loss is only the pickup cost, about ₹100 (modeled), and the goods come back.
+- I asked whether the merchant can at least claim the ₹666 back from the AI agent company. Research (docs/agent_liability.md): **no rule makes the agent company repay the merchant, in India or anywhere I checked.** The existing rules point at the customer (IT Act section 11, Visa 4.1.23.10), or protect only the cardholder (Amex). Agent checkout contracts keep refunds and chargebacks with the merchant. NPCI's Unified Agent Protocol has a liability framework in progress, but it is not in force and needs RBI approval. So any goodwill the merchant gives today should be treated as money it will not get back.
+- The desk still records who acted outside the mandate, so the merchant has the proof ready for a contract claim now, or under UAP later.
+
+### What confused me (and the plain answer)
+- *If the customer's own bank PIN approved the Reserve Pay block, isn't the payment "authorized"?* At the bank, it can look that way. But the signed mandate shows the customer's limit was ₹3,000, and the mistake was the agent platform's. Fighting the customer over another company's bug costs trust, so the playbook refunds.
+
+### Review format for every case (my request, 30 Nov)
+- `data/samples/review_10.md` now explains each case the way the I2 decision was explained to me: what happened; who has the money and the goods right now; the clock and what happens if it's missed; the options and who ends up with what; the recommendation and why; who acts (alone, approval, never); how it's typically handled today versus with the desk; then questions for me. The answer key is folded underneath.
+- Built as code (`scripts/explain.py`), not hand-written, so the same format will be used for the 60-case golden set: `python -m scripts.export_review --ids ... --out ...`. A test checks every one of the 135 cases gets all sections.
+- The explainer raised a realism question for me: a 10.4 fraud chargeback on a payment that passed 3-D Secure is unusual, because of the liability shift. I decide in the review whether the generator should change.

@@ -566,6 +566,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [ ] One-hour product checks: Razorpay Agent Studio, Cashfree Relay, PayU Agent HQ, Chargeflow, NPCI UPI Reserve Pay, Pine Labs P3P and Grantex, Adyen UPI disputes → notes into the case study
 - [ ] Check every `verify` rule against its primary document; clear the flag when checked
 - [ ] 5–10 conversations with payment-operations people over 2–3 weeks; change log → v1.1
+- [ ] **v1.1 idea, I2 customer's choice** (decided 30 Nov 2026): offer "send it back for a full refund" or "keep the goods and get the excess back". Hard fallback: no reply within 1 day → full refund before the UDIR deadline. Build it only once recovery from the agent platform is dependable (a contract clause, or NPCI's UAP liability framework). Until then the excess is a goodwill loss that no rule lets the merchant claim back. Reasoning: [docs/agent_liability.md](docs/agent_liability.md)
 - [ ] Payments certification exam
 - Until the conversations happen, the project is "a working prototype on synthetic data". After: "shaped by feedback from N payment-operations practitioners", with N the real count.
 
