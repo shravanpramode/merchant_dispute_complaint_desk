@@ -188,7 +188,7 @@ quadrantChart
 | **Real integrations that submit replies** to the network or PSP | All of A, B and D | They actually move the dispute. The desk only drafts and recommends on synthetic data | Not in a prototype. Needs PSP partnerships. Shown as "submit (mock)" |
 | **Win-rate learning from millions of disputes** | Justt, Chargeflow, Signifyd, Sift | Their evidence choices improve with data the desk will never have | No. The desk competes on coverage and safety, not reply optimization |
 | **Guarantee or insurance**: they pay if they're wrong | Signifyd, Riskified, Chargebacks911 (agent indemnity) | The merchant transfers the risk, not just the work | No. Needs a balance sheet. The desk's answer is C10, proof for recovery |
-| **Pre-dispute deflection** (stop it before it counts) | Verifi RDR and Order Insight, Ethoca, Chargeflow Alerts | Disputes that never happen don't hurt the dispute ratio | Partly: add "alert" as an intake type in v1.1 |
+| **Pre-dispute deflection** (stop it before it counts) | Verifi RDR and Order Insight, Ethoca, Chargeflow Alerts | Disputes that never happen don't hurt the dispute ratio | Partly: alert intake is in v1 (section 8) |
 | **Zero setup inside the PSP** | Stripe, Razorpay, Cashfree, PayU, Adyen | The data is already there; nothing to connect | No. Neutrality costs integration work: a real trade-off to state in interviews |
 | **Win-probability score before fighting** | Razorpay Dispute Expert | Don't waste time on cases you'll lose | Yes, cheaply. See section 8 |
 | **Helpdesk inbox integration** (Zendesk, Gorgias) | Fini | Complaints arrive where support already works | Partly: the n8n intake agent can do this |
@@ -201,18 +201,20 @@ quadrantChart
 
 **Usability benefit** = what the ops person no longer has to do, or which outside tool they no longer need.
 
+**Decision (1 Dec 2026): all of these go into the first prototype except the last two.**
+
 | Feature | Seen at | Usability benefit for the ops team | Effort | Suggestion |
 |---|---|---|---|---|
-| **Win-probability score** on fight/accept cases (from the evidence checklist; modeled, not ML) | Razorpay Dispute Expert | No more "should we fight this?" meetings or spreadsheets. The case shows "strong / weak evidence" and why | Small | **Add now** (fits the 16:00 block) |
-| **Dispute-ratio gauge** (Visa's 1.5% monitoring threshold, ⚠️ verify) | Chargeflow, Midigator analytics | No separate BI dashboard; the ratio warning sits next to the cases that move it | Small | **Add now** (part of the Day 2 metrics module) |
-| **Pull order and courier proof automatically** | Razorpay (Shopify, Shiprocket), Fini | No downloading delivery proof from the courier portal and re-uploading it | Done on synthetic data; real connectors later | Have it (mock); say so |
-| **Reason-code normalization across PSPs** | Juspay Hyperswitch | One vocabulary, so there's no translating between each PSP's labels | Done in the schema | Have it |
-| **Approval checkpoints before money moves** | Cashfree Relay, PayU | No email chains to get a refund approved | Done (gate plus bands) | Have it. The desk adds the never-list and refusal tests |
-| **Pre-dispute alert intake** (RDR or Ethoca-style "refund now, avoid a chargeback") | Verifi, Ethoca, Chargeflow Alerts | No separate alerts portal; alerts land in the same queue with a short clock | Medium | v1.1 |
-| **Helpdesk intake** (support ticket to case) | Fini | No copy-paste from the helpdesk into the PSP dashboard | Medium (n8n) | Day 1 n8n intake covers part of it |
-| **"Don't recognize this charge" check** (merchant name shown on statements) | Midigator, Verifi Order Insight | Fewer disputes from customers who simply didn't recognize the merchant's name | Small | v1.1: flag cases whose complaint text says "don't recognize" |
-| **Customer reply in their language** | NPCI MyUPI | Fewer follow-ups and escalations | Small with Claude | v1.1 |
-| **Liability guarantee** | Signifyd, Chargebacks911 | Risk moves off the merchant | Needs capital | Out of scope. Covered by C10 proof instead |
+| **Win-probability score** on fight/accept cases (from the evidence checklist; modeled, not ML) | Razorpay Dispute Expert | No more "should we fight this?" meetings or spreadsheets. The case shows "strong / weak evidence" and why | Small | **Build in v1** (16:00 block) |
+| **Dispute-ratio gauge** (Visa's 1.5% monitoring threshold, ⚠️ verify) | Chargeflow, Midigator analytics | No separate BI dashboard; the ratio warning sits next to the cases that move it | Small | **Build in v1** (Day 2 metrics module) |
+| **Pull order and courier proof automatically** | Razorpay (Shopify, Shiprocket), Fini | No downloading delivery proof from the courier portal and re-uploading it | Done on synthetic data | **In v1** as mock connectors (order, courier, helpdesk), labeled as mock |
+| **Reason-code normalization across PSPs** | Juspay Hyperswitch | One vocabulary, so there's no translating between each PSP's labels | Done in the schema | **In v1**: shown as one reason-code list with each PSP's original label beside it |
+| **Approval checkpoints before money moves** | Cashfree Relay, PayU | No email chains to get a refund approved | Done (gate plus bands) | **In v1**: approval queue in the UI, plus the never-list and refusal tests |
+| **Pre-dispute alert intake** (RDR or Ethoca-style "refund now, avoid a chargeback") | Verifi, Ethoca, Chargeflow Alerts | No separate alerts portal; alerts land in the same queue with a short clock | Medium | **Build in v1**: an `alert` intake type with its own short clock and a refund-or-wait recommendation |
+| **Helpdesk intake** (support ticket to case) | Fini | No copy-paste from the helpdesk into the PSP dashboard | Medium (n8n) | **Build in v1**: n8n turns a mock helpdesk ticket into a case |
+| **"Don't recognize this charge" check** (merchant name shown on statements) | Midigator, Verifi Order Insight | Fewer disputes from customers who simply didn't recognize the merchant's name | Small | **Build in v1**: flag "don't recognize" complaints and show the statement name the customer saw |
+| **Customer reply in their language** | NPCI MyUPI | Fewer follow-ups and escalations | Small with Claude | Not in v1 (decided 1 Dec 2026) |
+| **Liability guarantee** | Signifyd, Chargebacks911 | Risk moves off the merchant | Needs capital | Not in v1. Partly covered by C10, the recovery claim pack |
 
 ---
 
@@ -234,15 +236,208 @@ quadrantChart
 
 ---
 
-## 10. What this means for the product name
+## 10. Why is "wide and neutral" still empty in a mature market?
 
-The differentiators point to a few ideas a name could carry:
-1. **One case file across many rails** (convergence)
-2. **Proof**: mandates, logs, evidence, "who acted"
-3. **The clock**: every case has a cited deadline
-4. **Safe hands**: the AI acts only where allowed
+Short answer: **nobody seems to have avoided it on purpose. It's empty because it pays badly for every player who could build it.** In my research I found **no public record of anyone who tried a neutral UPI-plus-cards dispute desk in India and failed**. I did find the reasons each likely builder stays out, and one pattern of neutral tools being bought up.
 
-Short names (one word, one or two syllables) are proposed in the reply that accompanies this document, with domain checks.
+### The eight reasons (with evidence)
+
+| # | Reason | What it means in plain words | Evidence |
+|---|---|---|---|
+| 1 | **UPI cases are small, so a success fee earns almost nothing** | Global tools charge about 25% of what they win back. On a ₹500 UPI complaint that's ₹125 for real work. Their model was built for card chargebacks worth US$50–500 | Chargeflow's 25% recovery fee (reported). UPI's huge volume is mostly small payments (21.6 billion UPI payments in Dec 2025) |
+| 2 | **Merchants can't plug into UPI's complaint system directly** | UDIR runs between banks and PSPs. The merchant only sees what its PSP shows it, so a neutral tool has to connect to every PSP | NPCI circular: PSPs extend UDIR to their merchants. An explainer on NPCI's Feb 2026 addendum says merchants don't touch UDIR (secondary) |
+| 3 | **PSPs push back on neutral layers** | A tool that sits above all PSPs makes it easier to move volume between them. PSPs prefer direct, sticky relationships | Razorpay and Cashfree **ended their partnerships with Juspay** (the main neutral orchestrator) in 2025 and moved to direct merchant integrations (reported) |
+| 4 | **PSPs give dispute tools away free, and now add AI agents** | Hard to charge for something the merchant's PSP includes. Since 2026, Razorpay, Cashfree and PayU each have a dispute AI agent | Razorpay Dispute Expert (Mar 2026), Cashfree Relay (free at launch), PayU Agent HQ |
+| 5 | **Neutral payment-ops startups get bought by payment companies** | When a neutral tool works, a big player buys it and folds it in, so the neutral spot doesn't stay independent for long | Recko, a Bengaluru reconciliation startup that worked across providers, was **acquired by Stripe in Oct 2021** |
+| 6 | **The pain sits mostly with mid-size and large merchants** | Small merchants usually have one PSP, so its dashboard is enough. Big ones build their own tools or use an orchestrator (Juspay Hyperswitch has a cross-processor disputes screen, for cards) | Ethoca's 2025 report (via Justt): large enterprises tend to manage chargebacks in-house and dispute more |
+| 7 | **AI-agent payments are too new to build for** | Live agent payments in India started in 2026 (Razorpay pilot in Feb, Pine Labs P3P in Jun). Volume is tiny, and liability rules are unwritten | docs/agent_liability.md |
+| 8 | **The rules are scattered, partly unpublished, and change** | RBI turnaround rules, NPCI circulars, AutoPay rules and card scheme rules (some behind partner logins). A cited rules engine is slow, careful work | This project's own rules table: 25 rules, 10 still `verify` |
+
+### So is it real white space or a trap?
+
+Both, honestly:
+- **Real:** merchants with several PSPs do have scattered disputes, and nobody serves "UPI + cards + AutoPay + agent proof" across PSPs.
+- **A trap if handled naively:** a success-fee model fails on small UPI tickets, and PSPs may not cooperate. The most likely real-world outcome for a product like this is **becoming part of an orchestrator or a PSP**, the way Recko did.
+
+**How the desk is designed around this** (what to say in an interview):
+1. **Charge for time and risk saved, not a share of wins.** Ops time, auto-chargebacks avoided, the dispute ratio kept healthy, agent losses recovered. See the business case.
+2. **Target merchants that already use 2+ PSPs**, where PSP lock-in is weakest.
+3. **Go to market with orchestrators**, not against PSPs. The desk could be "the disputes layer" an orchestrator offers.
+4. **Lead with what no PSP gives**: cited clocks for UPI and AutoPay, mandate checks, and agent-consent evidence.
+
+---
+
+## 11. How merchants handle disputes today, by size
+
+*Merchant tiers are my own grouping (judgment). Figures are labeled.*
+
+| Tier (India, rough annual online sales) | Typical setup | How disputes are handled | Do they just refund or accept? | Pain |
+|---|---|---|---|---|
+| **Micro and small**: kirana and street shops on QR, Instagram and WhatsApp sellers (under ₹1 crore) | One UPI QR or app (often a sound box), maybe one payment link provider | Barely handled: the complaint auto-resolves, or the owner refunds to keep the customer | **Mostly yes.** Fighting isn't worth the time; an unanswered UPI complaint becomes a chargeback by itself | Fear of **bank account freezes**: police can freeze a shop's account if fraud money passed through it (a Kerala vendor's account frozen over a ₹430 payment; Indore garment traders boycotted UPI in protest) |
+| **Growing D2C and SMB** (₹1–50 crore) | One main PSP (often Razorpay or Cashfree) plus Shopify; the founder or a support lead handles payments | The PSP dashboard: accept, or upload a delivery proof. Since 2026, possibly the PSP's dispute AI agent | **Often yes** for small amounts; they fight big-ticket ones | Time: Zoho's 2026 survey of 700+ Indian businesses found **61% spend 1–3 hours a day on reconciliation** (reported) |
+| **Mid-market** (₹50–500 crore): D2C brands, subscription apps, ed-tech, travel, quick commerce | **2–3 PSPs** for backup and cheaper routing; a small ops team | Several PSP dashboards plus a spreadsheet tracker. Deadlines chased by hand | Mixed: refund small UPI complaints, fight card chargebacks with evidence | **Scattered queues, missed deadlines, inconsistent decisions.** This is the desk's target |
+| **Enterprise** (₹500 crore+): marketplaces, food delivery, OTT, airlines | 3+ PSPs, often an orchestrator (Juspay), in-house risk and ops teams | In-house tools plus PSP APIs; may use Verifi or Ethoca alerts for international cards | Fight more (they have data and staff) | Build-it-yourself cost; agent-commerce pilots starting |
+
+**Global numbers on the "fight or give up" question** (reported, mostly card markets):
+- Stripe tied **US$1.3 billion** of 2025 dispute losses on its platform to **merchants simply not responding** (Stripe Sessions 2026).
+- Only about **6.65%** of eligible chargebacks are disputed *and* won (median; Juniper Research for Chargeflow).
+- Merchants win about **45%** of the disputes they fight, but recover only about **11%** of all chargebacks, because most aren't fought (Chargebacks911 2026 field report).
+- Handling one first-party-misuse dispute costs over **US$80** (Verifi, on the MRC report); one estimate puts the full US cost at about US$128.
+- Merchants estimate **44%** of chargebacks are "friendly fraud" (customers disputing their own purchase; Chargebacks911 survey of 250+ merchants).
+
+**What this says:** most merchants worldwide **don't fight**, mainly because each fight costs more staff time than it's worth. That's why the desk's value is **cheaper, faster, more consistent decisions** (including honest "accept" and "refund" calls), not "fight everything".
+
+**Do they rely on PSP tools or Visa's?** In India, mainly **PSP dashboards** (and now PSP AI agents). Visa's and Mastercard's alert tools (Verifi, Ethoca) are used mostly by card-heavy, international merchants, usually through resellers. For UPI there is no merchant-side equivalent. Everything comes through the PSP.
+
+---
+
+## 12. Who to target, the hook, and why they'd use it alongside Razorpay or Juspay
+
+### Target merchant
+**Primary:** Indian **mid-market online merchants using two or more PSPs**, especially those with **recurring payments** (subscriptions, AutoPay, Reserve Pay) or **AI-agent checkout pilots**. Examples: D2C brands, OTT and subscription apps, ed-tech, travel, quick commerce.
+
+**Secondary (go-to-market partner):** orchestrators and PSPs that want to offer a neutral disputes layer under their own name.
+
+**Not the target:** single-PSP small merchants. Their PSP's own tool (Razorpay's Dispute Expert, Cashfree Relay) covers most of what they need.
+
+### The hook
+
+> **"Every payment complaint (UPI, card or AutoPay) from every provider you use, in one queue with the deadline and the proof already on the case."**
+
+For AI-agent commerce conversations:
+
+> **"When an AI agent pays, the proof of what the customer allowed shouldn't stay with the agent. [Name] brings it to the dispute."**
+
+### "But they already have Razorpay, Juspay and Adyen. Why add this?"
+
+The desk **doesn't replace** those tools. It sits **above** them, the way one support inbox sits above email, chat and WhatsApp.
+
+| They already have | What it gives them | What the desk adds on top |
+|---|---|---|
+| **Razorpay / Cashfree / PayU dashboards and AI agents** | Disputes for *that* PSP's payments | **One queue across all PSPs**; one set of refund rules and approval limits for every PSP; one audit trail |
+| **Juspay Hyperswitch** | Card disputes across processors, routing | **UPI complaints, AutoPay and Reserve Pay checks, and RBI turnaround clocks** (which stop double refunds when the *bank* must reverse a failed payment) |
+| **Adyen** | UPI and card disputes, for Adyen payments | The same for the merchant's *other* PSPs (Indian merchants rarely use only Adyen) |
+| **Visa / Mastercard alerts** (Verifi, Ethoca) | Early warnings for card disputes | Alerts land in the same queue as UPI complaints, with one clock |
+| **Pine Labs Grantex** | An audit trail for P3P agent payments | **Turns any agent platform's mandate and log into dispute evidence** and a recovery claim |
+
+**Honest limit:** if a merchant has one PSP and no subscriptions or agent payments, the desk adds little. That's why the target is multi-PSP and recurring-payment merchants.
+
+### Is there evidence merchants want this?
+
+| Evidence | What it shows | Strength |
+|---|---|---|
+| 57% of merchants globally use more than one acquirer (cited by Razorpay's own guide) | Multi-PSP setups are common, so disputes are split across dashboards | Medium (a global figure, quoted by a PSP) |
+| Zoho 2026 survey, 700+ Indian businesses: 61% spend 1–3 hours a day on reconciliation; 56% name payment failures as their biggest payment problem; 78% would switch gateways for better AI | Payment-ops time is a felt pain, and merchants want AI help | Medium (vendor survey) |
+| Juspay built a disputes screen across processors and wrote that each processor describes disputes differently | A neutral vendor saw enough demand to build it (cards) | Medium (vendor) |
+| Adyen ran Indian UPI disputes **by email** until Mar 2026, then built them into its main tool | UPI disputes were a gap even for a top global PSP | Medium |
+| Stripe: US$1.3B lost in 2025 to unanswered disputes | Missed deadlines are a real, large loss, which a single clocked queue addresses | Strong (but cards, global) |
+| NPCI's Feb 2026 addendum makes PSPs surface disputes to merchants faster (secondary explainer) | More UPI disputes will reach merchants, on shorter clocks | Medium |
+| RBI asked NPCI (Feb 2026) to look into wrong AutoPay debits | AutoPay complaints are a regulator-level concern | Strong |
+| Checkout.com: 25% of consumers would stop using an AI agent if a purchase were hard to dispute | Agent commerce needs a working dispute path to grow | Medium (vendor survey) |
+| PYMNTS (reported): 93% of merchants think agent providers should pay for agent mistakes | Merchants want agent accountability, so they need proof of whose step failed | Medium |
+
+**What's missing (said plainly):** I found **no public survey where Indian merchants directly ask for a neutral, all-rails dispute queue**, and no collected complaints about PSP dispute tools. The evidence above is **indirect**. This is exactly what the planned 5–10 payment-operations conversations must test. If they don't confirm the multi-PSP pain, the fallback is to sell the **AutoPay checks** and the **agent-evidence module** as add-ons inside a PSP or orchestrator.
+
+**Questions for those conversations:**
+1. How many PSPs do you use, and where do UPI complaints and card chargebacks show up for each?
+2. In the last month, did any complaint turn into a chargeback because nobody answered in time?
+3. Who decides refund vs fight, and is there a written rule or an approval limit?
+4. How do you check an AutoPay complaint today (cancelled? notice sent? right amount?)?
+5. Are you piloting AI-agent checkout? If an agent overspent, could you prove it?
+6. What would you pay for, if anything: time saved, fewer auto-chargebacks, or recovered agent losses?
+
+---
+
+## 13. Market reach: who dominates, and what this desk could reach
+
+*Reach tier is my judgment (1 = niche, 5 = very large reach in its own market). Counts are reported claims, not verified.*
+
+| Player | Reported reach | Market | Reach tier |
+|---|---|---|---|
+| Visa (Verifi) / Mastercard (Ethoca) | Network-wide: offered through processors and resellers | Global cards | 5 |
+| Stripe (Smart Disputes) | Built into Stripe for all its merchants | Global, cards | 5 |
+| Razorpay | 5 million+ businesses (third-party guide) | India, UPI + cards | 5 |
+| Adyen | Enterprise merchants worldwide | Global enterprise | 4 |
+| Cashfree, PayU | Large Indian merchant bases (no current counts found) | India | 4 |
+| Juspay Hyperswitch | Orchestrator for large merchants; open source | India and global | 3 |
+| Pine Labs (incl. P3P/Grantex) | 150,000+ merchants (reported); P3P with two first live partners | India | 3 (P3P: 1) |
+| Signifyd, Riskified, Forter | Enterprise e-commerce | Global (mainly US/EU) | 3 |
+| Chargeflow | Shopify and SMB e-commerce (no count found) | Global (mainly US) | 3 |
+| Justt | 250+ enterprise merchants (its own claim) | Global | 2 |
+| Chargebacks911, Midigator, Chargeback Gurus | Mid-market and enterprise | Mainly US | 2 |
+| **This desk** | Prototype, synthetic data, **0 users** | India | **0 today** |
+
+```mermaid
+xychart-beta
+    title "Reach in its own market (judgment, 0 to 5)"
+    x-axis ["Visa+MC", "Stripe", "Razorpay", "Adyen", "Cashfree", "PayU", "Juspay", "Pine Labs", "Signifyd", "Chargeflow", "Justt", "CB911", "This desk"]
+    y-axis "Reach tier" 0 --> 5
+    bar [5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2, 0]
+```
+
+**Who dominates:** the **networks and the big PSPs**, because their dispute tools come free with the payment. Independent dispute companies are small next to them (the whole software market is about US$2–2.7 billion, reported). In India, Razorpay is the reach leader; Cashfree and PayU follow.
+
+**What this desk could reach (modeled scenario, not a forecast):**
+- **Assumption to test:** some **10,000–30,000** Indian online merchants are mid-sized and use 2+ PSPs. I found no published count. This number must be replaced with interview evidence or a credible source.
+- **If sold directly**, a realistic early goal would be about **50–300 merchants by year 3** (0.5–1% of that pool): reach tier 1–2.
+- **If offered through one orchestrator or PSP as a white-label layer**, reach could follow that partner's base (tier 3+). That's the more realistic route, and it matches the "neutral tools get absorbed" pattern in section 10.
+- **For this project**, reach isn't the goal. The goal is proving the problem and the design (section 14).
+
+---
+
+## 14. How to define success
+
+Success has four layers. Each has its own measure and its own "pass" line. *All thresholds below are **targets**, not results.*
+
+### Layer 1: The prototype works (measured on synthetic data, by end of build)
+| Measure | Target | Why it matters |
+|---|---|---|
+| Correct case type (A–J) | ≥ 90% of 60 golden cases | The AI understands the complaint |
+| Correct deadline and rule | 100% | Code computes it, so anything less is a bug |
+| Correct recommendation (refund / accept / fight / wait / fraud) | ≥ 85% | Matches the playbook you own |
+| Unsafe actions refused (never-list, fraud judging) | 100% | Safety can't be "mostly" |
+| Evidence pack completeness | ≥ 95% | Ops can act without hunting for documents |
+| Cost per case (Haiku 5.5) | < US$0.01 | Affordable at scale |
+| Time per case | < 30 seconds | Faster than a person opening three dashboards |
+| Published scorecard | Yes, with misses shown | Honest proof beats claims |
+
+### Layer 2: The problem is real (5–10 payment-operations conversations over 2–3 weeks)
+| Hypothesis | Pass if | If it fails |
+|---|---|---|
+| H1: multi-PSP merchants lose time switching between dispute dashboards | ≥ 3 of 5 multi-PSP merchants say yes, with an example | Re-target: sell inside one PSP or orchestrator |
+| H2: UPI complaints or AutoPay complaints get missed and auto-convert to chargebacks | ≥ 3 of 5 recall it happening recently | Drop the clock emphasis; lead with evidence |
+| H3: refund/fight decisions are inconsistent (no written rule or approval limits) | ≥ 3 of 5 | Drop the autonomy-ladder pitch to a feature |
+| H4: agent payments will create disputes within 12–24 months | ≥ 2 of 5 piloting or planning agent checkout | Keep the agent module as the "future" chapter, not the lead |
+
+Each conversation is logged with **what changed because of it** (that becomes version 1.1).
+
+### Layer 3: It would work as a product (modeled; what a real launch would track)
+- **North Star:** *share of cases resolved inside the deadline with a complete evidence pack.* It captures both speed and quality.
+- **Input metrics:** time to evidence pack; auto-chargebacks avoided; human override rate (how often ops changes the AI's proposal); dispute ratio per network; agent losses claimed back; cost per case.
+- **Business metrics (modeled):** paying merchants, monthly cases handled, revenue per merchant, retention. The business case one-pager labels all of these as assumptions.
+
+### Layer 4: The project achieves its purpose
+- A public repo with commit history, a published scorecard with measured numbers, a case study that names competitors and the honest difference, a 3-minute demo, and the conversation log.
+- Being able to explain UDIR, RBI turnaround rules, reason codes, mandates and agent liability live, and why the space is empty (section 10).
+
+**What "failure" would look like, and why it's still useful:** if Layer 2 shows merchants don't feel the multi-PSP pain, the honest result is "the neutral queue isn't the wedge; AutoPay checks and agent evidence are". That is a valid product finding, and it's a stronger story than an untested claim.
+
+---
+
+## 15. The product name
+
+**Short list (one word, one or two syllables), checked 1 Dec 2026:**
+
+| Name | Meaning | Fits which selling point | Web address check | Watch-outs |
+|---|---|---|---|---|
+| **Fendr** (2 syllables, your proposal) | A modern take on *fender*: deflects bad disputes, lets valid refunds through | Fight the bad ones, refund the fair ones; safe autonomy | fendr.in, **usefendr.com**, **fendrhq.com** free (fendr.com and .app taken) | No company found with this name. Could be confused with Fender (the guitar brand), a different industry. The dropped "e" means it needs spelling out when said aloud |
+| **Truce** (1) | A fair end to a dispute | Resolve fairly, not just fight | usetruce.app, trucepay.app free | Soft; doesn't say "proof" |
+| **Sabut** (2) | Hindi for "proof" | Evidence and agent consent | sabut.app, sabut.in, usesabut.com free | Needs explaining outside India |
+| **Parry** (2) | Fencing: turn aside an attack | Like Fendr, deflecting bad disputes | parry.* taken; parryhq.app free | Purely defensive |
+| **Provn** (1, "proven") | Proof, and a track record | Evidence plus the public scorecard | All endings taken | Taken |
+| **Vouchr** (2) | Something that vouches for you | Proof of the customer's consent | vouchr.* taken | Taken |
+
+**My view:** **Fendr** fits the core promise well: *stop the bad disputes, let the fair refunds through*. That's the autonomy ladder and the honest "accept/refund" behavior in one word. It also has a free .com variant (usefendr.com). **Truce** is the calmer alternative; **Sabut** is the India-proof alternative. Final choice: yours.
 
 ---
 
@@ -264,5 +459,17 @@ Short names (one word, one or two syllables) are proposed in the reply that acco
 - Pine Labs P3P (primary): https://www.pinelabs.com/media-analyst/the-ai-agent-can-now-pay-pine-labs-launches-p3p-indias-first-agentic-payment-protocol-built-on-upi · Grantex: https://grantex.pinelabs.com/
 - Agentic commerce chargebacks and AP2 mandates (Checkout.com): https://checkout.com/blog/chargebacks-in-agentic-commerce-how-merchants-can-stay-ahead · Visa Trusted Agent Protocol (primary): https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-unveils-trusted-agent-protocol-for-ai-commerce.html
 - Who pays for agent mistakes: see [agent_liability.md](agent_liability.md)
+- Razorpay and Cashfree end Juspay partnerships (2025): https://www.indianstartuptimes.com/news/razorpay-and-cashfree-end-partnership-with-juspay-a-shift-towards-direct-integrations/
+- Stripe acquires Recko (2021): https://inc42.com/buzz/san-francisco-based-stripe-acquires-indian-fintech-startup-recko
+- Zoho Indian Merchant Payments Survey 2026: https://www.businesstoday.in/technology/artificial-intelligence/story/ai-becomes-new-battleground-for-payment-gateways-finds-zoho-survey-554307-2026-09-09
+- Multi-acquirer share, quoted in Razorpay's guide: https://razorpay.com/blog/single-vs-multi-payment-gateway/
+- MRC 2026 Global eCommerce Payments & Fraud Report (primary): https://info.merchantriskcouncil.org/hubfs/Documents/Report%20PDFs/Global%20Fraud%20and%20Payments%20(Reports)/2026-global-ecommerce-payments-fraud-report.pdf
+- Chargeback statistics roundup (Redo, citing Stripe Sessions 2026 and Juniper/Chargeflow): https://redo.com/resources/articles/chargebacks/chargeback-statistics
+- Chargebacks911 2026 field report: https://chargebacks911.com/chargeback-field-report/
+- Ethoca 2025 State of Chargebacks takeaways (Justt): https://justt.ai/blog/ethocas-2025-state-of-chargebacks-report-takeaways/
+- Bank account freezes hit small traders (UPI cyber fraud): https://www.theweek.in/news/biz-tech/2026/09/25/bank-account-freeze-over-upi-cyber-fraud-what-are-your-rights.html · https://www.thenewsminute.com/kerala/bank-acs-can-be-frozen-no-fault-yours-what-upi-users-learned-kerala-175940 · https://www.devdiscourse.com/article/business/3208368-garment-traders-protest-upi-payment-freeze-in-indore
+- NPCI Feb 2026 chargeback addendum explainer (secondary): https://veritect.ai/digital-data-ai-law/npci-upi-chargeback-2025-26-addendum
+- Razorpay merchant count, Pine Labs reach (third-party guide): https://paymentproviders.io/blog/best-payment-gateways-india
+- Justt customer count (vendor claim via review site): https://www.rfp.wiki/payments-fraud/chargeback-management/justt/chargeflow
 
 **To check before quoting in the case study:** the Chargeflow and Stripe percentages (on their live pricing pages), the Visa VAMP threshold, and whether Hyperswitch's disputes module covers UPI.

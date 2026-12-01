@@ -512,7 +512,15 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 - [~] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests — *gate + never-list + tests done early (13:30 block); recommendation is in the triage agent; playbook in `policy/playbook.md`*
 - [ ] API: actions, approvals, decision endpoints
 - [ ] Next.js web app v1 (`web/`): Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace), Approval queue, Intake, Agent payments; mobile-first; honesty footer
-- [ ] n8n W1 intake agent built in your local n8n with you watching; exported to `n8n/W1_intake_agent.json`
+- [ ] n8n W1 intake agent built in your local n8n with you watching; exported to `n8n/W1_intake_agent.json`. It also turns a **mock helpdesk ticket** into a case
+- [ ] **Borrowed features, all in v1** (decided 1 Dec 2026; see [docs/competitor_analysis.md](docs/competitor_analysis.md) section 8):
+  - [ ] **Win-chance score** on fight/accept cases (strong / medium / weak, from the evidence checklist, with the reasons; modeled, not ML)
+  - [ ] **Pre-dispute alert intake**: a new `alert` case type (synthetic Visa RDR / Ethoca-style alerts) with its own short clock and a refund-or-wait recommendation
+  - [ ] **"Don't recognize this charge" check**: flag these complaints and show the statement name the customer saw (synthetic descriptor per merchant)
+  - [ ] **Mock connectors** for order, courier and helpdesk evidence, labeled as mock in the UI
+  - [ ] **One reason-code list** across PSPs, with each PSP's original label beside it
+  - [ ] **Approval queue** in the UI (gate and bands already in code)
+  - [ ] (Day 2 metrics module) **Dispute-ratio gauge** against the network monitoring threshold (⚠️ verify)
 **You do:** work 5 cases yourself in the UI (at least one card, one UPI, one mandate, one agent, one fraud).
 **Done when:** the Day 1 demo works in the browser at desktop and phone widths.
 
