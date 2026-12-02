@@ -437,7 +437,225 @@ Each conversation is logged with **what changed because of it** (that becomes ve
 | **Provn** (1, "proven") | Proof, and a track record | Evidence plus the public scorecard | All endings taken | Taken |
 | **Vouchr** (2) | Something that vouches for you | Proof of the customer's consent | vouchr.* taken | Taken |
 
-**My view:** **Fendr** fits the core promise well: *stop the bad disputes, let the fair refunds through*. That's the autonomy ladder and the honest "accept/refund" behavior in one word. It also has a free .com variant (usefendr.com). **Truce** is the calmer alternative; **Sabut** is the India-proof alternative. Final choice: yours.
+**My view:** **Fendr** fits the core promise well: *stop the bad disputes, let the fair refunds through*. That's the autonomy ladder and the honest "accept/refund" behavior in one word. It also has a free .com variant (usefendr.com). **Truce** is the calmer alternative; **Sabut** is the India-proof alternative. Final choice: yours. **Update 3 Dec 2026:** you chose Fendr; the all-angles check is in section 20.
+
+---
+
+## 16. Payment rails: what the desk covers, what it misses, and what joins v1
+
+*Added 3 Dec 2026.* A **rail** is the road a payment travels on (UPI, cards, net banking and so on). Each rail has its own rules for failed payments and complaints, so each one the desk adds needs its own rules and clocks.
+
+**What Pine Labs P3P supports:** Pine Labs' P3P docs list it as "currently live on UPI ReservePay and Cards", with net banking, wallets and EMI "on the roadmap". News coverage disagrees on whether cards are live, so I go by the docs. P3P's receipt format stays the same on every rail, which makes those receipts good evidence on any rail.
+
+**What the desk covers today:** UPI (payments to merchants and person to person), UPI AutoPay, UPI Reserve Pay, and Visa and Mastercard cards.
+
+**The rails it misses, ranked.** I scored each rail 1–5 on four things:
+- **Common:** how often Indian merchants see it.
+- **Pain:** how hard its disputes are for the merchant's team.
+- **Agent:** how much it matters for AI-agent payments (P3P's roadmap counts here).
+- **Cheap:** how cheap it is to add, given that the engine reads rules from a table.
+
+The scores are my judgment (modeled), not measured.
+
+| Rank | Missing rail | Plain meaning | How a problem gets resolved | Common / Pain / Agent / Cheap = Total | v1? |
+|---|---|---|---|---|---|
+| 1 | **RuPay cards** (incl. RuPay credit cards used on UPI) | India's own card network, run by NPCI | Chargebacks run through NPCI's RuPay system, with its own reason codes (for example 1061 "credit not processed"). Response deadlines are set by NPCI circulars and have not been checked yet (⚠️ verify) | 5/4/3/5 = 17 | **Yes** |
+| 2 | **Card recurring payments** (card e-mandates or "standing instructions") | A card saved to charge a subscription every month | Same complaints as AutoPay: no notice before the debit, debit after cancelling, wrong amount. The fight runs as a card chargeback. The RBI e-mandate notice rule applies (⚠️ verify 2026 text) | 4/5/4/5 = 18 | **Yes** |
+| 3 | **eNACH mandates** | Bank-account auto-debit, used for loan EMIs, insurance premiums and SIPs | No card-style refund exists. The customer's bank raises a dispute in NPCI's NACH system. **RBI rule (checked against RBI's text, 3 Dec 2026):** a debit after the customer cancelled the mandate is the customer's bank's responsibility, resolved within **T+1**. An uncredited NACH transaction must be reversed within T+1, with ₹100 per day after that | 4/5/2/4 = 15 | **Yes** |
+| 4 | **Net banking** | Paying by logging into your bank's website | No chargeback exists. The customer complains to their bank, which passes it to the gateway and then to the merchant. **RBI's 2019 rules on failed payments do not list net banking** (checked against RBI's text), so the clock comes from the bank's or the PSP's own policy (⚠️ verify any later RBI direction). On P3P's roadmap | 4/3/3/5 = 15 | **Yes** |
+| 5 | **Wallets (prepaid instruments)** | Money preloaded into a wallet app | **RBI rule (checked against RBI's text):** within the same wallet company, a failed payment is reversed in **T+1**, with ₹100 per day after that. If the wallet payment runs over UPI or cards, that rail's rules apply. On P3P's roadmap | 3/3/3/5 = 14 | **Yes** |
+| 6 | **Card EMI** (pay in instalments on a credit card) | The bank splits a card purchase into monthly payments | The dispute is still a card chargeback. But a refund must also cancel the EMI plan, and interest or fees can make a partial refund messy. On P3P's roadmap | 3/4/3/4 = 14 | **Yes, as a flag on card cases** |
+| 7 | **Cardless EMI and buy-now-pay-later** | A lender (not a card) pays the merchant; the customer repays the lender | The lender handles complaints under its own terms; there are no network rules | 3/3/2/2 = 10 | v1.1 |
+| 8 | **Bharat Connect (BBPS)** bill payments | NPCI's bill-payment system (electricity, loan EMIs, insurance) | Has its own complaint system and clocks (⚠️ not yet researched) | 3/3/1/3 = 10 | v1.1 |
+| 9 | **Bank transfers** (IMPS, NEFT, RTGS, virtual accounts) | Direct account-to-account transfers, mostly B2B | Mostly a matching problem ("whose payment is this?") rather than disputes. IMPS has an RBI T+1 rule, already in the rules table | 3/2/1/3 = 9 | v1.1 |
+| 10 | **Amex, Diners and foreign cards** | Card networks with their own dispute rules, or cards issued abroad | Amex runs its own dispute process. Foreign cards follow scheme rules with longer clocks | 2/3/2/2 = 9 | v1.1 |
+| — | Cash on delivery, transit cards (NCMC), UPI Lite | Not a payment rail / a separate use case / very small payments | — | — | Out of scope |
+
+**My recommendation: add ranks 1–6 to v1.** Why it's affordable:
+- The deadline engine reads clocks from the rules table, so most of the work is rule rows, synthetic cases and explainer stories, not new code.
+- Estimate: about 3–4 hours (modeled).
+
+New case types:
+- **K:** net banking failed payment or delayed refund.
+- **L:** wallet payment failed.
+- **M:** eNACH debit after cancelling, or a wrong amount.
+- **G (widened):** card e-mandates join AutoPay.
+- **E and F (widened):** gain RuPay reason codes.
+- **EMI flag:** on card cases, so a refund also says "cancel the EMI plan".
+
+The golden set grows from 60 to about 72 cases, so every rail gets tested. Every new rule row keeps its ⚠️ verify flag until it's checked.
+
+**Why this matters for positioning:** the claim becomes *"every major Indian rail: UPI, AutoPay, Reserve Pay, cards incl. RuPay, card mandates, eNACH, net banking, wallets."* That's wider than P3P's live coverage and wider than any single PSP's dispute screen for UPI, and it stays honest because each rule carries a source or a verify flag.
+
+---
+
+## 17. "Integration with an orchestrator, Pine Labs or Grantex": what it means, in steps
+
+**First, the picture.**
+- A merchant with three PSPs is like a house with three separate power lines.
+- An **orchestrator** (Juspay Hyperswitch, Razorpay Optimizer, Cashfree FlowWise, Pine Labs Plural) is the **multi-plug strip** all three lines run through. Hyperswitch, for example, claims connectors to 200+ processors.
+- "Integrating with an orchestrator" means **plugging the desk into the strip once** instead of into each PSP.
+- **Grantex** is the "permission slip" system an AI agent carries. It's an open authorization protocol with open-source SDKs (Python, TypeScript, Go). Its docs name Orchestrum Technologies LLP as its owner, and Pine Labs uses it inside P3P.
+- **P3P** returns a signed "verifiable receipt" for each agent payment. Its own docs say these receipts serve as proof "for audit trails, compliance, and dispute resolution."
+
+Integration means different things at three moments:
+
+### A. While building (now): borrow their designs, free, with no account or deal
+
+| Step | What I do | Why it helps | Account needed? |
+|---|---|---|---|
+| A1 | Reshape our mock mandate to follow **Grantex's grant fields** (who the human is, which agent, what it may do, until when, revocable) and **P3P's receipt fields** (resource, amount, expiry, signature) | The agent module then reads a record that looks like what a P3P merchant actually holds. The interview line becomes "modeled on Grantex and P3P", which is honest and specific | No (public docs) |
+| A2 | Use the **Grantex Python SDK** (open source) in a local test to check signatures on a sample grant, *only if it works offline*; if it needs their hosted service, I stop and ask you first | Shows the evidence pack can *verify* a real permission slip, not just display one | Only if hosted; I'll ask |
+| A3 | Make our dispute API follow **Hyperswitch's four dispute actions** (fetch, accept, attach evidence, submit defence) and its common status names | If a real orchestrator is connected later, it's a small adapter, not a rewrite. It also shows platform thinking in interviews | No (public API reference) |
+| A4 | Keep every connector **mock** and labeled "mock" in the UI | Honesty rule: no real PSP data | No |
+
+### B. After building (the real product): the desk as a connector
+
+1. The merchant opens their orchestrator dashboard (for example Hyperswitch) and creates an API key for the desk.
+2. They paste it into the desk's settings.
+3. The desk subscribes to **dispute webhooks** (automatic "new dispute" messages). Hyperswitch says it already turns each processor's dispute messages into one common format, and polls processors that don't send them.
+4. Disputes from **every PSP behind the strip** land in one queue, each with its clock.
+5. A person approves the recommended action. The desk then calls the orchestrator's "submit evidence" or "accept" action, and the orchestrator forwards it to the right PSP.
+6. For agent payments: the desk fetches the **P3P receipt and Grantex audit record** for that payment ID, checks the signature, and adds it to the evidence pack.
+7. **What the orchestrator doesn't give:** UPI complaints and mandate complaints. I couldn't confirm that Hyperswitch's dispute module covers UPI, and Adyen's UPI disputes work only on Adyen Direct. **That gap is the desk's job:** rail-specific clocks, mandate complaints and agent evidence on top of the orchestrator's card disputes.
+
+### C. For marketing and selling (later, your call)
+
+- **Listing:** publish the desk as an app or plugin in a partner's marketplace (for example the Freshworks Marketplace, which has a paid-apps program with an 80/20 revenue split in the developer's favor).
+- **Partnership:** an orchestrator or Pine Labs offers the desk to its merchants. That needs a business conversation, which only you would start.
+- **Content:** a case study such as "P3P receipts as chargeback evidence: a prototype". Publishing anything needs your approval.
+
+**For your portfolio:** do A1–A4 now. Describe B as the designed integration (with a diagram and the OpenAPI file). Hold C until after your ops conversations.
+
+---
+
+## 18. Target merchants: India, then Chennai and Bangalore (for in-person talks)
+
+**Who qualifies:** merchants with **recurring payments** (AutoPay, eNACH, card mandates) **and two or more PSPs**, or ones taking AI-agent payments. **Who to ask for:** the payment-operations manager, the finance or reconciliation lead, the customer-support escalations lead, or the risk-operations lead (not the founder or CTO).
+
+**How sure each "multi-PSP" label is:**
+- **Confirmed:** a public source says the merchant uses several gateways.
+- **Likely:** typical for its type and size (my assumption).
+- **Ask:** unknown; find out in the conversation.
+
+Company locations and business models come from general public knowledge; check them before reaching out.
+
+### Segments ranked (India)
+
+| Rank | Segment | Why it fits | Rails with most complaints | Example merchants (multi-PSP label) |
+|---|---|---|---|---|
+| 1 | **Insurance** (premiums) | Big amounts, recurring mandates, Ombudsman exposure, several gateways for reliability | eNACH, AutoPay, card mandates, net banking | Future Generali (**confirmed**, Razorpay Optimizer case study), Star Health, Royal Sundaram, Chola MS, Acko (likely) |
+| 2 | **Lenders and NBFCs** (EMI collection) | Every customer pays by mandate; wrong or after-cancellation debits are a known RBI concern | eNACH, AutoPay | CheQ (**confirmed**), Instant Mudra (**confirmed**), Cholamandalam Finance, Shriram Finance, Sundaram Finance, TVS Credit, KreditBee (likely) |
+| 3 | **Subscriptions** (audio, OTT, news, edtech, fitness, SaaS) | High volume of small AutoPay debits; "charged after I cancelled" complaints | AutoPay, card mandates | Pocket FM, Cult.fit, Scaler, Unacademy, Sun NXT, The Hindu (digital), Matrimony.com, GUVI (ask) |
+| 4 | **Big-ticket retail** (furniture, jewelry, electronics) | Card and EMI chargebacks, "not as described" disputes, several gateways | Cards, RuPay, card EMI, net banking | Fabindia (**confirmed**), Royaloak Furniture (**confirmed**: Easebuzz, Razorpay, Paytm), CaratLane, Vijay Sales (P3P partner) (likely) |
+| 5 | **Agent-payment pilots** | The agent module's natural users | Reserve Pay, cards | Swiggy, Zomato, Zepto (Razorpay–Claude pilot); Gullak, Vijay Sales (P3P live partners) (ask) |
+| 6 | **Quick commerce and food** | Huge UPI volume, refunds at scale, but usually have their own in-house tools | UPI, UDIR | Swiggy, Zepto, Licious, FreshToHome (likely; may build in-house) |
+
+### Chennai (in-person list, ranked by fit × reachability)
+
+| Rank | Merchant | Segment | Why talk to them |
+|---|---|---|---|
+| 1 | Star Health and Allied Insurance | Insurance | Large retail health insurer; premium mandates and Ombudsman complaints |
+| 2 | Cholamandalam Investment & Finance / Chola MS General Insurance | Lending, insurance | EMI collection by eNACH; premiums |
+| 3 | Shriram Finance, Sundaram Finance, TVS Credit | Lending | Mandate debits at scale; ops teams in Chennai |
+| 4 | Royal Sundaram General Insurance | Insurance | Premiums and renewals by mandate |
+| 5 | Matrimony.com (BharatMatrimony) | Subscription | Paid plans; renewal and refund complaints |
+| 6 | Sun NXT, The Hindu (digital subscriptions) | Subscription | AutoPay renewals; "charged after cancel" |
+| 7 | CaratLane | Big-ticket D2C | Card and EMI disputes on high-value orders |
+| 8 | GUVI | Edtech | Course fees, EMI, refund requests |
+| **Also (practitioners, not buyers)** | Zoho Payments, M2P Fintech, Chargebee's Chennai team | Payment companies | Ops and product people who see disputes daily: good for "is this problem real?" conversations |
+
+**Where to meet in Chennai:**
+- **PayTechTN**, a payments networking evening at StartupTN's office near Nandanam. No date was listed, so check the page.
+- The **Fintech Meetup Chennai** group.
+- **Decentro Talkies (Chennai edition)**: credit and NBFC focused, by approval.
+
+### Bangalore (in-person list)
+
+| Rank | Merchant | Segment | Why talk to them |
+|---|---|---|---|
+| 1 | Royaloak Furniture | Big-ticket retail | **Confirmed** multi-gateway (Easebuzz, Razorpay, Paytm): an ideal first conversation |
+| 2 | CheQ | Fintech (credit-card bill pay) | **Confirmed** multi-gateway for UPI uptime |
+| 3 | Acko | Insurance | Digital-first premiums and mandates |
+| 4 | Pocket FM | Subscription | Very high volume of small AutoPay debits |
+| 5 | Cult.fit | Subscription | Memberships, renewals, cancellations |
+| 6 | KreditBee | Lending | EMI collection by mandate |
+| 7 | Scaler, Unacademy | Edtech | Fees, EMI, refunds |
+| 8 | Swiggy, Licious, FreshToHome | Food and quick commerce | UPI refunds at scale; Swiggy is in the agent-payment pilot |
+| **Also (practitioners and channel)** | Juspay (Hyperswitch), Razorpay, Cashfree, PhonePe | Payment companies (HQ in Bangalore) | Dispute PMs and ops people: problem checks and channel conversations |
+
+**Where to meet in Bangalore:**
+- **eChai** Bengaluru Fintech Meetups (one in Jan 2026 was hosted at Cashfree).
+- **Razorpay FTX** (held 12 Mar 2026; watch for 2027).
+- **Adyen developer events** at its Bangalore office.
+- **Decentro Talkies** (payments as a growth lever).
+
+**Order to run the 5–10 conversations:**
+1. Royaloak and CheQ (confirmed multi-gateway).
+2. One insurer and one lender in Chennai (mandate pain).
+3. One subscription company (AutoPay volume).
+4. One practitioner at Juspay or Razorpay (to test the channel).
+
+You contact people yourself; I never message anyone. I can draft the 6 interview questions as a one-page guide.
+
+---
+
+## 19. If selling inside one PSP or orchestrator: which one?
+
+**How I ranked:**
+- **Neutral-friendly:** does the partner gain when the merchant has many PSPs?
+- **Reach:** how many target merchants it has.
+- **Entry:** can a solo builder get in without a big deal?
+- **Data:** does it expose dispute data through APIs?
+- **Fills a gap:** does the desk add something it lacks?
+
+Scores are 1–5, my judgment (modeled).
+
+| Rank | Partner | Category | Neutral / Reach / Entry / Data / Gap = Total | Reasoning |
+|---|---|---|---|---|
+| **1** | **Juspay Hyperswitch** | Open orchestrator | 5/4/5/5/4 = **23** | Multi-PSP by design, and open source, so I can build against it with no deal. It already normalizes card disputes across processors. Its gap is UPI, mandate and agent evidence, exactly what the desk adds. Juspay is Bangalore-based and reachable. **Risk:** Juspay could build this itself |
+| **2** | **Pine Labs P3P + Grantex** | Agent-payment layer | 3/2/5/4/5 = **19** | Best partner for the **agent module**. Its receipts and audit trail become chargeback evidence, and Grantex's SDKs are open. Reach is small today (live partners include Gullak and Vijay Sales). Pine Labs is also a PSP, so the partnership should cover agent evidence only, not the whole desk |
+| **3** | **Freshworks Marketplace / Zoho Marketplace** | Helpdesk app stores | 5/3/5/2/3 = **18** | Complaints already arrive in the support desk, so the queue can live where the team works. Freshworks has an open paid-apps program; both companies started in Chennai. **Weakness:** no payment data of their own, so PSP or orchestrator connectors are still needed |
+| **4** | **Chargebee** | Subscription billing | 4/3/3/3/4 = **17** | Its India stack supports UPI AutoPay and e-mandates on cards and net banking through Razorpay, Stripe and dLocal, so mandate complaints land on its merchants. I didn't confirm a partner marketplace or eNACH support |
+| 5 | **Razorpay Optimizer** | PSP-run orchestrator | 2/5/2/4/2 = **15** | Its customers are multi-gateway by definition: **use it as a target list** (Fabindia, Royaloak, Future Generali, CheQ, Instant Mudra, Airtel). As a channel it's poor: Razorpay sells its own dispute tools and Agent Studio |
+| 6 | **Cashfree FlowWise / Pine Labs Plural Console** | PSP-run orchestrators | 2/3/2/3/3 = **13** | FlowWise lists 11 gateways, but Cashfree's own blog says it is now prioritizing direct integrations over orchestration partnerships. Plural Console's current scale is unclear |
+| 7 | GoKwik, Shopflo, Shiprocket Checkout | Checkout layers for D2C | 3/3/2/1/2 = **11** | D2C reach, but mostly a single PSP plus cash on delivery, with few disputes worth automating |
+| 8 | Razorpay, Cashfree, PayU, PhonePe PG (direct) | Single PSPs | 1/5/1/3/2 = **12, ranked last** | Biggest reach, but each wants its merchants on its own dispute screen. A neutral tool works against their interest. They score above row 7 on paper, but a deal is unrealistic, so they rank last |
+
+**If you pick one: Juspay Hyperswitch** (the desk as the UPI, mandate and agent-evidence layer on top of its card disputes). **For the agent-commerce story: Pine Labs P3P + Grantex.** For the fastest real-world test with real users: a Freshworks Marketplace app (after v1, with your approval).
+
+---
+
+## 20. The name: is "Fendr" strong enough? (checked 3 Dec 2026)
+
+**Verdict: keep Fendr.** It passes on meaning, sound, legal and domains. Its two real weaknesses (spelling and a "defensive" tone) can be fixed with a tagline and a visual theme.
+
+| Angle | Finding | Score |
+|---|---|---|
+| **Meaning** | A *fender* takes the hit so what it protects isn't damaged. On a car it's the panel over the wheel; on a boat it's the cushion hung between the hull and the dock, so **neither side** gets damaged. That's the desk: it sits between the merchant and the payment mess, fights what should be fought, and refunds what should be refunded | Strong |
+| **Fit with what it does** | Covers the defence (evidence packs, win-chance), the guard (spend guard, autonomy gate) and the protection of the dispute ratio. Doesn't say "one queue across PSPs" or "deadlines", so the tagline must carry that | Good |
+| **Tone risk** | "Fend off" can sound anti-customer, while the desk often recommends refunds. **Fix:** tagline *"Fight the bad ones. Refund the fair ones."* and a design where fair refunds visibly pass through | Fixable |
+| **Sound** | Two syllables, says the same in English, Hindi and Tamil; "fender" is a familiar word in India from cars and bikes | Strong |
+| **Spelling and search** | Dropped-vowel style (like Flickr, Tumblr, or Vendr, a B2B software-buying company). People may type "fender" and land on guitars, so it needs spelling out once ("F-E-N-D-R"). A searcher can own "fendr" only with consistent use | Weak spot |
+| **Legal (first pass, not legal advice)** | No exact "FENDR" trademark found in US results; near ones are FENR (leather goods) and FENDWRAP. **Fender** (guitars) is a famous mark in a different industry: avoid guitar-like logos or script. **Not checked:** India's trademark registry (IP India public search, classes 9, 36 and 42). Do that before spending any money | Okay, verify India |
+| **Domains** | fendr.com, fendr.app and getfendr.com taken. **fendr.in, fendr.co.in, fendr.dev, usefendr.com, fendrhq.com free.** fendr.vercel.app is taken by a small New Zealand car-discovery hobby site ("Fendr — Discover cars you love"); **fendr-desk.vercel.app and usefendr.vercel.app are free** | Good |
+| **Design** | Gives a theme no competitor has: incoming disputes hit a curved fender line; weak or fraudulent claims are deflected (with their evidence shown), fair refunds pass through in a different color. Chargeflow uses flowing particles; this is the opposite motion | Strong |
+| **Interview test** | "A fender takes the hit so neither side gets damaged. Fendr takes the payment-dispute hit for the merchant: it fights the ones that should be fought and refunds the fair ones, with the deadline and proof on every case." One breath, and it's true | Strong |
+
+**Fresh alternatives, in case you want a backup** (none of these were discussed before; domains checked 3 Dec 2026):
+
+| Name | Meaning | Free addresses | Why it's not better than Fendr |
+|---|---|---|---|
+| Rebut (2) | To answer a claim with evidence: exactly what a chargeback response is | rebut.in, userebut.com | Sounds combative; .com and .app taken |
+| Sakshya (2) | Hindi and Sanskrit for "evidence" | usesakshya.com | Hard for non-Indian buyers to say; no .in or .app |
+| Kaaval (2) | Tamil for "guard" | kaaval.app, usekaaval.com | Has a police feel; means nothing outside Tamil Nadu |
+| Plea (1) | A request made in a case | useplea.com | It's the customer's side of the story, not the merchant's |
+| Keel, Quell, Writ, Docket | Steady keel / calm a dispute / legal order / list of cases | All common endings taken | Taken |
+
+**Recommended lock-in:**
+- **Fendr**, tagline *"Fight the bad ones. Refund the fair ones."*
+- Free address: **fendr-desk.vercel.app**.
+- If you later buy a domain yourself: **fendr.in** or **usefendr.com**, after an IP India trademark search.
 
 ---
 
@@ -472,4 +690,21 @@ Each conversation is logged with **what changed because of it** (that becomes ve
 - Razorpay merchant count, Pine Labs reach (third-party guide): https://paymentproviders.io/blog/best-payment-gateways-india
 - Justt customer count (vendor claim via review site): https://www.rfp.wiki/payments-fraud/chargeback-management/justt/chargeflow
 
-**To check before quoting in the case study:** the Chargeflow and Stripe percentages (on their live pricing pages), the Visa VAMP threshold, and whether Hyperswitch's disputes module covers UPI.
+- Pine Labs P3P docs (primary; rails "currently live on UPI ReservePay and Cards"): https://www.pinelabs.com/docs/online-payments/ai/p3p/overview
+- Grantex docs (primary; open SDKs, owner Orchestrum Technologies LLP): https://docs.grantex.dev
+- RBI TAT circular for failed transactions, annex read 3 Dec 2026 (primary; cards CNP T+5, NACH T+1, PPI T+1; no net banking row): https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11693&Mode=0
+- NPCI NACH FAQs (primary): https://www.npci.org.in/what-we-do/nach/faqs/debit · Juspay on NACH debit disputes: https://juspay.io/in/docs/lotuspay/web/nach-debit-flow/ach-debit-dispute-resolution
+- RuPay reason codes (PSP docs, secondary): https://razorpay.com/docs/payments/disputes/submit-evidence?preferred-country=IN · NPCI RuPay settlement process (primary): https://www.npci.org.in/PDF/npci/others/RuPay-Settlement-Process.pdf
+- Net banking dispute route (secondary): https://www.zoho.com/payments/academy/fraud-and-risk-management/payment-disputes.html
+- Hyperswitch dispute lifecycle normalization: https://hyperswitch.io/blog/how-payment-orchestration-normalizes-dispute-lifecycle-with-unification-across-stripe-adyen-and · connectors: https://docs.hyperswitch.io/explore-hyperswitch/payment-orchestration/quickstart/connectors/available-connectors
+- Razorpay Optimizer (primary) and case studies naming multi-gateway merchants: https://razorpay.com/docs/payments/optimizer · Royaloak: https://razorpay.com/blog/royaloak-furniture-supercharged-its-payment-success-rate-with-razorpay-optimizer/ · Fabindia: https://razorpay.com/blog/crafting-success-with-razorpay-optimizer-fabindias-payments-success-story/ · Future Generali: https://razorpay.com/blog/future-generali-enters-a-brighter-payments-future-using-razorpay-optimizer/ · CheQ: https://razorpay.com/blog/cheq-digital-payments-using-optimizer/ · Instant Mudra: https://razorpay.com/blog/instant-mudra-rural-banking-optimizer/
+- Cashfree FlowWise launch (primary): https://www.cashfree.com/news-room/cashfree-payments-launches-indias-first-self-hosted-payments-orchestration-platform-flowwise/ · shift to direct integrations: https://www.cashfree.com/blog/flowwise-cloud-native-direct-merchant-integrations/
+- Pine Labs Plural launch: https://www.pinelabs.com/media-analyst/pine-labs-announces-its-foray-in-the-online-payments-space-with-the-launch-of-plural
+- Chargebee India mandates (primary): https://chargebee.com/for-india · https://www.chargebee.com/docs/payments/2.0/razorpay.html
+- Freshworks Paid Apps Program (primary): https://developers.freshworks.com/docs/getting-started/paid-apps-program/
+- Juspay scale and funding (vendor): https://juspay.io/about.md
+- Chennai D2C lists: https://inc42.com/lists/top-20-funded-d2c-startups-in-chennai-2026 · https://echai.ventures/chennai/d2c
+- Events: PayTechTN https://lu.ma/hpw1ro92 · Decentro Talkies Chennai https://lu.ma/55xe7t6p · eChai Bengaluru https://echai.ventures/events/bengaluru-fintech-meetup-jan-31-2026 · Razorpay FTX https://razorpay.com/ftx/ · Adyen developer events https://luma.com/jnzdcrgt
+- Name checks: trademark near-matches (FENR) https://markinton.com/trademark/fenr-99777061 ; domains checked through registry RDAP (Verisign, Google Registry, NIXI) on 3 Dec 2026
+
+**To check before quoting in the case study:** the Chargeflow and Stripe percentages (on their live pricing pages), the Visa VAMP threshold, whether Hyperswitch's disputes module covers UPI, RuPay chargeback deadlines, Bharat Connect complaint rules, and an IP India trademark search for Fendr.
