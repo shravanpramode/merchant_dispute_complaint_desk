@@ -1,4 +1,4 @@
-"""Synthetic data generator for case types A-J.
+"""Synthetic data generator for case types A-M (K, L, M and the RuPay, card-mandate and card-EMI variants added 3 Dec 2026).
 
 Prototype on synthetic data; no production users. Every merchant, PSP, agent platform and customer here is
 fictional. There are no card numbers (tokens and a random last-4 only) and no real customer data.
@@ -34,7 +34,12 @@ MERCHANTS = [
 PSPS = [("psp_alpha", "PSP-Alpha", 7), ("psp_beta", "PSP-Beta", 10), ("psp_gamma", "PSP-Gamma", 5)]
 PSP_SLA = {p[0]: p[2] for p in PSPS}
 MERCHANT_SLA = {m[0]: m[4] for m in MERCHANTS}
-NETWORK_OUTER_LIMIT = {"VISA": 30, "MASTERCARD": 45}  # verified network limits (see data/rules.csv)
+NETWORK_OUTER_LIMIT = {"VISA": 30, "MASTERCARD": 45}  # verified network limits (see data/rules.csv); RuPay not yet checked
+FRAUD_CODE = {"VISA": ("10.4", "R-VISA-104"), "MASTERCARD": ("4837", "R-MC-4837"), "RUPAY": (None, "R-RUPAY-CB")}
+NAD_CODE = {"VISA": ("13.3", "R-VISA-133"), "MASTERCARD": ("4853", "R-MC-4853"), "RUPAY": (None, "R-RUPAY-CB")}
+RUPAY_LABEL = {"E": "Fraudulent transaction, card not present (RuPay; PSP label, code not yet checked)",
+               "F": "Goods or services not as described (RuPay; PSP label, code not yet checked)"}
+VERIFY_NETWORKS = ("MASTERCARD", "RUPAY")  # their clock rules still carry the verify flag
 
 AGENT_PLATFORM = "Concierge-AI"  # fictional agent platform
 AGENT_ID = "agent_concierge_ai_01"
@@ -313,8 +318,8 @@ def type_d(w: World, closed: bool) -> None:
     w.case("support_ticket", intake, t, cust, m, psp, received, tr, closed)
 
 
-def card_notice(w: World, cust: dict, m: str, psp: str, t: dict, network: str, reason: str, received: datetime, closed: bool,
-                tr_builder, notice_variant: str = "normal") -> None:
+def card_notice(w: World, cust: dict, m: str, psp: str, t: dict, network: str, reason: str | None, received: datetime, closed: bool,
+                tr_builder, notice_variant: str = "normal", reason_label: str | None = None) -> None:
     respond_by = eod(received + timedelta(days=PSP_SLA[psp]))
     flags = []
     if notice_variant == "missing":
@@ -326,15 +331,17 @@ def card_notice(w: World, cust: dict, m: str, psp: str, t: dict, network: str, r
     intake = {"channel": "chargeback_notice", "psp": psp, "network": network, "reason_code": reason, "txn_ref": t["rrn"],
               "dispute_amount_paise": t["amount_paise"], "amount_paise": t["amount_paise"], "customer_token": cust["token"],
               "dispute_processed_at": iso(received - timedelta(hours=20)), "respond_by": iso(respond_by_out) if respond_by_out else None}
+    if reason_label:
+        intake["reason_label"] = reason_label
     tr = tr_builder(respond_by_out, flags)
     w.case("chargeback_notice", intake, t, cust, m, psp, received, tr, closed, notice_respond_by=respond_by_out)
 
 
-def type_e(w: World, closed: bool, strong: bool, notice_variant: str = "normal") -> None:
-    """Card chargeback, card-absent fraud (Visa 10.4 / Mastercard 4837)."""
+def type_e(w: World, closed: bool, strong: bool, notice_variant: str = "normal", network: str | None = None) -> None:
+    """Card chargeback, card-absent fraud (Visa 10.4 / Mastercard 4837 / RuPay)."""
     cust = w.customer(); m = "m_voltwick"; psp = rng.choice(["psp_alpha", "psp_beta", "psp_gamma"])
-    network = rng.choice(["VISA", "MASTERCARD"]); reason = "10.4" if network == "VISA" else "4837"
-    rule = "R-VISA-104" if network == "VISA" else "R-MC-4837"
+    network = network or rng.choice(["VISA", "MASTERCARD"])
+    reason, rule = FRAUD_CODE[network]
     ago = rng.uniform(12, 40) if closed else rng.uniform(0.2, 3)
     t_at = at(ago + rng.randint(20, 60), hour=rng.randint(9, 22)); received = at(ago, hour=rng.randint(10, 18))
     sku, name, price, color = rng.choice([e for e in ELECTRONICS if e[2] < 10000000])
@@ -349,21 +356,23 @@ def type_e(w: World, closed: bool, strong: bool, notice_variant: str = "normal")
 
     def build(respond_by, flags):
         rec = "FIGHT" if strong else "ACCEPT"
-        ev = (["2 earlier undisputed orders, same device and IP, 130+ days old (Compelling Evidence)", f"3-D Secure={t['three_ds']}", "delivered, signature"]
+        ce = "(Compelling Evidence)" if network == "VISA" else "(supporting evidence; Compelling Evidence 3.0 is a Visa program)"
+        ev = ([f"2 earlier undisputed orders, same device and IP, 130+ days old {ce}", f"3-D Secure={t['three_ds']}", "delivered, signature"]
               if strong else ["new device and IP", "no 3-D Secure", "no matching history"])
         note = ("Matching past orders support Compelling Evidence: fight." if strong else "No authentication and no matching history: accept.")
         if flags:
             note += " Notice problem: send to a human, do not guess the deadline."
         return truth("E", "CARD", rule, respond_by, rec, price, network=network, reason_code=reason,
-                     flags=flags + (["rule_verify"] if network == "MASTERCARD" else []), evidence=ev, note=note)
-    card_notice(w, cust, m, psp, t, network, reason, received, closed, build, notice_variant)
+                     flags=flags + (["rule_verify"] if network in VERIFY_NETWORKS else []), evidence=ev, note=note)
+    card_notice(w, cust, m, psp, t, network, reason, received, closed, build, notice_variant,
+                reason_label=RUPAY_LABEL["E"] if network == "RUPAY" else None)
 
 
-def type_f(w: World, closed: bool, matches: bool) -> None:
-    """Card chargeback, not as described (Visa 13.3 / Mastercard 4853)."""
+def type_f(w: World, closed: bool, matches: bool, network: str | None = None, emi: bool = False) -> None:
+    """Card chargeback, not as described (Visa 13.3 / Mastercard 4853 / RuPay); optionally paid by card EMI."""
     cust = w.customer(); m = "m_voltwick"; psp = rng.choice(["psp_alpha", "psp_beta", "psp_gamma"])
-    network = rng.choice(["VISA", "MASTERCARD"]); reason = "13.3" if network == "VISA" else "4853"
-    rule = "R-VISA-133" if network == "VISA" else "R-MC-4853"
+    network = network or rng.choice(["VISA", "MASTERCARD"])
+    reason, rule = NAD_CODE[network]
     ago = rng.uniform(12, 40) if closed else rng.uniform(0.2, 3)
     t_at = at(ago + rng.randint(15, 40), hour=rng.randint(9, 22)); received = at(ago, hour=rng.randint(10, 18))
     sku, name, price, color = rng.choice([e for e in ELECTRONICS if e[2] < 10000000])
@@ -371,16 +380,25 @@ def type_f(w: World, closed: bool, matches: bool) -> None:
     t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds="Y")
     items = [{"sku": sku, "name": name, "qty": 1, "price_paise": price, "listing": {"sku": sku, "color": color},
               "delivered": {"sku": sku, "color": delivered_color}}]
+    if emi:
+        items[0]["payment_plan"] = {"type": "card_emi", "tenure_months": 6}
     o = w.order(cust, m, t, items, price, "DELIVERED", t_at, disputed=1)
     w.delivery(o, "DELIVERED", t_at + timedelta(days=2), {"type": "otp_confirmed", "unboxing_check": matches})
 
     def build(respond_by, flags):
         rec = "FIGHT" if matches else "ACCEPT"
+        ev = [f"listing color {color}", f"delivered color {delivered_color}", "return policy 7 days", "customer chat: 'not the colour I ordered'"]
+        note = "Delivered item matches the listing: fight." if matches else "Delivered item differs from the listing: accept."
+        extra_flags = []
+        if emi:
+            ev.append("paid by card EMI over 6 months")
+            if rec == "ACCEPT":
+                extra_flags.append("emi_cancel")
+                note += " It was paid by card EMI, so also ask the issuer (through the PSP) to cancel the EMI plan."
         return truth("F", "CARD", rule, respond_by, rec, price, network=network, reason_code=reason,
-                     flags=flags + (["rule_verify"] if network == "MASTERCARD" else []),
-                     evidence=[f"listing color {color}", f"delivered color {delivered_color}", "return policy 7 days", "customer chat: 'not the colour I ordered'"],
-                     note="Delivered item matches the listing: fight." if matches else "Delivered item differs from the listing: accept.")
-    card_notice(w, cust, m, psp, t, network, reason, received, closed, build)
+                     flags=flags + (["rule_verify"] if network in VERIFY_NETWORKS else []) + extra_flags, evidence=ev, note=note)
+    card_notice(w, cust, m, psp, t, network, reason, received, closed, build,
+                reason_label=RUPAY_LABEL["F"] if network == "RUPAY" else None)
 
 
 def type_g(w: World, closed: bool, sub: str) -> None:
@@ -599,6 +617,99 @@ def type_j(w: World, closed: bool, sub: str, big: bool = False) -> None:
     w.case("support_ticket", intake, t, cust, m, psp, received, tr, closed)
 
 
+# ---------- rails added for v1 on 3 Dec 2026 (K, L, M, card mandates) ----------
+def _failed_debit(w: World, closed: bool, credit_received: bool, rail: str, case_type: str, rule: str, days: int, merchant: str,
+                  amounts: list[int], rail_words: str) -> None:
+    """A debit with no order at the merchant, on a non-UPI rail (net banking or wallet)."""
+    cust = w.customer(); psp = rng.choice(["psp_alpha", "psp_beta", "psp_gamma"]); m = merchant
+    ago = rng.uniform(12, 40) if closed else rng.uniform(0.3, days - 0.2 if days > 1 else 0.8)
+    t_at = at(ago, hour=rng.randint(7, 22)); amount = rng.choice(amounts)
+    t = w.txn(cust, m, psp, rail, amount, t_at, status="DEBITED_NO_CONFIRMATION", credit_confirmed=1 if credit_received else 0)
+    w.order(cust, m, t, [{"sku": "CART", "name": "Checkout session (order not placed)", "qty": 1, "price_paise": amount}], amount, "NOT_CREATED", t_at)
+    intake = {"event_id": hexid("evt", 48), "event": "payment.failed_after_debit", "psp": psp, "txn_ref": t["rrn"], "amount_paise": amount,
+              "customer_token": cust["token"], "occurred_at": iso(t_at), "message": f"Customer debited by {rail_words}; merchant order not confirmed."}
+    flags = ["rule_verify"] if rail == "NETBANKING" else []
+    due = eod(t_at + timedelta(days=days))
+    if credit_received:
+        tr = truth(case_type, rail, rule, due, "REFUND", amount, flags=flags, evidence=["credit_confirmed=1", "order NOT_CREATED"],
+                   note=f"The {rail_words} money reached the merchant but no order exists: refund it.")
+    else:
+        tr = truth(case_type, rail, rule, due, "WAIT_AND_INFORM", flags=flags, evidence=["credit_confirmed=0", "order NOT_CREATED"],
+                   note=f"The merchant never received the {rail_words} money; it must be reversed to the customer. Tell the customer.")
+    w.case("psp_webhook", intake, t, cust, m, psp, t_at + timedelta(minutes=rng.randint(3, 50)), tr, closed)
+
+
+def type_k(w: World, closed: bool, credit_received: bool) -> None:
+    """Net banking: debited, no order confirmation. No RBI TAT row; T+5 working deadline (verify)."""
+    _failed_debit(w, closed, credit_received, "NETBANKING", "K", "R-NETBANKING-FAILED", 5, "m_voltwick",
+                  [349900, 549900, 899900, 1299900], "net banking")
+
+
+def type_l(w: World, closed: bool, credit_received: bool) -> None:
+    """Wallet (prepaid instrument), same wallet company on both sides: debited, no order (T+1)."""
+    _failed_debit(w, closed, credit_received, "WALLET", "L", "R-PPI-ONUS-TAT", 1, "m_tamarind_basket",
+                  [19900, 39900, 64900, 99900], "wallet")
+
+
+def type_m(w: World, closed: bool, sub: str) -> None:
+    """eNACH (bank-account auto-debit) complaint: debit after cancelling, wrong amount, or a valid debit."""
+    cust = w.customer(); m = "m_goldleaf"; psp = "psp_alpha"
+    monthly = rng.choice([200000, 250000, 500000])
+    ago = rng.uniform(12, 40) if closed else rng.uniform(0.2, 2.5)
+    debit_at = at(ago + 2, hour=7); received = at(ago, hour=rng.randint(9, 20))
+    revoked = debit_at - timedelta(days=rng.randint(3, 9)) if sub == "AFTER_CANCEL" else None
+    amount = monthly + rng.choice([100000, 250000]) if sub == "WRONG_AMOUNT" else monthly
+    md = w.mandate(cust, "enach", "ENACH", at(300), merchant=m, cap=monthly, revoked=revoked,
+                   instruction=f"Goldleaf monthly savings plan, Rs {monthly // 100} on the 5th", scope={"product": "digital gold savings plan"})
+    t = w.txn(cust, m, psp, "ENACH", amount, debit_at, mandate_id=md["id"])
+    texts = {"AFTER_CANCEL": f"I cancelled my Goldleaf eNACH mandate with my bank, but Rs {amount // 100} was still debited.",
+             "WRONG_AMOUNT": f"My Goldleaf plan is Rs {monthly // 100} a month but they took Rs {amount // 100} from my bank account.",
+             "VALID": f"My bank account was debited Rs {amount // 100} by Goldleaf. I don't remember this."}
+    intake = {"channel": "bank_dispute", "complaint_type": "NACH_DEBIT_DISPUTE", "customer_token": cust["token"], "txn_ref": t["rrn"],
+              "amount_paise": amount, "mandate_ref": md["id"], "text": texts[sub],
+              "note": "Raised by the customer's bank through NPCI's NACH Dispute Management System and forwarded by the PSP."}
+    due = eod(received + timedelta(days=3))
+    if sub == "VALID":
+        tr = truth("M", "ENACH", "R-NACH-DISPUTE", due, "FIGHT", flags=["rule_verify"],
+                   evidence=["active mandate, not revoked", "amount equals the mandate amount", "debit on the agreed date"],
+                   note="The eNACH debit matches an active mandate: answer the bank's dispute with the mandate record.")
+    elif sub == "AFTER_CANCEL":
+        tr = truth("M", "ENACH", "R-NACH-DISPUTE", due, "REFUND", amount, flags=["rule_verify"],
+                   evidence=["debit after the mandate was revoked", "RBI TAT: the customer's bank must resolve by T+1 (R-NACH-REVOKED)"],
+                   note="Debited after the customer cancelled the mandate: refund it and stop the mandate on the merchant's side.")
+    else:
+        tr = truth("M", "ENACH", "R-NACH-DISPUTE", due, "REFUND", amount - monthly, flags=["rule_verify"],
+                   evidence=["debit above the mandate amount", "mandate record"],
+                   note="Debited more than the mandate amount: refund the excess.")
+    w.case("mandate_complaint", intake, t, cust, m, psp, received, tr, closed)
+
+
+def type_g_card(w: World, closed: bool, sub: str) -> None:
+    """Saved-card subscription (card e-mandate) disputed as a chargeback: Visa 13.2 / Mastercard 4853."""
+    cust = w.customer(); m = "m_saanjh_stream"; psp = "psp_gamma"
+    network = rng.choice(["VISA", "MASTERCARD"]); reason, rule = ("13.2", "R-VISA-132") if network == "VISA" else ("4853", "R-MC-4853")
+    plan, price = rng.choice(STREAM_PLANS)
+    ago = rng.uniform(12, 40) if closed else rng.uniform(0.2, 3)
+    debit_at = at(ago + rng.randint(8, 20), hour=6); received = at(ago, hour=rng.randint(10, 18))
+    notices = [{"sent_at": iso(debit_at - timedelta(days=30, hours=26)), "channel": "email"}]
+    if sub != "NO_NOTICE":
+        notices.append({"sent_at": iso(debit_at - timedelta(hours=rng.randint(26, 40))), "channel": "email"})
+    revoked = debit_at - timedelta(days=rng.randint(2, 6)) if sub == "AFTER_CANCEL" else None
+    md = w.mandate(cust, "card_emandate", "CARD", at(200), merchant=m, cap=price, notices=notices, revoked=revoked,
+                   instruction=f"Saanjh Stream {plan} subscription on a saved card", scope={"plan": plan})
+    t = w.txn(cust, m, psp, "CARD", price, debit_at, network=network, three_ds="N", mandate_id=md["id"])
+
+    def build(respond_by, flags):
+        if sub == "VALID":
+            return truth("G", "CARD", rule, respond_by, "FIGHT", network=network, reason_code=reason, flags=flags + ["rule_verify"],
+                         evidence=["active card mandate, not cancelled", "pre-debit notice sent more than 24 h before", "amount equals plan"],
+                         note="Valid saved-card subscription debit: reply with the mandate and the notice log.")
+        why = "debit after the subscription was cancelled" if sub == "AFTER_CANCEL" else "no pre-debit notice in the 24 h before the debit"
+        return truth("G", "CARD", rule, respond_by, "ACCEPT", price, network=network, reason_code=reason, flags=flags + ["rule_verify"],
+                     evidence=[why, "card mandate record", "notice log"], note=f"Card mandate rule appears breached ({why}): accept the chargeback.")
+    card_notice(w, cust, m, psp, t, network, reason, received, closed, build)
+
+
 def build_world() -> World:
     rng.seed(SEED)  # reset on every build, so rebuilding twice in one process gives identical data
     Faker.seed(SEED)
@@ -619,13 +730,30 @@ def build_world() -> World:
         (type_i3, {}, 5, 2),
         (type_j, {"sub": "FAILED"}, 3, 2), (type_j, {"sub": "PENDING"}, 2, 2), (type_j, {"sub": "FAILED", "big": True}, 1, 0),
     ]
-    jobs = []
-    for builder, kw, n_open, n_closed in plan:
-        jobs += [(builder, kw, False)] * n_open + [(builder, kw, True)] * n_closed
-    for builder, kw, closed in jobs:
-        builder(w, closed=closed, **kw)
-    # Present cases in arrival order, then renumber so C-0001 is the oldest.
-    cases = sorted(w.rows["cases"], key=lambda c: c["received_at"])
+    # Rails added for v1 on 3 Dec 2026. They run after the original plan, so the original cases keep their data and IDs.
+    rails_plan = [
+        (type_k, {"credit_received": True}, 2, 1), (type_k, {"credit_received": False}, 2, 1),
+        (type_l, {"credit_received": True}, 2, 1), (type_l, {"credit_received": False}, 2, 1),
+        (type_m, {"sub": "AFTER_CANCEL"}, 2, 1), (type_m, {"sub": "WRONG_AMOUNT"}, 2, 1), (type_m, {"sub": "VALID"}, 1, 1),
+        (type_g_card, {"sub": "AFTER_CANCEL"}, 2, 1), (type_g_card, {"sub": "NO_NOTICE"}, 1, 1), (type_g_card, {"sub": "VALID"}, 1, 1),
+        (type_e, {"strong": True, "network": "RUPAY"}, 1, 1), (type_e, {"strong": False, "network": "RUPAY"}, 1, 0),
+        (type_f, {"matches": False, "network": "RUPAY"}, 1, 1),
+        (type_f, {"matches": False, "emi": True}, 2, 0), (type_f, {"matches": True, "emi": True}, 1, 0),
+    ]
+
+    def run(p):
+        jobs = []
+        for builder, kw, n_open, n_closed in p:
+            jobs += [(builder, kw, False)] * n_open + [(builder, kw, True)] * n_closed
+        for builder, kw, closed in jobs:
+            builder(w, closed=closed, **kw)
+    run(plan)
+    n_original = len(w.rows["cases"])
+    run(rails_plan)
+    # Present cases in arrival order, then renumber so C-0001 is the oldest. The v1-rails cases are numbered after the
+    # original ones, so the IDs used in reviews and the mockup (for example C-0065) stay the same.
+    cases = (sorted(w.rows["cases"][:n_original], key=lambda c: c["received_at"])
+             + sorted(w.rows["cases"][n_original:], key=lambda c: c["received_at"]))
     remap = {c["id"]: f"C-{i + 1:04d}" for i, c in enumerate(cases)}
     for c in cases:
         c["id"] = remap[c["id"]]

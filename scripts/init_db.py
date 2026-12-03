@@ -37,7 +37,7 @@ def main() -> None:
         for row in conn.execute("SELECT c.status, t.truth_json FROM cases c JOIN synthetic_truth t ON t.case_id = c.id"):
             ct = json.loads(row["truth_json"])["case_type"]
             by_type.setdefault(ct, Counter())[row["status"]] += 1
-    order = ["A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J"]
+    order = ["A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J", "K", "L", "M"]
     for ct in order:
         c = by_type.get(ct, Counter())
         print(f"  {ct:<4}                {c['NEW']:>4}  {c['CLOSED']:>6}  {c['NEW'] + c['CLOSED']:>5}")

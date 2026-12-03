@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS customers (
 -- Mandate = a standing permission from the customer: UPI AutoPay, UPI Reserve Pay, or an AI-agent mandate.
 CREATE TABLE IF NOT EXISTS mandates (
   id TEXT PRIMARY KEY,
-  type TEXT NOT NULL CHECK (type IN ('autopay','reserve_pay','agent')),
+  type TEXT NOT NULL CHECK (type IN ('autopay','reserve_pay','agent','enach','card_emandate')),
   customer_token TEXT NOT NULL REFERENCES customers(token),
   merchant_id TEXT REFERENCES merchants(id), -- for AutoPay / Reserve Pay: the merchant that may debit
   agent_id TEXT,                             -- for agent mandates
@@ -49,9 +49,9 @@ CREATE TABLE IF NOT EXISTS mandates (
 
 CREATE TABLE IF NOT EXISTS transactions (
   id TEXT PRIMARY KEY,
-  rail TEXT NOT NULL CHECK (rail IN ('UPI','UPI_AUTOPAY','UPI_RESERVE_PAY','CARD')),
+  rail TEXT NOT NULL CHECK (rail IN ('UPI','UPI_AUTOPAY','UPI_RESERVE_PAY','CARD','ENACH','NETBANKING','WALLET')),
   upi_flow TEXT,                             -- P2M (person to merchant) or P2P (person to person)
-  network TEXT,                              -- VISA or MASTERCARD for cards
+  network TEXT,                              -- VISA, MASTERCARD or RUPAY for cards
   psp_id TEXT NOT NULL REFERENCES psps(id),
   merchant_id TEXT NOT NULL REFERENCES merchants(id),
   customer_token TEXT NOT NULL REFERENCES customers(token),

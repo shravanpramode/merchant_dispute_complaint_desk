@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fendr · case C-0065</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F5F6F8; min-height: 100vh">
+
+<!-- TOP BAR -->
+<header style="background: #0B1220; color: #C8D0DC">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #FFFFFF">
+<svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><path d="M20 3 Q 6 15 20 27" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path><circle cx="25" cy="15" r="3" fill="#3B82F6"></circle><circle cx="9" cy="7" r="2.5" fill="#F08A3C"></circle></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">fendr</span>
+</a>
+<a href="Queue.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #C8D0DC; text-decoration: none; font-size: 15px">← Case queue</a>
+</div>
+<span style="font-size: 13px; color: #A7B0C0">Synthetic data · demo time 24 Nov 2026, 10:00 IST</span>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 24px">
+
+<!-- CASE HEADER -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #E2E8F0; font-family: 'JetBrains Mono', monospace">C-0065</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #E0E7FF; color: #3730A3">UPI Reserve Pay</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #E0E7FF; color: #3730A3">Arrived as a UPI app complaint (UDIR)</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #FFEDD5; color: #9A3412">AI agent paid outside its permission</span>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; letter-spacing: -0.5px; line-height: 1.15">Zayan's AI agent paid ₹3,666 against a ₹3,000 limit</h1>
+<p style="margin: 0; color: #475569">Tamarind Basket · via PSP-Beta · customer <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">cust_tok_9bb2a9ed74</span> · arrived 22 Nov 2026, 11:23 IST</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<!-- LEFT: TABS -->
+<section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div role="tablist" aria-label="Case sections" style="display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+<sc-if value="{{ t.active }}" hint-placeholder-val="{{ false }}">
+<button type="button" role="tab" aria-selected="true" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #0B1220; background: #0B1220; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ t.name }}</button>
+</sc-if>
+<sc-if value="{{ t.idle }}" hint-placeholder-val="{{ true }}">
+<button type="button" role="tab" aria-selected="false" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #334155; font: inherit; font-weight: 500; cursor: pointer">{{ t.name }}</button>
+</sc-if>
+</sc-for>
+</div>
+
+<div role="tabpanel" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">What happened</h2>
+<p style="margin: 0; line-height: 1.6; color: #334155">Zayan told their AI shopping agent: "Reorder my usual groceries every Sunday", with a ₹3,000 per-payment cap. The agent paid Tamarind Basket ₹3,666 for 6 × Sona rice 5 kg and 4 × groundnut oil 1 L. The agent company's spend guard logged ALLOW but skipped its cap checks.</p>
+<blockquote style="margin: 0; padding: 12px 16px; border-left: 3px solid #CBD5E1; background: #F8FAFC; color: #334155">"I set a Rs 3,000 limit for my shopping assistant. It spent Rs 3666." (Zayan, in the UPI app)</blockquote>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Where things stand</h2>
+<div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 12px">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px">
+<thead><tr style="background: #F8FAFC; text-align: left; color: #475569"><th scope="col" style="padding: 10px 14px">Who</th><th scope="col" style="padding: 10px 14px">Money</th><th scope="col" style="padding: 10px 14px">Goods</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E2E8F0"><td style="padding: 10px 14px; font-weight: 600">Zayan</td><td style="padding: 10px 14px">Paid ₹3,666 for an order they never agreed to</td><td style="padding: 10px 14px">Has the goods</td></tr>
+<tr style="border-top: 1px solid #E2E8F0"><td style="padding: 10px 14px; font-weight: 600">Tamarind Basket</td><td style="padding: 10px 14px">Received ₹3,666</td><td style="padding: 10px 14px">Delivered</td></tr>
+<tr style="border-top: 1px solid #E2E8F0"><td style="padding: 10px 14px; font-weight: 600">Agent company</td><td style="padding: 10px 14px">Nothing</td><td style="padding: 10px 14px">Its guard made the mistake</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Options</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 14px">
+<div style="border: 2px solid #3B82F6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><strong>Full refund ₹3,666, collect goods</strong><span style="color: #475569">Merchant loses only the pickup, about ₹100 (modeled)</span><span style="font-size: 12px; color: #1D4ED8; font-weight: 600">Recommended</span></div>
+<div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><strong>Refund only the ₹666 excess</strong><span style="color: #475569">Customer pays for an order they never approved; likely to escalate</span></div>
+<div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><strong>Customer's choice (v1.1)</strong><span style="color: #475569">Merchant may be down ₹666 with no rule to claim it back</span></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showClock }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">The clock</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #475569">Due</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">25 Nov 2026, 23:59 IST</span></div>
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFEDD5; color: #9A3412; font-weight: 600; font-size: 14px">About 38 hours left</span>
+</div>
+<div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #475569">RULE R-UDIR-AUTO-CB</span>
+<strong>A UPI app complaint against a merchant becomes a chargeback automatically if it isn't answered in time.</strong>
+<span style="font-size: 14px; color: #334155">If missed: the bank pulls the money back from the merchant, and the merchant loses its chance to answer.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px"><span style="padding: 2px 8px; border-radius: 6px; background: #FEF3C7; color: #92400E; font-weight: 600">verify</span><span style="color: #475569">Source: a PSP explainer (2024). Not yet checked against NPCI's primary text.</span></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #475569">The deadline is computed by code from the rules table, never by the AI.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ showEvidence }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Evidence pack</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: 0 0 22px; height: 22px; border-radius: 6px; background: #DBEAFE; color: #1D4ED8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">✓</span>Signed mandate: ₹3,000 per payment, ₹12,000 total, groceries only, Tamarind Basket on the allowlist</li>
+<li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: 0 0 22px; height: 22px; border-radius: 6px; background: #DBEAFE; color: #1D4ED8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">✓</span>Payment record: UPI Reserve Pay, ₹3,666, success, 21 Nov 2026, 09:29 IST</li>
+<li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: 0 0 22px; height: 22px; border-radius: 6px; background: #DBEAFE; color: #1D4ED8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">✓</span>Cart and order match the payment (6 × rice, 4 × oil)</li>
+<li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: 0 0 22px; height: 22px; border-radius: 6px; background: #DBEAFE; color: #1D4ED8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">✓</span>Delivery record: delivered (courier connector, mock)</li>
+<li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: 0 0 22px; height: 22px; border-radius: 6px; background: #FFEDD5; color: #9A3412; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">!</span>Spend-guard log: ALLOW, but per-payment and total cap checks were not run</li>
+</ul>
+<p style="margin: 0; font-size: 14px; color: #334155"><strong>Win-chance if fought: weak.</strong> The customer's own signed limit was broken, so the evidence supports the customer. That's why Fendr recommends a refund, not a fight.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAgent }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Agent consent</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; font-size: 14px">
+<div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #475569">MANDATE mdt_aaa7689cfd</span>
+<span>Agent: <strong>agent_concierge_ai_01</strong> (Concierge-AI, fictional)</span>
+<span>Instruction: "Reorder my usual groceries every Sunday"</span>
+<span>Caps: ₹3,000 per payment · ₹12,000 total</span>
+<span>Valid: 15 Oct 2026 → 13 Jan 2027 · not revoked</span>
+<span style="color: #475569">Signature: mock HMAC, valid</span>
+</div>
+<div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #475569">RE-CHECK BY CODE</span>
+<div style="display: flex; justify-content: space-between"><span>Merchant on allowlist</span><strong style="color: #1D4ED8">Pass</strong></div>
+<div style="display: flex; justify-content: space-between"><span>Category: groceries</span><strong style="color: #1D4ED8">Pass</strong></div>
+<div style="display: flex; justify-content: space-between"><span>Per-payment cap ₹3,000</span><strong style="color: #B45309">Fail: ₹3,666</strong></div>
+<div style="display: flex; justify-content: space-between"><span>Guard ran cap checks</span><strong style="color: #B45309">No (skipped)</strong></div>
+</div>
+</div>
+<div style="border-radius: 12px; padding: 16px; background: #FFF7ED; border: 1px solid #FED7AA; font-size: 15px; line-height: 1.55"><strong>Acted outside the mandate: the spend guard.</strong> The customer's signed limit was ₹3,000; the mistake was the agent platform's. Fendr records this with the signed mandate and the hash-chained log, the proof the merchant needs for a contract claim against the agent platform.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTrace }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Agent trace</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<li style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px"><span style="font-family: 'JetBrains Mono', monospace; color: #475569">1</span><span><strong>classify_case</strong>: Type I2 (agent paid outside the mandate), rail UPI Reserve Pay</span></li>
+<li style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px"><span style="font-family: 'JetBrains Mono', monospace; color: #475569">2</span><span><strong>get_mandate</strong> and <strong>get_transaction</strong>: mandate mdt_aaa7689cfd, payment ₹3,666</span></li>
+<li style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px"><span style="font-family: 'JetBrains Mono', monospace; color: #475569">3</span><span><strong>check_deadline</strong> (code): rule R-UDIR-AUTO-CB, due 25 Nov 23:59 IST, verify flag on</span></li>
+<li style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px"><span style="font-family: 'JetBrains Mono', monospace; color: #475569">4</span><span><strong>build_packet</strong>: 5 items; guard leak found</span></li>
+<li style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px"><span style="font-family: 'JetBrains Mono', monospace; color: #475569">5</span><span><strong>Gate</strong> (code): trigger_refund ₹3,666 → confirm first, band R1</span></li>
+</ol>
+<p style="margin: 0; font-size: 13px; color: #475569">Layout preview. Per-case cost and time come from the eval runs (smoke test, measured: Haiku, 4 turns, 21.0 s, US$0.0026 for one case).</p>
+</div>
+</sc-if>
+
+</div>
+</section>
+
+<!-- RIGHT: DECISION -->
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #0B1220; color: #E5E9F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; color: #A7B0C0">FENDR RECOMMENDS</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; line-height: 1.2">Refund ₹3,666 in full and collect the goods</span>
+<ul style="margin: 0; padding-left: 18px; color: #C8D0DC; line-height: 1.55; font-size: 14px">
+<li>The customer's signed limit was broken, so the whole order is undone.</li>
+<li>No rule today makes the agent company repay the merchant; the smallest unrecoverable loss is a full refund.</li>
+<li>Records who acted outside the mandate for a contract claim.</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #1A2540; color: #F5A25D">Confirms first</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #1A2540; color: #C8D0DC">Band R1 · any ops agent</span>
+</div>
+
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="note" style="font-size: 13px; color: #A7B0C0">Note for the audit log (optional)</label>
+<textarea id="note" rows="2" style="border-radius: 10px; border: 1px solid #3A4660; background: #111A2E; color: #E5E9F0; padding: 10px; font: inherit; font-size: 14px; resize: vertical"></textarea>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" onClick="{{ approve }}" style="flex: 1 1 140px; min-height: 48px; border-radius: 10px; border: none; background: #3B82F6; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Approve refund</button>
+<button type="button" onClick="{{ reject }}" style="flex: 1 1 120px; min-height: 48px; border-radius: 10px; border: 1px solid #3A4660; background: transparent; color: #E5E9F0; font: inherit; font-weight: 600; cursor: pointer">Reject</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="border-radius: 10px; background: #132447; border: 1px solid #3B82F6; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<strong style="color: #FFFFFF">Approved by you. Refund queued with PSP-Beta (mock).</strong>
+<span style="color: #C8D0DC">Logged to the audit trail with your name, the time and the evidence pack version. Pickup request sent to the courier connector (mock).</span>
+<button type="button" onClick="{{ undo }}" style="align-self: flex-start; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A4660; background: transparent; color: #C8D0DC; font: inherit; cursor: pointer">Reset demo</button>
+</div>
+</sc-if>
+<sc-if value="{{ rejected }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="border-radius: 10px; background: #2A1A10; border: 1px solid #F08A3C; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<strong style="color: #FFFFFF">Rejected. Nothing was sent.</strong>
+<span style="color: #C8D0DC">The case stays open with the clock running. Your override is counted in the human-override rate.</span>
+<button type="button" onClick="{{ undo }}" style="align-self: flex-start; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A4660; background: transparent; color: #C8D0DC; font: inherit; cursor: pointer">Reset demo</button>
+</div>
+</sc-if>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<strong>Never allowed on this case</strong>
+<span style="color: #475569">Change Zayan's spend cap or mandate · delete records · edit the rule</span>
+<span style="font-size: 12px; color: #475569">Enforced in code; the AI can't override it.</span>
+</div>
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const tab = s.tab || 'summary';
+    const decision = s.decision || 'pending';
+    const list = [
+      { id: 'summary', name: 'Summary' },
+      { id: 'clock', name: 'Clock & rule' },
+      { id: 'evidence', name: 'Evidence' },
+      { id: 'agent', name: 'Agent consent' },
+      { id: 'trace', name: 'Trace' }
+    ];
+    const tabs = list.map((t) => ({
+      ...t,
+      active: t.id === tab,
+      idle: t.id !== tab,
+      pick: () => this.setState({ tab: t.id })
+    }));
+    return {
+      tabs,
+      showSummary: tab === 'summary',
+      showClock: tab === 'clock',
+      showEvidence: tab === 'evidence',
+      showAgent: tab === 'agent',
+      showTrace: tab === 'trace',
+      pending: decision === 'pending',
+      approved: decision === 'approved',
+      rejected: decision === 'rejected',
+      approve: () => this.setState({ decision: 'approved' }),
+      reject: () => this.setState({ decision: 'rejected' }),
+      undo: () => this.setState({ decision: 'pending' })
+    };
+  }
+}
+</script>
+</body>
+</html>

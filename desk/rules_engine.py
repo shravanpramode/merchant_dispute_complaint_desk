@@ -70,7 +70,7 @@ def compute_clock(conn: sqlite3.Connection, case_id: str, case_type: str, rail: 
                   now: datetime | None = None) -> Clock:
     """Compute the deadline for a case. Facts (dates, notice, refund promise) are read from the database.
 
-    case_type comes from triage (A-J, I1-I3). Rail, network and reason code are always read from the
+    case_type comes from triage (A-M, I1-I3). Rail, network and reason code are always read from the
     transaction and the chargeback notice when those exist, so the AI cannot quietly change them.
     """
     now = now or config.now()
@@ -110,6 +110,11 @@ def compute_clock(conn: sqlite3.Connection, case_id: str, case_type: str, rail: 
         c.clock_start = config.iso(start)
         c.explanation = (f"T is the transaction day ({start:%d %b %Y}). The bank must reverse by T+{days}, "
                          f"end of {due:%d %b %Y} IST.")
+    elif cd == "RECEIVED_PLUS_N":
+        due = eod(received + timedelta(days=days))
+        c.clock_start = config.iso(received)
+        c.explanation = (f"Clock starts when the complaint arrived ({received:%d %b %Y %H:%M}). The merchant should answer within "
+                         f"{days} days (end of {due:%d %b %Y}).")
     elif cd in ("UDIR_AUTO_CB", "FRAUD_LANE"):
         due = eod(received + timedelta(days=days))
         c.clock_start = config.iso(received)
@@ -121,15 +126,18 @@ def compute_clock(conn: sqlite3.Connection, case_id: str, case_type: str, rail: 
                              f"{due:%d %b %Y}. The desk never decides a fraud claim.")
     elif cd == "NOTICE_RESPOND_BY":
         processed = _parse(intake.get("dispute_processed_at")) or received
-        outer = eod(processed + timedelta(days=days))
-        c.clock_start, c.outer_limit_at = config.iso(received), config.iso(outer)
+        outer = eod(processed + timedelta(days=days)) if days else None  # None: network limit not yet checked (e.g. RuPay)
+        c.clock_start, c.outer_limit_at = config.iso(received), (config.iso(outer) if outer else None)
         notice = _parse(case["notice_respond_by"])
         if notice is None:
+            limit = f"The network's outer limit is end of {outer:%d %b %Y}; " if outer else "The network's own limit is not yet checked; "
             return _human(c, "notice_respond_by_missing",
-                          f"The PSP notice has no respond-by date. The network's outer limit is end of {outer:%d %b %Y}; "
-                          "a person must confirm the real deadline with the PSP.")
+                          f"The PSP notice has no respond-by date. {limit}a person must confirm the real deadline with the PSP.")
         due = notice
-        if notice > outer:
+        if outer is None:
+            c.explanation = (f"The PSP notice says respond by {notice:%d %b %Y %H:%M}. The network's own outer limit is not yet "
+                             "checked, so the desk follows the notice.")
+        elif notice > outer:
             c.flags.append("notice_beyond_network_limit")
             c.needs_human = True
             c.explanation = (f"The notice says respond by {notice:%d %b %Y}, but that is after the network's outer limit "

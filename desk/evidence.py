@@ -53,7 +53,7 @@ def mandate_checks(conn: sqlite3.Connection, mandate: sqlite3.Row, txn: sqlite3.
     scope = json.loads(mandate["scope_json"]) if mandate["scope_json"] else {}
     if "merchants_allowlist" in scope:
         out["merchant_on_allowlist"] = txn["merchant_id"] in scope["merchants_allowlist"]
-    if mandate["type"] == "autopay":  # RBI e-mandate rule (verify): notice at least 24 hours before each debit
+    if mandate["type"] in ("autopay", "card_emandate"):  # RBI e-mandate rule (verify): notice at least 24 hours before each debit
         notices = [_dt(n["sent_at"]) for n in json.loads(mandate["notice_log_json"] or "[]")]
         out["pre_debit_notice_24h"] = any(timedelta(hours=24) <= paid_at - n <= timedelta(days=10) for n in notices)
     if mandate["type"] == "agent":

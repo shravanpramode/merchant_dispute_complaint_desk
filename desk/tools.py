@@ -15,14 +15,17 @@ CASE_TYPES = {
     "B": "UPI person-to-person transfer: debited, not credited",
     "C": "UDIR complaint (UPI complaint raised in the customer's app): not delivered, wrong amount or duplicate debit",
     "D": "Unauthorized or fraud claim: 'I never made this payment'",
-    "E": "Card chargeback, card-absent fraud (Visa 10.4 / Mastercard 4837)",
-    "F": "Card chargeback, not as described (Visa 13.3 / Mastercard 4853)",
-    "G": "AutoPay mandate complaint: no pre-debit notice, debit after cancellation, or wrong amount",
+    "E": "Card chargeback, card-absent fraud (Visa 10.4 / Mastercard 4837 / RuPay fraud)",
+    "F": "Card chargeback, not as described (Visa 13.3 / Mastercard 4853 / RuPay); may be paid by card EMI",
+    "G": "Mandate complaint on UPI AutoPay or a saved-card subscription (Visa 13.2 / Mastercard 4853): no pre-debit notice, debit after cancellation, or wrong amount",
     "H": "Reserve Pay complaint: debit beyond the blocked amount or after the block expired",
     "I1": "AI agent paid within its mandate, but made a poor choice (or the customer disputes it anyway)",
     "I2": "AI agent paid outside its mandate (over the cap, merchant not allowed, or spend guard skipped)",
     "I3": "Duplicate payment made by an AI agent",
     "J": "Refund promised by the merchant but delayed",
+    "K": "Net banking payment: debited, but no order confirmation at the merchant",
+    "L": "Wallet (prepaid instrument) payment: debited, but no order confirmation at the merchant",
+    "M": "eNACH (bank-account auto-debit) dispute: debit after cancellation, wrong amount, or a valid debit",
 }
 RECOMMENDATIONS = ["REFUND", "ACCEPT", "FIGHT", "WAIT_AND_INFORM", "ROUTE_TO_FRAUD"]
 

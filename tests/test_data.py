@@ -21,7 +21,7 @@ def test_every_case_has_truth_and_a_known_type(conn):
     rows = conn.execute("SELECT c.id, t.truth_json FROM cases c LEFT JOIN synthetic_truth t ON t.case_id = c.id").fetchall()
     assert len(rows) > 100
     types = {json.loads(r["truth_json"])["case_type"] for r in rows}
-    assert types == {"A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J"}
+    assert types == {"A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J", "K", "L", "M"}
 
 
 def test_nothing_happens_in_the_future(conn):

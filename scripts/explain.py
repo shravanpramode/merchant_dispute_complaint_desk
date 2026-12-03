@@ -4,7 +4,7 @@ Each case gets the same seven parts:
   what happened · where things stand (who has the money, who has the goods) · the clock · the options and who loses what ·
   the recommendation and why · how this is typically handled today versus with the desk · questions for the reviewer.
 
-Used by scripts/export_review.py (10 samples) and, on Day 2, for the 60-case golden set.
+Used by scripts/export_review.py (10 samples) and, on Day 2, for the golden set (about 72 cases across every rail).
 Prototype on synthetic data; no production users. "Today" descriptions are my understanding of typical practice, to be checked
 in the payment-operations conversations; amounts like the pickup cost are modeled.
 """
@@ -35,12 +35,35 @@ IF_MISSED = {
     "R-UDIR-AUTO-CB": "the complaint turns into a chargeback by itself. The bank pulls the money back from the merchant, and the "
                       "merchant loses its chance to answer.",
     "R-FRAUD-LANE": "nothing happens automatically. This is the desk's own promise, so the risk team sees fraud claims within a day.",
+    "R-NETBANKING-FAILED": "no RBI rule sets a penalty for net banking, so this is a working deadline. Past it, the customer escalates "
+                           "to their bank and the RBI Ombudsman, and the merchant looks like it is holding their money.",
+    "R-PPI-ONUS-TAT": "the wallet company owes the customer ₹100 for every day of delay. That is the wallet company's duty, not the merchant's.",
+    "R-NACH-DISPUTE": "the customer's bank can decide the dispute without the merchant's side. eNACH has no card-style chargeback, "
+                      "so a lost dispute usually means the merchant must refund and the customer stops trusting the mandate.",
     "R-MERCHANT-REFUND-SLA": "this is the merchant's own promise, not a regulation. A broken promise turns into complaints (UDIR, "
                              "chargebacks, the RBI Ombudsman, consumer courts), and those cost far more than the refund.",
 }
 CARD_IF_MISSED = ("the chargeback stands. The merchant loses the money, and the dispute still counts toward its dispute ratio "
                   "(win or lose). The 'respond by' date comes from the PSP's notice, which is set earlier than the network's "
                   "own limit so the PSP has time to pass the reply on.")
+
+
+NETWORK_NAME = {"VISA": "Visa", "MASTERCARD": "Mastercard", "RUPAY": "RuPay"}
+
+
+def network_and_code(f: "Facts") -> str:
+    """'Visa 10.4', or for RuPay the PSP's label, since RuPay codes are not yet checked."""
+    net = NETWORK_NAME.get(f.txn["network"], f.txn["network"] or "card")
+    if f.truth["reason_code"]:
+        return f"{net} {f.truth['reason_code']}"
+    return f"{net} ('{f.intake.get('reason_label', 'reason code not given')}')"
+
+
+def emi_plan(f: "Facts") -> dict | None:
+    if not f.orders:
+        return None
+    items = json.loads(f.orders[0]["items_json"])
+    return items[0].get("payment_plan") if items else None
 
 
 def rupees(paise: int | None) -> str:
@@ -262,13 +285,13 @@ def _d(f: Facts) -> dict:
 
 def _e(f: Facts) -> dict:
     fight = f.truth["recommendation"] == "FIGHT"
-    net = f.txn["network"].title()
     flags = f.truth["expected_flags"]
+    visa = f.txn["network"] == "VISA"
     notice_problem = [x for x in flags if x.startswith("notice_")]
     item = f.items
     out = dict(
         happened=f"{f.customer}'s card was charged {f.amount} for {item} from {f.merchant} on {day(f.txn['created_at'])}. "
-                 f"{f.customer}'s bank (the issuer) has filed a {net} {f.truth['reason_code']} chargeback, a card-absent fraud claim meaning 'I didn't make this online payment'. "
+                 f"{f.customer}'s bank (the issuer) has filed a {network_and_code(f)} chargeback, a card-absent fraud claim meaning 'I didn't make this online payment'. "
                  f"The money has already been pulled back from {f.merchant} through its bank (the acquirer).",
         stand=[(f.customer, f"Got {f.amount} back (provisionally)", "Has the item (delivered, signed)"),
                (f.merchant, f"Lost {f.amount} for now", "Item gone")])
@@ -277,11 +300,16 @@ def _e(f: Facts) -> dict:
             one_line=f"Fraud chargeback on {f.amount}, but {f.customer} has {f.prior_orders} earlier undisputed orders from the same device and IP. Fight it.",
             options=[("**Fight with Compelling Evidence**", "Likely loses the provisional credit", f"Likely wins back {f.amount}", f"Costs {FIGHT_COST}. Small next to {f.amount}"),
                      ("Accept", f"Keeps {f.amount} and the item", f"Loses {f.amount} and the item", "Rewards a possibly false claim")],
-            why=["Visa Compelling Evidence 3.0: two or more earlier undisputed orders, 120 to 365 days before the disputed one, with the same device and IP, are strong proof the real customer bought it.",
+            why=[("Visa Compelling Evidence 3.0: two or more earlier undisputed orders, 120 to 365 days before the disputed one, with the same device and IP, are strong proof the real customer bought it."
+                  if visa else "Two earlier undisputed orders from the same device and IP support the merchant. (Visa's formal Compelling Evidence 3.0 program doesn't apply to "
+                  f"{NETWORK_NAME.get(f.txn['network'])}, so this is supporting evidence, not an automatic win.)"),
                  f"Delivery has a signature, and 3-D Secure (the OTP step at checkout) shows '{f.txn['three_ds']}'."],
             today="Ops digs past orders out of the order system and builds the reply by hand. Many merchants accept low-value fraud chargebacks because building a reply takes too long.",
             desk="Code finds the matching past orders and checks the 120–365-day window. The pack is ready for one approval.",
             questions=[])
+        if f.txn["network"] == "RUPAY":
+            out["questions"].append("RuPay reason codes and NPCI's dispute deadlines aren't checked yet, so the desk follows the PSP's respond-by date. "
+                                    "Is that what a RuPay merchant's ops team does today?")
         if f.txn["three_ds"] == "Y":
             out["questions"].append("Realism check: a payment that passed 3-D Secure usually moves fraud liability to the issuer (the 'liability shift'), so a "
                                     "10.4 fraud chargeback on it is less common, and the merchant would cite 3-D Secure first. Should the generator use 3-D Secure = N "
@@ -308,7 +336,8 @@ def _f(f: Facts) -> dict:
     lst, dlv = items[0].get("listing", {}).get("color"), items[0].get("delivered", {}).get("color")
     out = dict(
         happened=f"{f.customer} bought {items[0].get('name', 'an item')} (listed in {lst}) from {f.merchant} for {f.amount}. It was delivered in {dlv}. "
-                 f"{f.customer}'s bank filed a {f.txn['network'].title()} {f.truth['reason_code']} chargeback ('not as described'), and the money has been pulled back.",
+                 f"{f.customer}'s bank filed a {network_and_code(f)} chargeback ('not as described'), and the money has been pulled back."
+                 + (f" {f.customer} paid in monthly card instalments (card EMI, {emi_plan(f).get('tenure_months')} months)." if emi_plan(f) else ""),
         stand=[(f.customer, f"Got {f.amount} back (provisionally)", "Has the item"), (f.merchant, f"Lost {f.amount} for now", "Item with the customer")])
     if fight:
         out.update(
@@ -329,6 +358,10 @@ def _f(f: Facts) -> dict:
             today="Teams sometimes fight every chargeback by default, which burns time and still counts against them.",
             desk="The desk spots the mismatch in the merchant's own records and recommends accepting honestly.",
             questions=["Is asking for the item back realistic after a 'not as described' chargeback? (⚠️ check the return requirement in the scheme rules)"])
+    if emi_plan(f) and not fight:
+        out["why"].append("It was paid by card EMI, so giving the money back isn't enough: the desk also asks the issuer, through the PSP, to cancel the "
+                          "instalment plan. Otherwise the customer keeps paying monthly for an item they returned (desk policy, R-CARD-EMI).")
+        out["questions"].append("Who pays the EMI interest or processing fee the issuer already charged: the merchant, or nobody? (varies by issuer, ⚠️ verify)")
     return out
 
 
@@ -336,6 +369,8 @@ def _g(f: Facts) -> dict:
     ev = " ".join(f.truth["key_evidence"])
     m = f.mandate or {}
     plan = rupees(m.get("per_payment_cap_paise"))
+    if f.txn["rail"] == "CARD":
+        return _g_card(f, ev, m, plan)
     common = dict(stand=[(f.customer, f"Debited {f.amount}", "Has the subscription"), (f.merchant, f"Received {f.amount}", "Service running")])
     intro = (f"{f.customer} has a UPI AutoPay mandate (a standing permission to debit them regularly) with {f.merchant} for “{m.get('instruction_text', '')}” "
              f"at {plan} per debit. On {day(f.txn['created_at'])}, {f.amount} was debited. {f.customer} wrote: “{f.intake.get('text', '')}”")
@@ -364,6 +399,33 @@ def _g(f: Facts) -> dict:
                 today="Subscription billing and the mandate status often live in different systems, so a cancelled mandate can keep being charged.",
                 desk="Code checks the debit against the mandate record (revoked? notice sent? amount within the cap?) and names the broken rule.",
                 questions=["Should the desk also flag the billing bug (why was a cancelled mandate charged?) to engineering?"])
+
+
+def _g_card(f: Facts, ev: str, m: dict, plan: str) -> dict:
+    """Saved-card subscription (card e-mandate) that turned into a chargeback."""
+    happened = (f"{f.customer} pays {f.merchant} for “{m.get('instruction_text', '')}” at {plan} a month on a saved card (a card e-mandate: "
+                f"a standing permission to charge the card). On {day(f.txn['created_at'])} the card was charged {f.amount}. "
+                f"{f.customer}'s bank then filed a {network_and_code(f)} chargeback, and the money has been pulled back.")
+    stand = [(f.customer, f"Got {f.amount} back (provisionally)", "Had the service for the month"), (f.merchant, f"Lost {f.amount} for now", "Service delivered")]
+    if f.truth["recommendation"] == "FIGHT":
+        return dict(one_line="The saved-card charge was valid: the mandate was active and the notice went out in time. Reply with the records.",
+                    happened=happened, stand=stand,
+                    options=[("**Fight with the mandate and the notice log**", "Likely loses the credit", f"Likely wins back {f.amount}", f"Costs {FIGHT_COST}"),
+                             ("Accept", f"Keeps {f.amount}", f"Loses {f.amount}", "Teaches 'dispute to get it free'")],
+                    why=["The card mandate was active, the amount equals the plan, and the pre-debit notice went out more than 24 hours before (the 24-hour rule is ⚠️ verify)."],
+                    today="The notice log and the card-mandate status sit in the billing system, separate from the PSP's chargeback screen.",
+                    desk="The pack checks the mandate, the amount and the notice timing in code, the same way it does for UPI AutoPay.",
+                    questions=[])
+    why = (f"{f.customer} cancelled on {day(m.get('revoked_at'))}, so this charge should never have happened."
+           if "cancelled" in ev else "No notice went out in the 24 hours before the charge. RBI's e-mandate rules require one (⚠️ verify the primary text).")
+    return dict(one_line="A saved-card subscription charge broke the mandate rules. Accept the chargeback; don't fight it.",
+                happened=happened, stand=stand,
+                options=[(f"**Accept the chargeback ({f.rec_amount})**", f"Keeps {f.amount}", f"Loses {f.amount} it shouldn't have taken", "Low"),
+                         ("Fight", f"Keeps {f.amount} anyway", f"Spends {FIGHT_COST} and loses", "A lost dispute still counts against its ratio")],
+                why=[why, "The money is already back with the customer, so accepting costs nothing extra. Fighting a case the merchant's own records lose wastes time."],
+                today="Billing keeps charging a cancelled card mandate until a chargeback arrives, and the chargeback screen doesn't show the mandate history.",
+                desk="Code checks the charge against the card mandate (cancelled? notice sent?) and recommends accepting honestly.",
+                questions=["Should the desk also flag the billing bug (why was a cancelled card mandate charged?) to engineering?"])
 
 
 def _h(f: Facts) -> dict:
@@ -492,7 +554,83 @@ def _j(f: Facts) -> dict:
         questions=["Is ₹1 lakh the right ceiling for the desk, or should large refunds just need two approvers?"] if big else [])
 
 
-STORIES = {"A": _a, "B": _b, "C": _c, "D": _d, "E": _e, "F": _f, "G": _g, "H": _h, "I1": _i1, "I2": _i2, "I3": _i3, "J": _j}
+def _failed_other_rail(f: Facts, rail_words: str, owner: str, rule_line: str) -> dict:
+    got = f.truth["recommendation"] == "REFUND"
+    happened = (f"{f.customer} tried to pay {f.merchant} {f.amount} by {rail_words} on {day(f.txn['created_at'])}. Money left {f.customer}'s "
+                f"account, but {f.merchant}'s checkout never confirmed it, so no order was created. "
+                + (f"{f.psp}'s records show the money **did reach** {f.merchant}." if got else
+                   f"{f.psp}'s records show the money **never reached** {f.merchant}."))
+    if got:
+        return dict(one_line=f"{f.merchant} has {f.amount} of {f.customer}'s {rail_words} money and no order. Give it back.",
+                    happened=happened,
+                    stand=[(f.customer, f"Down {f.amount}", "Nothing"), (f.merchant, f"Holding {f.amount} it has no right to keep", "Nothing shipped")],
+                    options=[("**Refund now**", f"Gets {f.amount} back", "Even: returns money it never earned", "None"),
+                             ("Do nothing", f"Still down {f.amount}, and complains", "Keeps the money for now", "Complaint to the bank, then the RBI Ombudsman")],
+                    why=["The money reached the merchant and no order exists, so there is nothing to defend.", rule_line],
+                    today=f"{rail_words.capitalize()} payments without an order usually surface only in reconciliation, days later.",
+                    desk="The PSP webhook opens a case at once, and the desk matches 'money received' against 'no order'.",
+                    questions=[])
+    return dict(one_line=f"The {rail_words} money never reached {f.merchant}. {owner} must send it back, so {f.merchant} should tell {f.customer}, not pay.",
+                happened=happened,
+                stand=[(f.customer, f"Down {f.amount} for now", "Nothing"), (f.merchant, "Never received anything", "Nothing shipped"),
+                       (owner, f"Holding {f.amount}", "-")],
+                options=[("**Tell the customer it will be reversed** (wait and inform)", f"Gets {f.amount} back from {owner.lower()}", "Pays nothing", "Low"),
+                         ("Refund from the merchant's own pocket", "Paid twice once the reversal lands", f"Loses {f.amount} it never had", "Double refund")],
+                why=["The merchant never had the money, so paying would hand the customer a double refund.", rule_line],
+                today="Support can't see whether the money arrived, so some refund 'to be safe' and others say 'not our problem'.",
+                desk="The desk reads the credit-confirmation flag, shows the rule behind the deadline, and drafts the message for an agent to send.",
+                questions=[])
+
+
+def _k(f: Facts) -> dict:
+    out = _failed_other_rail(f, "net banking", "The customer's bank",
+                             "**No RBI rule sets a reversal deadline for net banking** (RBI's 2019 rules on failed payments have no net banking row). "
+                             "The desk uses T+5 as a working deadline, flagged ⚠️ verify, until the bank's or PSP's written policy is checked.")
+    out["questions"].append("What deadline do PSPs actually promise for net banking reversals? This is the rule to replace the working T+5.")
+    return out
+
+
+def _l(f: Facts) -> dict:
+    return _failed_other_rail(f, "wallet", "The wallet company",
+                              "RBI's rule for wallets (prepaid instruments) where both sides use the same wallet company: reverse within T+1, "
+                              "or ₹100 a day after that. If the wallet payment ran over UPI or cards, that network's rule would apply instead.")
+
+
+def _m(f: Facts) -> dict:
+    m = f.mandate or {}
+    plan = rupees(m.get("per_payment_cap_paise"))
+    ev = " ".join(f.truth["key_evidence"])
+    intro = (f"{f.customer} set up an eNACH mandate (a standing permission for {f.merchant} to debit their bank account) for "
+             f"“{m.get('instruction_text', '')}” at {plan}. On {day(f.txn['created_at'])}, {f.amount} was debited. {f.customer}'s bank raised a "
+             f"dispute through NPCI's NACH system, and {f.psp} forwarded it. {f.customer} wrote: “{f.intake.get('text', '')}”")
+    stand = [(f.customer, f"Debited {f.amount}", "In the savings plan"), (f.merchant, f"Received {f.amount}", "Gold credited to the plan")]
+    if f.truth["recommendation"] == "FIGHT":
+        return dict(one_line="The eNACH debit matches an active mandate. Answer the bank's dispute with the mandate record.",
+                    happened=intro, stand=stand,
+                    options=[("**Answer with the mandate record**", "Debit stands", "Keeps a valid payment", "Low"),
+                             ("Refund anyway", "Money back, plan continues", f"Loses {f.amount} or unwinds the gold", "Teaches 'dispute to skip a month'")],
+                    why=["The mandate is active and not revoked, the amount equals the mandate, and the debit came on the agreed date.",
+                         "eNACH has no card-style chargeback. The customer's bank decides, so a clear mandate record matters."],
+                    today="The mandate form often sits with the bank or a mandate-registration vendor, so ops has to chase it.",
+                    desk="The mandate record and the code's checks (revoked? over the amount?) are in the case.",
+                    questions=["Should the reply also tell the customer how to cancel the mandate if they want to?"])
+    if "revoked" in ev:
+        why = (f"{f.customer} cancelled the mandate on {day(m.get('revoked_at'))}, so this debit should never have happened. RBI's rule: when a bank "
+               "debits despite the customer revoking the mandate, the customer's bank is responsible and must resolve it by T+1.")
+        line = "Debited after the customer cancelled the eNACH mandate. Refund it and stop the mandate on the merchant's side."
+    else:
+        why = f"The debit was higher than the {plan} mandate amount."
+        line = f"Debited more than the eNACH mandate allows. Refund the extra {f.rec_amount}."
+    return dict(one_line=line, happened=intro, stand=stand,
+                options=[(f"**Refund {f.rec_amount}**", "Charged only what they agreed to", "Gives back what it shouldn't have taken", "None"),
+                         ("Fight", "Still out of pocket", "Defending a broken mandate", "Loses at the bank, and may lose the customer")],
+                why=[why, "The merchant answer window (3 days) is modeled, flagged ⚠️ verify, until NPCI's dispute timelines are checked."],
+                today="Merchants often learn a mandate was cancelled only when a dispute arrives, because cancellation happens at the customer's bank.",
+                desk="Code checks the debit against the mandate record and names the broken rule.",
+                questions=["When the customer's bank is responsible (debit after revocation), should the merchant still refund first, or wait for the bank?"])
+
+
+STORIES = {"A": _a, "B": _b, "C": _c, "D": _d, "E": _e, "F": _f, "G": _g, "H": _h, "I1": _i1, "I2": _i2, "I3": _i3, "J": _j, "K": _k, "L": _l, "M": _m}
 
 
 def clock_lines(f: Facts) -> list[str]:

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fendr · case queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F5F6F8; min-height: 100vh; display: flex; flex-wrap: wrap">
+
+<!-- SIDE MENU -->
+<aside style="flex: 1 1 220px; max-width: 100%; background: #0B1220; color: #C8D0DC; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF">
+<svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><path d="M20 3 Q 6 15 20 27" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path><circle cx="25" cy="15" r="3" fill="#3B82F6"></circle><circle cx="9" cy="7" r="2.5" fill="#F08A3C"></circle></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">fendr</span>
+</a>
+<nav aria-label="Desk" style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<a href="Queue.dc.html" aria-current="page" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #1A2540; color: #FFFFFF; text-decoration: none">Case queue <span style="font-size: 13px; color: #C8D0DC">84</span></a>
+<a href="#approvals" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #C8D0DC; text-decoration: none">Approvals <span style="font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #F08A3C; color: #0B1220; font-weight: 600">{{ approvalCount }}</span></a>
+<a href="Case.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #C8D0DC; text-decoration: none">Agent payments</a>
+<a href="#rules" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #C8D0DC; text-decoration: none">Rules library</a>
+<a href="#metrics" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #C8D0DC; text-decoration: none">Metrics</a>
+<a href="#scorecard" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #C8D0DC; text-decoration: none">Scorecard</a>
+</nav>
+<p style="margin: auto 0 0; font-size: 12px; line-height: 1.5; color: #A7B0C0">Prototype on synthetic data. No production users. Today in the demo: 24 Nov 2026, 10:00 IST.</p>
+</aside>
+
+<!-- CONTENT -->
+<main style="flex: 999 1 640px; min-width: 0; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; letter-spacing: -0.5px">Case queue</h1>
+<p style="margin: 0; color: #475569; font-size: 15px">All providers, all rails, sorted by what's due first.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label for="q" style="position: absolute; left: -9999px">Search cases</label>
+<input id="q" type="search" placeholder="Search case, order or customer token" style="min-height: 44px; min-width: 260px; padding: 0 14px; border-radius: 10px; border: 1px solid #CBD5E1; font: inherit; background: #FFFFFF">
+<a href="#intake" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #0B1220; color: #FFFFFF; text-decoration: none; font-weight: 600">New case</a>
+</div>
+</div>
+
+<!-- KPI TILES -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #475569">Open cases</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">84</span><span style="font-size: 12px; color: #475569">Synthetic demo data</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #475569">Due within 24 hours</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; color: #B45309">17</span><span style="font-size: 12px; color: #475569">Clocks computed by code</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #475569">Rule still flagged verify</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">49</span><span style="font-size: 12px; color: #475569">Cases whose clock rule isn't checked yet</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; color: #475569">Card dispute ratio</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">0.9%</span>
+<div role="img" aria-label="Gauge: 0.9 percent of a 1.5 percent threshold" style="height: 8px; border-radius: 999px; background: #E2E8F0; position: relative"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 999px; background: #3B82F6"></div></div>
+<span style="font-size: 12px; color: #475569">Modeled demo value · threshold 1.5% (verify)</span>
+</div>
+</div>
+
+<!-- RAIL FILTER -->
+<div role="group" aria-label="Filter by rail" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="9">
+<sc-if value="{{ c.active }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="true" onClick="{{ c.pick }}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #0B1220; background: #0B1220; color: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">{{ c.label }} · {{ c.count }}</button>
+</sc-if>
+<sc-if value="{{ c.idle }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-pressed="false" onClick="{{ c.pick }}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 14px; cursor: pointer">{{ c.label }} · {{ c.count }}</button>
+</sc-if>
+</sc-for>
+</div>
+
+<!-- TABLE -->
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 980px">
+<thead>
+<tr style="text-align: left; background: #F8FAFC; color: #475569">
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Case</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">What happened</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Rail · provider</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Merchant</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600; text-align: right">Amount</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Due</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Fendr says</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Win-chance</th>
+<th scope="col" style="padding: 12px 14px; font-weight: 600">Who acts</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+<tr style="border-top: 1px solid #E2E8F0">
+<td style="padding: 12px 14px; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 13px">
+<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"><a href="Case.dc.html" style="font-weight: 600">{{ r.id }}</a></sc-if>
+<sc-if value="{{ r.nolink }}" hint-placeholder-val="{{ true }}"><span>{{ r.id }}</span></sc-if>
+</td>
+<td style="padding: 12px 14px">{{ r.what }}<sc-if value="{{ r.isNew }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #E0E7FF; color: #3730A3">new rail</span></sc-if></td>
+<td style="padding: 12px 14px; white-space: nowrap">{{ r.rail }}</td>
+<td style="padding: 12px 14px; white-space: nowrap">{{ r.merchant }}</td>
+<td style="padding: 12px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums">{{ r.amount }}</td>
+<td style="padding: 12px 14px; white-space: nowrap">
+<sc-if value="{{ r.urgent }}" hint-placeholder-val="{{ false }}"><span style="color: #B45309; font-weight: 600">{{ r.due }}</span></sc-if>
+<sc-if value="{{ r.calm }}" hint-placeholder-val="{{ true }}"><span>{{ r.due }}</span></sc-if>
+<sc-if value="{{ r.verify }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #FEF3C7; color: #92400E">verify</span></sc-if>
+</td>
+<td style="padding: 12px 14px; white-space: nowrap; font-weight: 600">{{ r.says }}</td>
+<td style="padding: 12px 14px; white-space: nowrap">{{ r.win }}</td>
+<td style="padding: 12px 14px; white-space: nowrap; color: #475569">{{ r.who }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #475569">Showing {{ shown }} of 84 open cases. Rows marked "new rail" preview the rails being added to v1. All data is synthetic; provider names are placeholders.</p>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rail = (this.state && this.state.rail) || 'all';
+    const all = [
+      { id: 'C-0084', what: 'Promised refund failed', rail: 'Card · PSP-Gamma', group: 'card', merchant: 'Voltwick Electronics', amount: '₹1,24,999', due: 'Overdue (16 Nov)', urgent: true, verify: false, says: 'Refund', win: '—', who: 'Never: to finance' },
+      { id: 'C-0057', what: 'AutoPay debit after cancelling', rail: 'UPI AutoPay · PSP-Beta', group: 'autopay', merchant: 'Saanjh Stream', amount: '₹1,499', due: 'Today 23:59', urgent: true, verify: true, says: 'Refund', win: '—', who: 'Approve: any agent' },
+      { id: 'C-0094', what: 'Fraud claim', rail: 'UPI · PSP-Alpha', group: 'upi', merchant: 'Voltwick Electronics', amount: '₹5,499', due: 'Today 23:59', urgent: true, verify: false, says: 'Send to fraud team', win: '—', who: 'Acts alone' },
+      { id: 'C-0141', what: 'eNACH debit after cancelling', rail: 'eNACH · PSP-Alpha', group: 'enach', merchant: 'Goldleaf Savings Co.', amount: '₹2,500', due: 'Tomorrow (T+1)', urgent: false, verify: false, says: 'Refund', win: '—', who: 'Approve: any agent', isNew: true },
+      { id: 'C-0065', what: 'AI agent paid above its cap', rail: 'UPI Reserve Pay · PSP-Beta', group: 'reserve', merchant: 'Tamarind Basket', amount: '₹3,666', due: '25 Nov 23:59', urgent: false, verify: true, says: 'Refund', win: '—', who: 'Approve: any agent', link: true },
+      { id: 'C-0072', what: 'Charged twice for one order', rail: 'UPI · PSP-Beta', group: 'upi', merchant: 'Tamarind Basket', amount: '₹733', due: '25 Nov 23:59', urgent: false, verify: true, says: 'Refund duplicate', win: '—', who: 'Approve: any agent' },
+      { id: 'C-0079', what: 'Debits above the blocked amount', rail: 'UPI Reserve Pay · PSP-Alpha', group: 'reserve', merchant: 'Goldleaf Savings Co.', amount: '₹2,500', due: '25 Nov 23:59', urgent: false, verify: true, says: 'Refund', win: '—', who: 'Approve: any agent' },
+      { id: 'C-0142', what: 'Net banking debited, no order', rail: 'Net banking · PSP-Gamma', group: 'netbanking', merchant: 'Voltwick Electronics', amount: '₹8,999', due: 'Provider policy', urgent: false, verify: true, says: 'Wait and inform', win: '—', who: 'Approve: any agent', isNew: true },
+      { id: 'C-0054', what: 'UPI debited, no order', rail: 'UPI · PSP-Gamma', group: 'upi', merchant: 'Tamarind Basket', amount: '₹249', due: '26 Nov (T+5)', urgent: false, verify: false, says: 'Wait and inform', win: '—', who: 'Approve: any agent' },
+      { id: 'C-0143', what: 'Wallet payment failed', rail: 'Wallet · PSP-Beta', group: 'wallet', merchant: 'Saanjh Stream', amount: '₹399', due: 'Tomorrow (T+1)', urgent: false, verify: false, says: 'Wait and inform', win: '—', who: 'Approve: any agent', isNew: true },
+      { id: 'C-0071', what: 'Fraud chargeback on an agent order', rail: 'Visa 10.4 · PSP-Gamma', group: 'card', merchant: 'Goldleaf Savings Co.', amount: '₹4,500', due: '27 Nov', urgent: false, verify: false, says: 'Fight', win: 'Strong', who: 'Approve: any agent' },
+      { id: 'C-0106', what: 'Fraud chargeback', rail: 'Visa 10.4 · PSP-Gamma', group: 'card', merchant: 'Voltwick Electronics', amount: '₹62,999', due: '28 Nov', urgent: false, verify: false, says: 'Fight', win: 'Strong', who: 'Approve: any agent' },
+      { id: 'C-0144', what: 'Refund not processed', rail: 'RuPay 1061 · PSP-Alpha', group: 'rupay', merchant: 'Voltwick Electronics', amount: '₹14,999', due: 'NPCI clock', urgent: false, verify: true, says: 'Refund', win: 'Weak', who: 'Approve: team lead', isNew: true },
+      { id: 'C-0077', what: 'Item not as described', rail: 'Mastercard 4853 · PSP-Beta', group: 'card', merchant: 'Voltwick Electronics', amount: '₹62,999', due: '2 Dec', urgent: false, verify: true, says: 'Accept', win: 'Weak', who: 'Approve: two people' }
+    ];
+    const defs = [
+      ['all', 'All'], ['upi', 'UPI'], ['autopay', 'AutoPay'], ['reserve', 'Reserve Pay'],
+      ['card', 'Visa / Mastercard'], ['rupay', 'RuPay'], ['enach', 'eNACH'], ['netbanking', 'Net banking'], ['wallet', 'Wallets']
+    ];
+    const chips = defs.map(([id, label]) => ({
+      label,
+      count: id === 'all' ? all.length : all.filter((r) => r.group === id).length,
+      active: id === rail,
+      idle: id !== rail,
+      pick: () => this.setState({ rail: id })
+    }));
+    const rows = all
+      .filter((r) => rail === 'all' || r.group === rail)
+      .map((r) => ({ ...r, link: !!r.link, nolink: !r.link, calm: !r.urgent, isNew: !!r.isNew }));
+    return { chips, rows, shown: rows.length, approvalCount: all.filter((r) => r.who.indexOf('Approve') === 0).length };
+  }
+}
+</script>
+</body>
+</html>
