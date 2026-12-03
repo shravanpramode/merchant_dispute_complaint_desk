@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS merchants (
   name TEXT NOT NULL,
   category TEXT NOT NULL,
   city TEXT,
-  refund_sla_days INTEGER NOT NULL          -- the merchant's own refund promise (policy, not regulation)
+  refund_sla_days INTEGER NOT NULL,         -- the merchant's own refund promise (policy, not regulation)
+  statement_descriptor TEXT                 -- the short name printed on the customer's bank or card statement (fictional)
 );
 
 -- PSP = payment service provider: connects the merchant to banks and card networks. Labels are fictional.
@@ -155,8 +156,9 @@ CREATE TABLE IF NOT EXISTS cases (
   rule_id TEXT,
   clock_start TEXT,
   due_at TEXT,
-  status TEXT NOT NULL,                      -- NEW, TRIAGED, AWAITING_APPROVAL, NEEDS_HUMAN, CLOSED
-  outcome TEXT,                              -- answered_in_time, missed, won, lost, refunded, routed, informed
+  status TEXT NOT NULL,                      -- NEW, TRIAGED, AWAITING_APPROVAL, NEEDS_HUMAN, SUBMITTED, CLOSED
+  outcome TEXT,                              -- answered_in_time, missed, won, lost, refunded, routed, informed, accepted
+  presort_json TEXT,                         -- code-only first sort (type, rail, clock) before any AI runs
   idempotency_key TEXT UNIQUE,
   retain_until TEXT,
   created_at TEXT NOT NULL
@@ -248,4 +250,38 @@ CREATE TABLE IF NOT EXISTS alerts (
   message TEXT NOT NULL,
   created_at TEXT NOT NULL,
   cleared_at TEXT
+);
+
+-- Spend-guard receipts: when the guard allows an agent payment, it issues a signed receipt (modeled on the
+-- signed payment receipts that agent-payment protocols describe). The merchant can later attach it as evidence.
+CREATE TABLE IF NOT EXISTS agent_receipts (
+  id TEXT PRIMARY KEY,
+  mandate_id TEXT NOT NULL REFERENCES mandates(id),
+  cart_id TEXT,
+  merchant_id TEXT,
+  amount_paise INTEGER NOT NULL,
+  decision TEXT NOT NULL,                    -- ALLOW or BLOCK
+  payload_json TEXT NOT NULL,
+  signature TEXT NOT NULL,                   -- mock HMAC-SHA256, for demonstration only
+  issued_at TEXT NOT NULL
+);
+
+-- Extra evidence an ops person attaches to a dispute (the "attach evidence" step of the dispute API).
+CREATE TABLE IF NOT EXISTS evidence_attachments (
+  id TEXT PRIMARY KEY,
+  case_id TEXT NOT NULL REFERENCES cases(id),
+  kind TEXT NOT NULL,                        -- delivery_proof, invoice, chat_log, mandate_record, agent_receipt, other
+  description TEXT NOT NULL,
+  source TEXT,                               -- where it came from (a mock connector, a person, a file name)
+  added_by TEXT NOT NULL,
+  added_at TEXT NOT NULL
+);
+
+-- Idempotency for POST requests: the first response is stored and returned again for a repeat with the same key.
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+  key TEXT PRIMARY KEY,
+  endpoint TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  response_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
 );

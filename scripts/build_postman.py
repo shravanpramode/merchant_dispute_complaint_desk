@@ -2,7 +2,7 @@
 
 Run:  .venv\\Scripts\\python -m scripts.build_postman
 Then import both files from postman/ into the Postman app, or run them with Newman:
-  npx newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json --folder Core --folder Webhooks
+  npx newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json --folder Core --folder Webhooks --folder Flows
 """
 from __future__ import annotations
 
@@ -123,6 +123,58 @@ pm.test('409 conflict', () => pm.response.to.have.status(409));
 pm.test('401 unauthorized', () => pm.response.to.have.status(401));
 """, body="{{webhookBody}}", headers=JSON_HEADERS + [{"key": "X-Desk-Signature", "value": "sha256=forged"}]),
     ]
+    flows = [
+        req("Reset demo data", "POST", "/demo/reset", """
+pm.test('Data rebuilt', () => pm.response.to.have.status(200));
+""", headers=[{"key": "X-Demo-Passcode", "value": "{{demoPasscode}}"}], description="Rebuilds the synthetic data so this folder can run again."),
+        req("Propose a refund (waits for approval)", "POST", "/cases/{{refundCase}}/actions", """
+const j = pm.response.json();
+pm.test('202: money moves, so a person approves first', () => { pm.response.to.have.status(202); pm.expect(j.level).to.eql('confirm_first'); });
+pm.test('Band R1 (up to Rs 5,000)', () => pm.expect(j.band).to.eql('R1'));
+pm.collectionVariables.set('approvalId', j.approval_id);
+""", body=json.dumps({"recommendation": "REFUND", "requested_by": "asha"}), headers=JSON_HEADERS),
+        req("Approve your own request (refused)", "POST", "/approvals/{{approvalId}}/decision", """
+pm.test('403: no self-approval', () => pm.response.to.have.status(403));
+""", body=json.dumps({"outcome": "approve", "approver": "asha", "role": "ops_agent"}), headers=JSON_HEADERS),
+        req("Approve as someone else (simulated refund)", "POST", "/approvals/{{approvalId}}/decision", """
+const j = pm.response.json();
+pm.test('Approved and simulated', () => { pm.response.to.have.status(200); pm.expect(j.case_outcome).to.eql('refunded'); pm.expect(j.simulated).to.include('No money moved'); });
+""", body=json.dumps({"outcome": "approve", "approver": "ravi", "role": "ops_agent"}), headers=JSON_HEADERS),
+        req("Never-list action (refused)", "POST", "/cases/{{fraudCase}}/actions", """
+pm.test('403: changing a spend cap is never allowed', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().level).to.eql('never'); });
+""", body=json.dumps({"action": "change_spend_cap"}), headers=JSON_HEADERS),
+        req("Fetch a dispute (1 of 4)", "GET", "/disputes/{{fightCase}}", """
+pm.test('One shape for every rail', () => { const j = pm.response.json(); pm.expect(j.stage).to.eql('chargeback'); pm.expect(j.reason.unified_code).to.be.a('string'); });
+"""),
+        req("Attach evidence (2 of 4)", "POST", "/disputes/{{fightCase}}/evidence", """
+pm.test('201: attached alone (reversible)', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().level).to.eql('acts_alone'); });
+""", body=json.dumps({"kind": "courier_tracking", "description": "Courier shows delivered with signature", "source": "mock_connector:courier"}), headers=JSON_HEADERS),
+        req("Submit the reply (3 of 4, needs approval)", "POST", "/disputes/{{fightCase}}/submit", """
+pm.test('202: a person confirms before the PSP gets a reply', () => pm.response.to.have.status(202));
+""", body=json.dumps({"requested_by": "asha"}), headers=JSON_HEADERS),
+        req("Open a case from a ticket (idempotent)", "POST", "/cases", """
+pm.test('201 the first time', () => pm.response.to.have.status(201));
+pm.collectionVariables.set('ticketCase', pm.response.json().case_id);
+""", body=json.dumps({"source": "support_ticket", "channel": "helpdesk_email", "text": "I don't recognize this charge on my statement"}),
+            headers=JSON_HEADERS + [{"key": "Idempotency-Key", "value": "{{ticketKey}}"}],
+            prerequest="pm.collectionVariables.set('ticketKey', 'ticket-' + Date.now());"),
+        req("Same ticket again (no second case)", "POST", "/cases", """
+pm.test('200 and the same case id', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().case_id).to.eql(pm.collectionVariables.get('ticketCase')); });
+""", body=json.dumps({"source": "support_ticket", "channel": "helpdesk_email", "text": "I don't recognize this charge on my statement"}),
+            headers=JSON_HEADERS + [{"key": "Idempotency-Key", "value": "{{ticketKey}}"}]),
+        req("Capture an agent mandate", "POST", "/mandates", """
+pm.test('201 created', () => pm.response.to.have.status(201));
+pm.collectionVariables.set('mandateId', pm.response.json().mandate_id);
+""", body=json.dumps({"customer_token": "{{webhookCustomer}}", "agent_id": "agent_practice_01", "instruction": "Weekly groceries",
+                      "per_payment_cap_paise": 300000, "total_cap_paise": 500000, "merchants_allowlist": ["m_tamarind_basket"],
+                      "categories": ["grocery"]}), headers=JSON_HEADERS),
+        req("Spend guard: allowed payment", "POST", "/spend-guard/check", """
+pm.test('ALLOW with a signed receipt', () => { const j = pm.response.json(); pm.expect(j.decision).to.eql('ALLOW'); pm.expect(j.receipt.signature).to.include('mock-hmac'); });
+""", body=json.dumps({"mandate_id": "{{mandateId}}", "merchant_id": "m_tamarind_basket", "amount_paise": 250000, "category": "grocery"}), headers=JSON_HEADERS),
+        req("Spend guard: merchant not allowed", "POST", "/spend-guard/check", """
+pm.test('BLOCK on the allowlist check', () => { const j = pm.response.json(); pm.expect(j.decision).to.eql('BLOCK'); pm.expect(j.checks.allowlist.pass).to.eql(false); });
+""", body=json.dumps({"mandate_id": "{{mandateId}}", "merchant_id": "m_goldleaf", "amount_paise": 100000}), headers=JSON_HEADERS),
+    ]
     live = [
         req("Triage with Haiku (live AI, costs money)", "POST", "/cases/{{agentCase}}/triage", """
 const j = pm.response.json();
@@ -135,10 +187,12 @@ pm.test('Steps recorded', () => pm.expect(pm.response.json().steps.length).to.be
     ]
     return {
         "info": {"name": "Merchant Dispute and Complaint Desk", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-                 "description": f"{config.HONESTY_LINE} REST API for the desk. Folders: Core (read and compute), Webhooks (signatures and idempotency), "
+                 "description": f"{config.HONESTY_LINE} REST API for the desk. Folders: Core (read and compute), Webhooks (signatures and idempotency), Flows (approvals, disputes, intake, spend guard; resets the demo data first), "
                                 "Live AI (calls the Anthropic API; skipped in the default Newman run)."},
-        "item": [{"name": "Core", "item": core}, {"name": "Webhooks", "item": hooks}, {"name": "Live AI (costs money)", "item": live}],
-        "variable": [{"key": k, "value": ""} for k in ("webhookBody", "webhookSig", "changedBody", "changedSig", "createdCase")],
+        "item": [{"name": "Core", "item": core}, {"name": "Webhooks", "item": hooks}, {"name": "Flows", "item": flows},
+                 {"name": "Live AI (costs money)", "item": live}],
+        "variable": [{"key": k, "value": ""} for k in ("webhookBody", "webhookSig", "changedBody", "changedSig", "createdCase",
+                                                       "approvalId", "ticketCase", "ticketKey", "mandateId")],
     }
 
 
@@ -146,7 +200,13 @@ def environment() -> dict:
     with db.session() as c:
         r = c.execute("SELECT t.rrn, t.psp_id, t.amount_paise, t.customer_token FROM transactions t JOIN cases k ON k.txn_id=t.id "
                       "WHERE k.source='psp_webhook' ORDER BY k.id LIMIT 1").fetchone()
-    values = {"baseUrl": "http://127.0.0.1:8000", "agentCase": "C-0065", "webhookPsp": r["psp_id"], "webhookTxnRef": r["rrn"],
+        pick = {}
+        for row in c.execute("SELECT c.id, t.truth_json FROM cases c JOIN synthetic_truth t ON t.case_id=c.id WHERE c.status='NEW' ORDER BY c.id"):
+            tr = json.loads(row["truth_json"])
+            key = {("A", "REFUND"): "refundCase", ("D", "ROUTE_TO_FRAUD"): "fraudCase", ("E", "FIGHT"): "fightCase"}.get((tr["case_type"], tr["recommendation"]))
+            if key and key not in pick and (key != "refundCase" or tr["approval_band"] == "R1"):
+                pick[key] = row["id"]
+    values = {"baseUrl": "http://127.0.0.1:8000/v1", "agentCase": "C-0065", **pick, "webhookPsp": r["psp_id"], "webhookTxnRef": r["rrn"],
               "webhookAmount": str(r["amount_paise"]), "webhookCustomer": r["customer_token"],
               "webhookSecret": "demo-webhook-secret", "demoPasscode": ""}
     return {"name": "Dispute desk (local)", "values": [{"key": k, "value": v, "enabled": True} for k, v in values.items()]}

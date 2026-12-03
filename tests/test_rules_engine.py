@@ -28,7 +28,7 @@ def test_rule_and_due_date_match_answer_key_on_every_case(conn):
     wrong = []
     for case_id, t in _truth(conn):
         c = _clock(conn, case_id, t)
-        expected_flags = set(t["expected_flags"]) - {"guard_leak", "emi_cancel"}  # evidence-builder flags, not clock flags
+        expected_flags = set(t["expected_flags"]) - {"guard_leak", "emi_cancel", "dont_recognize"}  # evidence-builder flags, not clock flags
         if c.rule_id != t["rule_id"] or c.due_at != t["due_at"] or set(c.flags) != expected_flags:
             wrong.append((case_id, t["case_type"], c.rule_id, c.due_at, c.flags, t["rule_id"], t["due_at"], t["expected_flags"]))
     assert not wrong, wrong[:5]

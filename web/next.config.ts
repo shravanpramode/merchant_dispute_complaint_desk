@@ -1,0 +1,23 @@
+import type { NextConfig } from "next";
+
+// The browser calls /api/desk/...; Next.js forwards it to the desk's FastAPI server. Same origin, so no CORS setup,
+// and the API address lives in one place (DESK_API_URL) for local runs and hosting.
+const DESK_API_URL = process.env.DESK_API_URL ?? "http://127.0.0.1:8000";
+
+const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{ source: "/api/desk/:path*", destination: `${DESK_API_URL}/v1/:path*` }];
+  },
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;

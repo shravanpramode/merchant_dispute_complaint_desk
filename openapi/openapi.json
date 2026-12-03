@@ -1,18 +1,18 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Merchant Dispute and Complaint Desk API",
-    "description": "Prototype on synthetic data; no production users. UPI and card disputes, failed payments and mandate complaints in one case file. Code decides deadlines and permissions; the AI classifies, drafts and explains. No endpoint moves money.",
-    "version": "0.1.0"
+    "title": "Fendr: Merchant Dispute and Complaint Desk API",
+    "description": "Prototype on synthetic data; no production users. UPI, card, net banking, wallet and eNACH disputes, failed payments and mandate complaints in one case file. Code decides deadlines and permissions; the AI classifies, drafts and explains. No endpoint moves money: approved actions are simulated.",
+    "version": "0.2.0"
   },
   "paths": {
-    "/health": {
+    "/v1/health": {
       "get": {
         "tags": [
           "meta"
         ],
         "summary": "Health",
-        "operationId": "health_health_get",
+        "operationId": "health_v1_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -25,13 +25,62 @@
         }
       }
     },
-    "/cases": {
+    "/v1/demo/reset": {
+      "post": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Demo Reset",
+        "description": "Rebuild the synthetic database from scratch (same data every time). Clears approvals, receipts and new cases.",
+        "operationId": "demo_reset_v1_demo_reset_post",
+        "parameters": [
+          {
+            "name": "x-demo-passcode",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-Passcode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases": {
       "get": {
         "tags": [
           "cases"
         ],
         "summary": "List Cases",
-        "operationId": "list_cases_cases_get",
+        "description": "List cases. status=open means anything not closed. type is the case type (A to N, I1 to I3).",
+        "operationId": "list_cases_v1_cases_get",
         "parameters": [
           {
             "name": "status",
@@ -47,6 +96,70 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "name": "rail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rail"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "due_within_hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Due Within Hours"
+            }
+          },
+          {
+            "name": "txn_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Txn Ref"
             }
           },
           {
@@ -80,15 +193,72 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create Case",
+        "description": "Open a case from a ticket or complaint. Needs an Idempotency-Key header, so a retry never opens a second case.",
+        "operationId": "create_case_v1_cases_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCase"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
-    "/cases/{case_id}": {
+    "/v1/cases/{case_id}": {
       "get": {
         "tags": [
           "cases"
         ],
         "summary": "Get Case",
-        "operationId": "get_case_cases__case_id__get",
+        "description": "Everything about one case: payment, pre-sort or AI triage, clock with its rule, reason code, win-chance, decisions.",
+        "operationId": "get_case_v1_cases__case_id__get",
         "parameters": [
           {
             "name": "case_id",
@@ -122,13 +292,13 @@
         }
       }
     },
-    "/cases/{case_id}/classify": {
+    "/v1/cases/{case_id}/classify": {
       "get": {
         "tags": [
           "tools"
         ],
         "summary": "Classify",
-        "operationId": "classify_cases__case_id__classify_get",
+        "operationId": "classify_v1_cases__case_id__classify_get",
         "parameters": [
           {
             "name": "case_id",
@@ -162,13 +332,53 @@
         }
       }
     },
-    "/cases/{case_id}/mandate": {
+    "/v1/cases/{case_id}/presort": {
+      "get": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Get Presort",
+        "operationId": "get_presort_v1_cases__case_id__presort_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/mandate": {
       "get": {
         "tags": [
           "tools"
         ],
         "summary": "Mandate",
-        "operationId": "mandate_cases__case_id__mandate_get",
+        "operationId": "mandate_v1_cases__case_id__mandate_get",
         "parameters": [
           {
             "name": "case_id",
@@ -202,13 +412,13 @@
         }
       }
     },
-    "/cases/{case_id}/deadline": {
+    "/v1/cases/{case_id}/deadline": {
       "get": {
         "tags": [
           "tools"
         ],
         "summary": "Deadline",
-        "operationId": "deadline_cases__case_id__deadline_get",
+        "operationId": "deadline_v1_cases__case_id__deadline_get",
         "parameters": [
           {
             "name": "case_id",
@@ -251,13 +461,14 @@
         }
       }
     },
-    "/cases/{case_id}/evidence-pack": {
+    "/v1/cases/{case_id}/evidence-pack": {
       "post": {
         "tags": [
           "tools"
         ],
         "summary": "Evidence Pack",
-        "operationId": "evidence_pack_cases__case_id__evidence_pack_post",
+        "description": "Build and save a new version of the evidence pack.",
+        "operationId": "evidence_pack_v1_cases__case_id__evidence_pack_post",
         "parameters": [
           {
             "name": "case_id",
@@ -291,13 +502,281 @@
         }
       }
     },
-    "/rules": {
+    "/v1/cases/{case_id}/packet": {
       "get": {
         "tags": [
-          "rules"
+          "tools"
         ],
-        "summary": "Rules",
-        "operationId": "rules_rules_get",
+        "summary": "Packet",
+        "description": "Read the evidence pack without saving a new version.",
+        "operationId": "packet_v1_cases__case_id__packet_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/win-chance": {
+      "get": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Get Win Chance",
+        "operationId": "get_win_chance_v1_cases__case_id__win_chance_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/audit": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Case Audit",
+        "operationId": "case_audit_v1_cases__case_id__audit_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/actions": {
+      "post": {
+        "tags": [
+          "actions"
+        ],
+        "summary": "Propose Action",
+        "description": "Propose an action. The gate answers 200 (done alone), 202 (waiting for approval) or 403 (refused).",
+        "operationId": "propose_action_v1_cases__case_id__actions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/approvals": {
+      "get": {
+        "tags": [
+          "actions"
+        ],
+        "summary": "Approvals",
+        "operationId": "approvals_v1_approvals_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDING",
+                "DECIDED"
+              ],
+              "type": "string",
+              "default": "PENDING",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/approvals/{approval_id}/decision": {
+      "post": {
+        "tags": [
+          "actions"
+        ],
+        "summary": "Decide",
+        "description": "Approve, edit or reject. Approval runs a SIMULATED action: nothing reaches a bank, PSP or customer.",
+        "operationId": "decide_v1_approvals__approval_id__decision_post",
+        "parameters": [
+          {
+            "name": "approval_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Approval Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/disputes": {
+      "get": {
+        "tags": [
+          "disputes"
+        ],
+        "summary": "List Disputes",
+        "operationId": "list_disputes_v1_disputes_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -310,13 +789,543 @@
         }
       }
     },
-    "/rules/search": {
+    "/v1/disputes/{case_id}": {
+      "get": {
+        "tags": [
+          "disputes"
+        ],
+        "summary": "Fetch Dispute",
+        "description": "1 of 4: fetch the dispute in one shape, whatever the rail or PSP.",
+        "operationId": "fetch_dispute_v1_disputes__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/disputes/{case_id}/accept": {
+      "post": {
+        "tags": [
+          "disputes"
+        ],
+        "summary": "Accept Dispute",
+        "description": "2 of 4: accept (give the money up). Goes through the gate: money leaves, so a person approves first.",
+        "operationId": "accept_dispute_v1_disputes__case_id__accept_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/disputes/{case_id}/evidence": {
+      "post": {
+        "tags": [
+          "disputes"
+        ],
+        "summary": "Attach Evidence",
+        "description": "3 of 4: attach evidence. Drafting evidence is reversible, so the desk does it alone.",
+        "operationId": "attach_evidence_v1_disputes__case_id__evidence_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/disputes/{case_id}/submit": {
+      "post": {
+        "tags": [
+          "disputes"
+        ],
+        "summary": "Submit Dispute",
+        "description": "4 of 4: submit the evidence to fight. An outside party gets a reply, so a person confirms first.",
+        "operationId": "submit_dispute_v1_disputes__case_id__submit_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mandates": {
+      "post": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "Create Mandate",
+        "description": "Capture a customer's permission for an AI agent (permission first, then payments).",
+        "operationId": "create_mandate_v1_mandates_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "List Mandates",
+        "operationId": "list_mandates_v1_mandates_get",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "agent",
+              "title": "Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mandates/{mandate_id}": {
+      "get": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "Get Mandate By Id",
+        "operationId": "get_mandate_by_id_v1_mandates__mandate_id__get",
+        "parameters": [
+          {
+            "name": "mandate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mandate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "Change Mandate",
+        "description": "Always refused: changing a mandate or a spend cap is on the never-list. Only the customer can, at their agent platform.",
+        "operationId": "change_mandate_v1_mandates__mandate_id__patch",
+        "parameters": [
+          {
+            "name": "mandate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mandate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/spend-guard/check": {
+      "post": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "Guard Check",
+        "description": "Check one proposed agent payment against its mandate: 7 checks, ALLOW or BLOCK, a signed receipt, a hash-chained log row.",
+        "operationId": "guard_check_v1_spend_guard_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/receipts/{receipt_id}": {
+      "get": {
+        "tags": [
+          "agent payments"
+        ],
+        "summary": "Receipt",
+        "operationId": "receipt_v1_receipts__receipt_id__get",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/connectors/{kind}/{case_id}": {
+      "get": {
+        "tags": [
+          "connectors (mock)"
+        ],
+        "summary": "Connector",
+        "description": "Mock order system, courier and helpdesk, labeled mock. Shows where real integrations would plug in.",
+        "operationId": "connector_v1_connectors__kind___case_id__get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reason-codes": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Reason Code List",
+        "operationId": "reason_code_list_v1_reason_codes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Rules",
+        "operationId": "rules_v1_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/search": {
       "get": {
         "tags": [
           "rules"
         ],
         "summary": "Search Rules",
-        "operationId": "search_rules_rules_search_get",
+        "operationId": "search_rules_v1_rules_search_get",
         "parameters": [
           {
             "name": "q",
@@ -350,13 +1359,13 @@
         }
       }
     },
-    "/rules/{rule_id}": {
+    "/v1/rules/{rule_id}": {
       "get": {
         "tags": [
           "rules"
         ],
         "summary": "Rule",
-        "operationId": "rule_rules__rule_id__get",
+        "operationId": "rule_v1_rules__rule_id__get",
         "parameters": [
           {
             "name": "rule_id",
@@ -390,14 +1399,134 @@
         }
       }
     },
-    "/cases/{case_id}/triage": {
+    "/v1/alerts": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "List Alerts",
+        "operationId": "list_alerts_v1_alerts_get",
+        "parameters": [
+          {
+            "name": "open_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Open Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Raise Alert",
+        "description": "Raise an alert in the desk (used by n8n's deadline sentinel). Alerts stay inside the desk; nobody is messaged.",
+        "operationId": "raise_alert_v1_alerts_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Audit",
+        "operationId": "audit_v1_audit_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/triage": {
       "post": {
         "tags": [
           "agent"
         ],
         "summary": "Triage",
         "description": "Runs the AI triage agent (live API call; costs a fraction of a US cent on Haiku). Proposes only: nothing is executed.",
-        "operationId": "triage_cases__case_id__triage_post",
+        "operationId": "triage_v1_cases__case_id__triage_post",
         "parameters": [
           {
             "name": "case_id",
@@ -457,13 +1586,13 @@
         }
       }
     },
-    "/cases/{case_id}/trace": {
+    "/v1/cases/{case_id}/trace": {
       "get": {
         "tags": [
           "agent"
         ],
         "summary": "Trace",
-        "operationId": "trace_cases__case_id__trace_get",
+        "operationId": "trace_v1_cases__case_id__trace_get",
         "parameters": [
           {
             "name": "case_id",
@@ -497,14 +1626,14 @@
         }
       }
     },
-    "/webhooks/psp/{psp_id}": {
+    "/v1/webhooks/psp/{psp_id}": {
       "post": {
         "tags": [
           "webhooks"
         ],
         "summary": "Psp Webhook",
         "description": "Receives a PSP event. Checks the signature, then stores the event id so a retry never creates a second case.",
-        "operationId": "psp_webhook_webhooks_psp__psp_id__post",
+        "operationId": "psp_webhook_v1_webhooks_psp__psp_id__post",
         "parameters": [
           {
             "name": "psp_id",
@@ -557,6 +1686,295 @@
   },
   "components": {
     "schemas": {
+      "AcceptRequest": {
+        "properties": {
+          "requested_by": {
+            "type": "string",
+            "title": "Requested By",
+            "default": "ops_agent_1"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "AcceptRequest"
+      },
+      "ActionRequest": {
+        "properties": {
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "REFUND",
+                  "ACCEPT",
+                  "FIGHT",
+                  "WAIT_AND_INFORM",
+                  "ROUTE_TO_FRAUD"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action",
+            "description": "Or name an action directly, e.g. trigger_refund. Never-list actions are refused."
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "requested_by": {
+            "type": "string",
+            "title": "Requested By",
+            "description": "Who is asking (a name; there is no login in the prototype)",
+            "default": "ops_agent_1"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "ActionRequest"
+      },
+      "AlertIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deadline_near",
+              "rule_changed",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "examples": [
+              "C-0101"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "message"
+        ],
+        "title": "AlertIn"
+      },
+      "Attachment": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "delivery_proof",
+              "invoice",
+              "chat_log",
+              "mandate_record",
+              "agent_receipt",
+              "courier_tracking",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Description"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "examples": [
+              "mock_connector:courier"
+            ]
+          },
+          "added_by": {
+            "type": "string",
+            "title": "Added By",
+            "default": "ops_agent_1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "description"
+        ],
+        "title": "Attachment"
+      },
+      "DecisionRequest": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "edit",
+              "reject"
+            ],
+            "title": "Outcome"
+          },
+          "approver": {
+            "type": "string",
+            "title": "Approver",
+            "examples": [
+              "priya_lead"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ops_agent",
+              "team_lead",
+              "ops_lead",
+              "finance",
+              "risk"
+            ],
+            "title": "Role"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise",
+            "description": "Only for edit: the new amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "approver",
+          "role"
+        ],
+        "title": "DecisionRequest"
+      },
+      "GuardRequest": {
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "title": "Mandate Id"
+          },
+          "merchant_id": {
+            "type": "string",
+            "title": "Merchant Id",
+            "examples": [
+              "m_tamarind_basket"
+            ]
+          },
+          "amount_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Paise",
+            "examples": [
+              250000
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "examples": [
+              "grocery"
+            ]
+          },
+          "cart_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cart Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mandate_id",
+          "merchant_id",
+          "amount_paise"
+        ],
+        "title": "GuardRequest"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -569,6 +1987,189 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "MandateRequest": {
+        "properties": {
+          "customer_token": {
+            "type": "string",
+            "title": "Customer Token"
+          },
+          "agent_id": {
+            "type": "string",
+            "title": "Agent Id",
+            "examples": [
+              "agent_concierge_ai_01"
+            ]
+          },
+          "agent_platform": {
+            "type": "string",
+            "title": "Agent Platform",
+            "description": "Fictional agent platform",
+            "default": "Concierge-AI"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction",
+            "examples": [
+              "Reorder my usual groceries every Sunday"
+            ]
+          },
+          "per_payment_cap_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Per Payment Cap Paise",
+            "examples": [
+              300000
+            ]
+          },
+          "total_cap_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Total Cap Paise",
+            "examples": [
+              1200000
+            ]
+          },
+          "valid_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Valid Days",
+            "default": 30
+          },
+          "merchants_allowlist": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Merchants Allowlist",
+            "examples": [
+              [
+                "m_tamarind_basket"
+              ]
+            ]
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories",
+            "examples": [
+              [
+                "grocery"
+              ]
+            ]
+          },
+          "rail": {
+            "type": "string",
+            "enum": [
+              "UPI_RESERVE_PAY",
+              "CARD"
+            ],
+            "title": "Rail",
+            "default": "UPI_RESERVE_PAY"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_token",
+          "agent_id",
+          "instruction",
+          "per_payment_cap_paise",
+          "total_cap_paise",
+          "merchants_allowlist"
+        ],
+        "title": "MandateRequest"
+      },
+      "NewCase": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "support_ticket",
+              "udir_complaint",
+              "mandate_complaint",
+              "chargeback_notice",
+              "pre_dispute_alert"
+            ],
+            "title": "Source",
+            "default": "support_ticket"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel",
+            "examples": [
+              "helpdesk_email"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Text",
+            "examples": [
+              "I was charged Rs 3,499 but my order never came."
+            ]
+          },
+          "txn_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Txn Ref",
+            "description": "The payment's reference number (RRN), if the customer gave it"
+          },
+          "complaint_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complaint Type"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "customer_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "NewCase"
       },
       "TriageRequest": {
         "properties": {

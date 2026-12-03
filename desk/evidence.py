@@ -137,6 +137,19 @@ def build_pack(conn: sqlite3.Connection, case_id: str, save: bool = True) -> dic
             m = conn.execute("SELECT * FROM mandates WHERE id=?", (txn["mandate_id"],)).fetchone()
             sections["mandate"] = {k: m[k] for k in m.keys() if k != "signature"}
             sections["mandate_checks"] = mandate_checks(conn, m, txn)
+    from desk import intake as _intake  # local import: intake imports presort, which imports this module
+    rec = _intake.recognition_check(conn, case_id)
+    if rec.get("flag"):
+        sections["statement_name"] = rec
+    if txn and txn["mandate_id"]:
+        receipts = conn.execute("SELECT id, decision, amount_paise, cart_id, issued_at FROM agent_receipts WHERE mandate_id=? ORDER BY issued_at",
+                                (txn["mandate_id"],)).fetchall()
+        if receipts:
+            sections["spend_guard_receipts"] = [dict(r) for r in receipts]
+    attachments = conn.execute("SELECT id, kind, description, source, added_by, added_at FROM evidence_attachments WHERE case_id=? ORDER BY added_at",
+                               (case_id,)).fetchall()
+    if attachments:
+        sections["attachments"] = [dict(a) for a in attachments]
     expected = {"complaint", "payment", "orders"} | ({"chargeback_notice"} if case["source"] == "chargeback_notice" else set()) \
         | ({"mandate", "mandate_checks"} if txn and txn["mandate_id"] else set())
     have = {k for k, v in sections.items() if v}

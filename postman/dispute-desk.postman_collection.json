@@ -2,7 +2,7 @@
   "info": {
     "name": "Merchant Dispute and Complaint Desk",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Prototype on synthetic data; no production users. REST API for the desk. Folders: Core (read and compute), Webhooks (signatures and idempotency), Live AI (calls the Anthropic API; skipped in the default Newman run)."
+    "description": "Prototype on synthetic data; no production users. REST API for the desk. Folders: Core (read and compute), Webhooks (signatures and idempotency), Flows (approvals, disputes, intake, spend guard; resets the demo data first), Live AI (calls the Anthropic API; skipped in the default Newman run)."
   },
   "item": [
     {
@@ -634,6 +634,573 @@
       ]
     },
     {
+      "name": "Flows",
+      "item": [
+        {
+          "name": "Reset demo data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Demo-Passcode",
+                "value": "{{demoPasscode}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demo/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demo",
+                "reset"
+              ]
+            },
+            "description": "Rebuilds the synthetic data so this folder can run again."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Data rebuilt', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Propose a refund (waits for approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{refundCase}}/actions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{refundCase}}",
+                "actions"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recommendation\": \"REFUND\", \"requested_by\": \"asha\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('202: money moves, so a person approves first', () => { pm.response.to.have.status(202); pm.expect(j.level).to.eql('confirm_first'); });",
+                  "pm.test('Band R1 (up to Rs 5,000)', () => pm.expect(j.band).to.eql('R1'));",
+                  "pm.collectionVariables.set('approvalId', j.approval_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve your own request (refused)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/approvals/{{approvalId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "approvals",
+                "{{approvalId}}",
+                "decision"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"approve\", \"approver\": \"asha\", \"role\": \"ops_agent\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403: no self-approval', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve as someone else (simulated refund)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/approvals/{{approvalId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "approvals",
+                "{{approvalId}}",
+                "decision"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"approve\", \"approver\": \"ravi\", \"role\": \"ops_agent\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Approved and simulated', () => { pm.response.to.have.status(200); pm.expect(j.case_outcome).to.eql('refunded'); pm.expect(j.simulated).to.include('No money moved'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Never-list action (refused)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{fraudCase}}/actions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{fraudCase}}",
+                "actions"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"change_spend_cap\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403: changing a spend cap is never allowed', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().level).to.eql('never'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fetch a dispute (1 of 4)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/disputes/{{fightCase}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes",
+                "{{fightCase}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('One shape for every rail', () => { const j = pm.response.json(); pm.expect(j.stage).to.eql('chargeback'); pm.expect(j.reason.unified_code).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attach evidence (2 of 4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes/{{fightCase}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes",
+                "{{fightCase}}",
+                "evidence"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kind\": \"courier_tracking\", \"description\": \"Courier shows delivered with signature\", \"source\": \"mock_connector:courier\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201: attached alone (reversible)', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().level).to.eql('acts_alone'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit the reply (3 of 4, needs approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes/{{fightCase}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes",
+                "{{fightCase}}",
+                "submit"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"requested_by\": \"asha\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202: a person confirms before the PSP gets a reply', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open a case from a ticket (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{ticketKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source\": \"support_ticket\", \"channel\": \"helpdesk_email\", \"text\": \"I don't recognize this charge on my statement\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('ticketKey', 'ticket-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 the first time', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('ticketCase', pm.response.json().case_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same ticket again (no second case)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{ticketKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"source\": \"support_ticket\", \"channel\": \"helpdesk_email\", \"text\": \"I don't recognize this charge on my statement\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and the same case id', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().case_id).to.eql(pm.collectionVariables.get('ticketCase')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Capture an agent mandate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mandates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mandates"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_token\": \"{{webhookCustomer}}\", \"agent_id\": \"agent_practice_01\", \"instruction\": \"Weekly groceries\", \"per_payment_cap_paise\": 300000, \"total_cap_paise\": 500000, \"merchants_allowlist\": [\"m_tamarind_basket\"], \"categories\": [\"grocery\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('mandateId', pm.response.json().mandate_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spend guard: allowed payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spend-guard/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spend-guard",
+                "check"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mandate_id\": \"{{mandateId}}\", \"merchant_id\": \"m_tamarind_basket\", \"amount_paise\": 250000, \"category\": \"grocery\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ALLOW with a signed receipt', () => { const j = pm.response.json(); pm.expect(j.decision).to.eql('ALLOW'); pm.expect(j.receipt.signature).to.include('mock-hmac'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spend guard: merchant not allowed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/spend-guard/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "spend-guard",
+                "check"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mandate_id\": \"{{mandateId}}\", \"merchant_id\": \"m_goldleaf\", \"amount_paise\": 100000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BLOCK on the allowlist check', () => { const j = pm.response.json(); pm.expect(j.decision).to.eql('BLOCK'); pm.expect(j.checks.allowlist.pass).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Live AI (costs money)",
       "item": [
         {
@@ -737,6 +1304,22 @@
     },
     {
       "key": "createdCase",
+      "value": ""
+    },
+    {
+      "key": "approvalId",
+      "value": ""
+    },
+    {
+      "key": "ticketCase",
+      "value": ""
+    },
+    {
+      "key": "ticketKey",
+      "value": ""
+    },
+    {
+      "key": "mandateId",
       "value": ""
     }
   ]

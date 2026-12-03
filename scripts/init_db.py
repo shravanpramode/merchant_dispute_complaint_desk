@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from desk import config, db
+from desk import config, db, presort
 from scripts import generate_data
 
 
@@ -22,6 +22,7 @@ def main() -> None:
         n_rules = db.load_rules(conn)
         world = generate_data.build_world()
         counts = generate_data.write(conn, world)
+        pre = presort.presort_all(conn)  # free, code-only first sort, so the queue has types and clocks before any AI runs
         truths = [json.loads(r["truth_json"]) for r in conn.execute("SELECT truth_json FROM synthetic_truth")]
         statuses = dict(conn.execute("SELECT c.id, c.status FROM cases c").fetchall())
         rule_status = Counter(r["status"] for r in conn.execute("SELECT status FROM rules"))
@@ -37,7 +38,7 @@ def main() -> None:
         for row in conn.execute("SELECT c.status, t.truth_json FROM cases c JOIN synthetic_truth t ON t.case_id = c.id"):
             ct = json.loads(row["truth_json"])["case_type"]
             by_type.setdefault(ct, Counter())[row["status"]] += 1
-    order = ["A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J", "K", "L", "M"]
+    order = ["A", "B", "C", "D", "E", "F", "G", "H", "I1", "I2", "I3", "J", "K", "L", "M", "N"]
     for ct in order:
         c = by_type.get(ct, Counter())
         print(f"  {ct:<4}                {c['NEW']:>4}  {c['CLOSED']:>6}  {c['NEW'] + c['CLOSED']:>5}")
@@ -47,6 +48,12 @@ def main() -> None:
     print("\nExpected recommendations: " + ", ".join(f"{k} {v}" for k, v in recs.most_common()))
     bands = Counter(t["approval_band"] or "-" for t in truths)
     print("Expected approval bands:  " + ", ".join(f"{k} {v}" for k, v in sorted(bands.items())))
+    with db.session() as conn:
+        rows = conn.execute("SELECT c.presort_json, t.truth_json FROM cases c JOIN synthetic_truth t ON t.case_id=c.id").fetchall()
+    right = sum(json.loads(r["presort_json"])["case_type"] == json.loads(r["truth_json"])["case_type"] for r in rows)
+    print()
+    print(f"Code pre-sort: {pre['presorted']} cases, {pre['unknown']} left for a person; "
+          f"type matches the answer key on {right} of {len(rows)} (measured on synthetic data)")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,8 @@ IF_MISSED = {
     "R-PPI-ONUS-TAT": "the wallet company owes the customer ₹100 for every day of delay. That is the wallet company's duty, not the merchant's.",
     "R-NACH-DISPUTE": "the customer's bank can decide the dispute without the merchant's side. eNACH has no card-style chargeback, "
                       "so a lost dispute usually means the merchant must refund and the customer stops trusting the mandate.",
+    "R-PREDISPUTE-ALERT": "the bank files a real chargeback. The merchant can still answer it, but now it counts toward the "
+                          "dispute ratio, win or lose, and there may be a chargeback fee.",
     "R-MERCHANT-REFUND-SLA": "this is the merchant's own promise, not a regulation. A broken promise turns into complaints (UDIR, "
                              "chargebacks, the RBI Ombudsman, consumer courts), and those cost far more than the refund.",
 }
@@ -630,7 +632,40 @@ def _m(f: Facts) -> dict:
                 questions=["When the customer's bank is responsible (debit after revocation), should the merchant still refund first, or wait for the bank?"])
 
 
-STORIES = {"A": _a, "B": _b, "C": _c, "D": _d, "E": _e, "F": _f, "G": _g, "H": _h, "I1": _i1, "I2": _i2, "I3": _i3, "J": _j, "K": _k, "L": _l, "M": _m}
+def _n(f: Facts) -> dict:
+    name = f.intake.get("statement_descriptor", "")
+    intro = (f"{f.customer} paid {f.merchant} {f.amount} by card for {f.items} on {day(f.txn['created_at'])}. Before filing a chargeback, "
+             f"{f.customer}'s card bank sent a **pre-dispute alert** (an early warning) through {f.psp}: “{f.intake.get('text', '')}” "
+             "It is not a chargeback yet. A refund now closes it; no refund lets the bank file a real chargeback.")
+    stand = [(f.customer, f"Paid {f.amount}", "Has the goods" if f.delivered else "No goods"),
+             (f.merchant, f"Has {f.amount}", "Delivered" if f.delivered else "Not delivered (courier lost it)")]
+    recog = ("The bank statement shows “" + name + f"”, not “{f.merchant}”. People often dispute a charge only because they don't connect "
+             "the statement name to the shop.") if name else ""
+    if f.truth["recommendation"] == "WAIT_AND_INFORM":
+        return dict(one_line=f"{f.customer} probably didn't recognize the statement name “{name}”. Reply with the order details; don't refund.",
+                    happened=intro, stand=stand,
+                    options=[("**Reply to the alert with the order details** (wait and inform)", "Sees it was their own purchase", "Keeps a valid sale", "Low: if it still becomes a chargeback, the evidence is strong"),
+                             ("Refund now", f"Gets {f.amount} back and keeps the goods", f"Loses {f.amount} and the goods", "Rewards 'I don't recognize it'"),
+                             ("Ignore the alert", "Files a chargeback", "Fights later; it counts toward the ratio", "Dispute ratio goes up")],
+                    why=[recog, f"{f.customer} has earlier undisputed orders on the same device, the payment passed 3-D Secure, and delivery was OTP-confirmed.",
+                         "So this looks like a recognition problem, not fraud. Showing the order usually ends it."],
+                    today="Alerts land in a separate alert portal, often without the order details next to them, so teams refund by default to protect the ratio.",
+                    desk="The alert opens a case with a 1-day clock (⚠️ verify), the statement-name check, and the order history in one place.",
+                    questions=["Would you refund small amounts by default even when the evidence is strong, just to keep the dispute ratio low? Where is the cut-off?"])
+    weak = ("The courier lost the parcel, so the merchant would lose a chargeback anyway." if not f.delivered else
+            f"The payment came from a new device with no 3-D Secure and no earlier orders; the parcel was left at the door without an OTP. {recog}")
+    return dict(one_line=f"Weak position if this becomes a chargeback. Refund {f.rec_amount} now, so it never counts toward the dispute ratio.",
+                happened=intro, stand=stand,
+                options=[(f"**Refund {f.rec_amount} now**", f"Gets {f.amount} back", f"Loses {f.amount}, but no chargeback, no fee, no ratio hit", "None"),
+                         ("Wait for the chargeback and fight", f"Gets {f.amount} back later (likely)", f"Loses {f.amount} plus a fee, and the ratio goes up", "High"),
+                         ("Reply with what we have", "Unconvinced", "Same as waiting", "High")],
+                why=[weak, "A refund at the alert stage is the cheapest way out: the money goes back either way, but only a chargeback counts against the merchant."],
+                today="Teams often miss alerts because they arrive in a different portal from chargebacks, and the short window passes.",
+                desk="The alert lands in the same queue as everything else, with a 1-day clock (⚠️ verify) and a refund ready for approval.",
+                questions=["Should alerts below a set amount be refunded automatically (still with an approval), to save staff time?"])
+
+
+STORIES = {"A": _a, "B": _b, "C": _c, "D": _d, "E": _e, "F": _f, "G": _g, "H": _h, "I1": _i1, "I2": _i2, "I3": _i3, "J": _j, "K": _k, "L": _l, "M": _m, "N": _n}
 
 
 def clock_lines(f: Facts) -> list[str]:

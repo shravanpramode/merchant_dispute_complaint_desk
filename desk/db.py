@@ -17,7 +17,9 @@ RULE_COLUMNS = [
 
 
 def connect(path: Path | None = None) -> sqlite3.Connection:
-    conn = sqlite3.connect(path or config.DB_PATH)
+    # check_same_thread=False: the web server may open a request's connection on one worker thread and close it on
+    # another. Each request still gets its own connection, so nothing is shared between requests.
+    conn = sqlite3.connect(path or config.DB_PATH, check_same_thread=False, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

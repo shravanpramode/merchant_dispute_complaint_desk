@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Fendr brand: ink and paper, orange = fight (deflect the bad ones), blue = fair refund. */
+@theme inline {
+  --color-ink: #0b1220;
+  --color-ink-2: #1c2538;
+  --color-paper: #f5f6f8;
+  --color-line: #e3e6ec;
+  --color-muted: #5b6475;
+  --color-fight: #f08a3c;
+  --color-fight-text: #b45309;
+  --color-fight-soft: #fff1e6;
+  --color-refund: #3b82f6;
+  --color-refund-text: #1d4ed8;
+  --color-refund-soft: #e8f0fe;
+  --color-ok: #15803d;
+  --color-ok-soft: #e7f6ec;
+  --color-bad: #b91c1c;
+  --color-bad-soft: #fdecec;
+  --color-warn: #a16207;
+  --color-warn-soft: #fef6dc;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-grotesk);
+  --font-mono: var(--font-mono-jb);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Landing hero: dots bounce off the fender (fight) or pass through to the refund lane. */
+.fender-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  offset-rotate: 0deg;
+}
+.fender-dot.fight {
+  background: var(--color-fight);
+  offset-path: path("M 0 70 L 250 70 L 120 10");
+  animation: travel 3.2s ease-in-out infinite;
+}
+.fender-dot.refund {
+  background: var(--color-refund);
+  offset-path: path("M 0 120 L 420 120");
+  animation: travel 3.2s linear infinite;
+}
+.fender-dot.d2 { animation-delay: 1.1s; }
+.fender-dot.d3 { animation-delay: 2.2s; }
+@keyframes travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fender-dot { animation: none; offset-distance: 50%; }
+}

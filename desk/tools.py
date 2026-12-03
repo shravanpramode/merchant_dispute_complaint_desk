@@ -26,6 +26,7 @@ CASE_TYPES = {
     "K": "Net banking payment: debited, but no order confirmation at the merchant",
     "L": "Wallet (prepaid instrument) payment: debited, but no order confirmation at the merchant",
     "M": "eNACH (bank-account auto-debit) dispute: debit after cancellation, wrong amount, or a valid debit",
+    "N": "Pre-dispute alert from the card issuer: refund now to stop a chargeback, or reply with the order details",
 }
 RECOMMENDATIONS = ["REFUND", "ACCEPT", "FIGHT", "WAIT_AND_INFORM", "ROUTE_TO_FRAUD"]
 

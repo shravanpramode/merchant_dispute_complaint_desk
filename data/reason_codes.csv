@@ -1,0 +1,16 @@
+unified_code,plain_words,rail,network,code,psp_alpha_label,psp_beta_label,psp_gamma_label,case_types,status
+FRAUD_CARD_ABSENT,"The cardholder says they didn't make this online or phone payment",CARD,VISA,10.4,fraud_cnp,FRAUD - CARD NOT PRESENT,unauthorised_online,E|I1,checked
+FRAUD_CARD_ABSENT,"The cardholder says they didn't make this online or phone payment",CARD,MASTERCARD,4837,fraud_cnp,FRAUD - CARD NOT PRESENT,unauthorised_online,E|I1,checked
+FRAUD_CARD_ABSENT,"The cardholder says they didn't make this online or phone payment",CARD,RUPAY,,fraud_cnp,FRAUD - CARD NOT PRESENT,unauthorised_online,E,verify
+NOT_AS_DESCRIBED,"The goods or service differ from what was shown or promised",CARD,VISA,13.3,not_as_described,QUALITY / NOT AS DESCRIBED,product_mismatch,F,checked
+NOT_AS_DESCRIBED,"The goods or service differ from what was shown or promised",CARD,MASTERCARD,4853,not_as_described,QUALITY / NOT AS DESCRIBED,product_mismatch,F,checked
+NOT_AS_DESCRIBED,"The goods or service differ from what was shown or promised",CARD,RUPAY,,not_as_described,QUALITY / NOT AS DESCRIBED,product_mismatch,F,verify
+RECURRING_CANCELLED,"A subscription charged the card after the customer cancelled, or without the required notice",CARD,VISA,13.2,recurring_cancelled,CANCELLED RECURRING,subscription_after_cancel,G,checked
+RECURRING_CANCELLED,"A subscription charged the card after the customer cancelled, or without the required notice",CARD,MASTERCARD,4853,recurring_cancelled,CANCELLED RECURRING,subscription_after_cancel,G,checked
+NOT_RECEIVED,"The customer paid but the goods never arrived",UPI,,GOODS_NOT_DELIVERED,upi_goods_not_received,UPI - NOT DELIVERED,udir_non_delivery,C,verify
+WRONG_AMOUNT,"The customer was charged a different amount from the bill",UPI,,WRONG_AMOUNT,upi_amount_mismatch,UPI - AMOUNT DIFFERS,udir_wrong_amount,C,verify
+DUPLICATE,"The customer was charged twice for one purchase",UPI,,DUPLICATE_DEBIT,upi_duplicate,UPI - DUPLICATE,udir_duplicate,C|I3,verify
+ABOVE_MANDATE_LIMIT,"A mandate debit went above the agreed limit",UPI,,AMOUNT_ABOVE_LIMIT,mandate_over_limit,MANDATE - OVER LIMIT,udir_over_limit,H|I2,verify
+UNRECOGNIZED,"The customer doesn't recognize the merchant or the charge",UPI,,UNRECOGNIZED_MERCHANT,unrecognised_merchant,UNKNOWN MERCHANT,udir_unknown_payee,I2|N,verify
+MANDATE_DEBIT,"A complaint about a UPI AutoPay or Reserve Pay debit",UPI,,MANDATE_DEBIT,mandate_debit,MANDATE - DEBIT DISPUTE,udir_mandate,G|H,verify
+MANDATE_DEBIT,"A dispute about an eNACH bank-account debit",ENACH,,NACH_DEBIT_DISPUTE,nach_dispute,NACH - DEBIT DISPUTE,nach_dms,M,verify

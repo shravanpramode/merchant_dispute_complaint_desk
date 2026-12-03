@@ -25,15 +25,16 @@ SEED = 20261124
 NOW = config.DEMO_NOW
 
 MERCHANTS = [
-    # id, name, category, city, refund_sla_days
-    ("m_tamarind_basket", "Tamarind Basket", "grocery_quick_commerce", "Bengaluru", 5),
-    ("m_voltwick", "Voltwick Electronics", "electronics", "Pune", 7),
-    ("m_saanjh_stream", "Saanjh Stream", "subscription_streaming", "Mumbai", 5),
-    ("m_goldleaf", "Goldleaf Savings Co.", "digital_gold", "Chennai", 3),
+    # id, name, category, city, refund_sla_days, statement descriptor (the short name on the customer's statement; fictional)
+    ("m_tamarind_basket", "Tamarind Basket", "grocery_quick_commerce", "Bengaluru", 5, "TMRND*BSKT BLR"),
+    ("m_voltwick", "Voltwick Electronics", "electronics", "Pune", 7, "VWK RETAIL PVT PUNE"),
+    ("m_saanjh_stream", "Saanjh Stream", "subscription_streaming", "Mumbai", 5, "SNJH MEDIA MUM"),
+    ("m_goldleaf", "Goldleaf Savings Co.", "digital_gold", "Chennai", 3, "GLDLF FINSERV CHN"),
 ]
 PSPS = [("psp_alpha", "PSP-Alpha", 7), ("psp_beta", "PSP-Beta", 10), ("psp_gamma", "PSP-Gamma", 5)]
 PSP_SLA = {p[0]: p[2] for p in PSPS}
 MERCHANT_SLA = {m[0]: m[4] for m in MERCHANTS}
+DESCRIPTOR = {m[0]: m[5] for m in MERCHANTS}
 NETWORK_OUTER_LIMIT = {"VISA": 30, "MASTERCARD": 45}  # verified network limits (see data/rules.csv); RuPay not yet checked
 FRAUD_CODE = {"VISA": ("10.4", "R-VISA-104"), "MASTERCARD": ("4837", "R-MC-4837"), "RUPAY": (None, "R-RUPAY-CB")}
 NAD_CODE = {"VISA": ("13.3", "R-VISA-133"), "MASTERCARD": ("4853", "R-MC-4853"), "RUPAY": (None, "R-RUPAY-CB")}
@@ -88,7 +89,7 @@ class World:
         self.case_no = 0
         self.log_heads: dict[str, str] = {}
         for m in MERCHANTS:
-            self.rows["merchants"].append(dict(zip(("id", "name", "category", "city", "refund_sla_days"), m)))
+            self.rows["merchants"].append(dict(zip(("id", "name", "category", "city", "refund_sla_days", "statement_descriptor"), m)))
         for p in PSPS:
             self.rows["psps"].append(dict(zip(("id", "label", "card_dispute_sla_days"), p)))
 
@@ -710,6 +711,50 @@ def type_g_card(w: World, closed: bool, sub: str) -> None:
     card_notice(w, cust, m, psp, t, network, reason, received, closed, build)
 
 
+# ---------- pre-dispute alerts, added for v1 on 3 Dec 2026 (borrowed feature) ----------
+def type_n(w: World, closed: bool, sub: str) -> None:
+    """Pre-dispute alert: the customer's bank warns the merchant before filing a chargeback (synthetic; modeled on issuer
+    alert programs such as Visa's Rapid Dispute Resolution and Ethoca-style alerts). Refunding now stops the chargeback,
+    so it does not count toward the dispute ratio. Subs: NOT_RECEIVED, DONT_RECOGNIZE_KNOWN, DONT_RECOGNIZE_NEW."""
+    cust = w.customer(); m = "m_voltwick"; psp = rng.choice(["psp_alpha", "psp_beta", "psp_gamma"])
+    network = rng.choice(["VISA", "MASTERCARD"])
+    ago = rng.uniform(12, 40) if closed else rng.uniform(0.05, 0.8)
+    t_at = at(ago + rng.randint(6, 20), hour=rng.randint(9, 22)); received = at(ago, hour=rng.randint(9, 20))
+    sku, name, price, color = rng.choice([e for e in ELECTRONICS if e[2] < 2000000])
+    if sub == "DONT_RECOGNIZE_KNOWN":
+        w.history(cust, m, psp, "CARD", 2, (60, 200), network=network, items_pool=[(s_, n_, p_) for s_, n_, p_, _ in ELECTRONICS[-1:]])
+        t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds="Y")
+    elif sub == "DONT_RECOGNIZE_NEW":
+        t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds="N", device=hexid("dev", 32), ip=sha(fake.ipv4())[:16])
+    else:
+        t = w.txn(cust, m, psp, "CARD", price, t_at, network=network, three_ds="Y")
+    o = w.order(cust, m, t, [{"sku": sku, "name": name, "qty": 1, "price_paise": price, "color": color}], price,
+                "CREATED" if sub == "NOT_RECEIVED" else "DELIVERED", t_at)
+    if sub == "NOT_RECEIVED":
+        w.delivery(o, "LOST", None, {"type": "courier_scan", "last_scan": "hub, 4 days ago"})
+    else:
+        w.delivery(o, "DELIVERED", t_at + timedelta(days=2), {"type": "otp_confirmed" if sub == "DONT_RECOGNIZE_KNOWN" else "left_at_door"})
+    reasons = {"NOT_RECEIVED": "Cardholder says the goods never arrived.",
+               "DONT_RECOGNIZE_KNOWN": f"Cardholder does not recognize the charge '{DESCRIPTOR[m]}'.",
+               "DONT_RECOGNIZE_NEW": f"Cardholder does not recognize the charge '{DESCRIPTOR[m]}'."}
+    intake = {"channel": "issuer_alert", "alert_program": "synthetic issuer pre-dispute alert", "psp": psp, "network": network,
+              "txn_ref": t["rrn"], "amount_paise": price, "customer_token": cust["token"], "statement_descriptor": DESCRIPTOR[m],
+              "text": reasons[sub], "note": "Not a chargeback yet. A refund now closes the alert; no refund lets the bank file a chargeback."}
+    due = eod(received + timedelta(days=1))
+    flags = ["rule_verify"] + (["dont_recognize"] if sub.startswith("DONT") else [])
+    if sub == "DONT_RECOGNIZE_KNOWN":
+        tr = truth("N", "CARD", "R-PREDISPUTE-ALERT", due, "WAIT_AND_INFORM", network=network, flags=flags,
+                   evidence=["2 earlier undisputed orders on the same device", "3-D Secure=Y", "delivered, OTP confirmed",
+                             f"statement name '{DESCRIPTOR[m]}' differs from the shop name"],
+                   note="Likely a customer who didn't connect the statement name to the shop: reply to the alert with the order details; don't refund.")
+    else:
+        why = (["delivery LOST at the courier", "order never delivered"] if sub == "NOT_RECEIVED"
+               else ["new device and IP", "no 3-D Secure", "no matching history", "left at door, no OTP"])
+        tr = truth("N", "CARD", "R-PREDISPUTE-ALERT", due, "REFUND", price, network=network, flags=flags, evidence=why,
+                   note="Weak position if this becomes a chargeback: refund now, so it never counts toward the dispute ratio.")
+    w.case("pre_dispute_alert", intake, t, cust, m, psp, received, tr, closed)
+
+
 def build_world() -> World:
     rng.seed(SEED)  # reset on every build, so rebuilding twice in one process gives identical data
     Faker.seed(SEED)
@@ -741,6 +786,10 @@ def build_world() -> World:
         (type_f, {"matches": False, "emi": True}, 2, 0), (type_f, {"matches": True, "emi": True}, 1, 0),
     ]
 
+    # Pre-dispute alerts (type N), added on 3 Dec 2026, numbered after the rails cases.
+    alerts_plan = [(type_n, {"sub": "NOT_RECEIVED"}, 2, 1), (type_n, {"sub": "DONT_RECOGNIZE_KNOWN"}, 2, 1),
+                   (type_n, {"sub": "DONT_RECOGNIZE_NEW"}, 2, 0)]
+
     def run(p):
         jobs = []
         for builder, kw, n_open, n_closed in p:
@@ -750,10 +799,13 @@ def build_world() -> World:
     run(plan)
     n_original = len(w.rows["cases"])
     run(rails_plan)
+    n_rails = len(w.rows["cases"])
+    run(alerts_plan)
     # Present cases in arrival order, then renumber so C-0001 is the oldest. The v1-rails cases are numbered after the
     # original ones, so the IDs used in reviews and the mockup (for example C-0065) stay the same.
     cases = (sorted(w.rows["cases"][:n_original], key=lambda c: c["received_at"])
-             + sorted(w.rows["cases"][n_original:], key=lambda c: c["received_at"]))
+             + sorted(w.rows["cases"][n_original:n_rails], key=lambda c: c["received_at"])
+             + sorted(w.rows["cases"][n_rails:], key=lambda c: c["received_at"]))
     remap = {c["id"]: f"C-{i + 1:04d}" for i, c in enumerate(cases)}
     for c in cases:
         c["id"] = remap[c["id"]]

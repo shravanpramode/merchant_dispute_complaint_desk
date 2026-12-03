@@ -211,6 +211,11 @@ def _save(conn: sqlite3.Connection, out: dict) -> None:
                      ("dec_" + uuid.uuid4().hex[:12], out["case_id"], p["recommendation"], p.get("confidence"),
                       json.dumps({"action": g["action"], "amount_paise": p.get("amount_paise")}), g["level"], g["band"],
                       "PROPOSED", None, None, now))
+        if out["status"] == "AWAITING_APPROVAL":  # confirm-first: the proposal waits in the approval queue for a person
+            dec_id = conn.execute("SELECT id FROM decisions WHERE case_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1", (out["case_id"],)).fetchone()["id"]
+            conn.execute("UPDATE decisions SET status='AWAITING_APPROVAL' WHERE id=?", (dec_id,))
+            conn.execute("INSERT INTO approvals (id, decision_id, action, amount_paise, band, requested_by, requested_at) VALUES (?,?,?,?,?,?,?)",
+                         ("apr_" + uuid.uuid4().hex[:12], dec_id, g["action"], p.get("amount_paise"), g["band"], "triage_agent", now))
     else:
         conn.execute("UPDATE cases SET status='NEEDS_HUMAN' WHERE id=?", (out["case_id"],))
     conn.execute("INSERT INTO audit_log (ts, actor, action, target, result, details_json) VALUES (?,?,?,?,?,?)",
