@@ -1,6 +1,6 @@
 # Decision Notes (research behind PLAN.md Part E)
 
-Prepared 24 Nov 2026. This file holds the reasoning and sources for each open decision, so every choice can be explained later. Numbers are labeled **verified** (checked against the primary text), **reported** (from a cited secondary source) or **modeled** (my assumption).
+Prepared 24 Nov 2026; D14 to D18 added 3 Dec 2026. This file holds the reasoning and sources for each open decision, so every choice can be explained later. Numbers are labeled **verified** (checked against the primary text), **reported** (from a cited secondary source) or **modeled** (my assumption).
 
 > Prototype on synthetic data; no production users. Every rupee limit below is a design proposal for fictional merchants, not advice to any real business.
 
@@ -149,6 +149,53 @@ Using the Claude API is pay-as-you-go: each call costs a small amount based on t
 - **Modeled spend for the whole sprint:** about US$8–15. Most of it goes to the Day 2 model comparison and the judge, plus a few re-runs.
 - The desk also records the cost of every AI call, so the scorecard shows **measured** cost per case.
 - Only you set this up in the Console; I never handle payment details.
+
+## D14 to D18. Decisions made 1 to 3 Dec 2026 (plain explanation)
+
+### D14. Name: Fendr
+- **Decided:** Fendr, with the tagline "Fight the bad ones. Refund the fair ones."
+- **Why:** a fender takes the hit so neither side is damaged, which is what the desk does between the merchant, the customer and the payment mess. It is two syllables and sounds the same in English, Hindi and Tamil.
+- **Fixes for its weaknesses:** the tagline offsets the "defensive" tone; the design shows fair refunds passing through.
+- **Still to do (your action):** an IP India trademark search before buying a domain. fendr.vercel.app is taken, so use fendr-desk.vercel.app.
+- Full check: [competitor_analysis.md](competitor_analysis.md) section 20.
+
+### D15. Six more payment types in v1
+- **Approved 3 Dec:** RuPay cards, card e-mandates (saved-card subscriptions), eNACH (bank-account auto-debit), net banking, wallets, and a card EMI flag. Pine Labs' P3P docs list these as live or on its roadmap, and merchants already see them.
+- **Built as:** case types K (net banking), L (wallet) and M (eNACH). RuPay and the EMI flag sit inside E and F, and card e-mandates inside G.
+- **Honest gaps:**
+  - RBI's failed-payment rules have no net banking row, so T+5 is a working assumption (⚠️ verify).
+  - RuPay reason codes and deadlines are not yet checked, so the desk shows the PSP's label instead of a code.
+  - The eNACH merchant answer window (3 days) is modeled.
+
+### D16. Borrowed features, built
+- **Approved 1 Dec, built 3 Dec:**
+  - win-chance score (modeled from the evidence checklist, not trained on outcomes);
+  - pre-dispute alerts (new type N);
+  - a "don't recognize this charge" check that shows the statement name;
+  - mock connectors (order system, courier, helpdesk);
+  - one reason-code list with each PSP's own label;
+  - the approval queue.
+- **Pre-dispute alert:** some card banks warn the merchant before filing a chargeback. A refund at that stage closes it, and it never counts toward the merchant's dispute ratio. The 1-day window is a working assumption (⚠️ verify).
+
+### D17. A free code pre-sort before the AI
+- **Problem:** the AI triage costs money per case, so until it ran, the queue had no types and no deadlines.
+- **Decision:** a code pre-sort reads the structured fields that a PSP or bank already sends (source, rail, reason code, complaint type, mandate type) and picks a type. The deadline engine then computes the clock. When the AI runs, its answer replaces the pre-sort, and any disagreement is a signal for a person.
+- **Finding (measured, 3 Dec, on synthetic data):** the pre-sort matches the generator's answer key on 178 of 178 cases. This does not show the pre-sort is good. It shows the **synthetic data is too easy**: every case carries its type in a structured field.
+- **Consequence:** the golden set needs harder cases (free text only, a wrong or missing reason code, conflicting records). Otherwise the eval cannot show what the AI adds over plain code.
+- **Proposed:** a golden set of about 80 (60 + 4 each for K, L, M, N + about 8 hard free-text cases). You approve the size.
+
+### D18. n8n intake agent (W1): you build it
+- **Changed 3 Dec at your request:** you build W1 yourself, as practice, from [practice/n8n_intake_agent.md](practice/n8n_intake_agent.md). The API side (`POST /v1/cases` with an Idempotency-Key) is built and tested.
+- A matching Postman guide is in [practice/postman_api.md](practice/postman_api.md).
+
+### Build-level choices made on 3 Dec (no decision needed from you; listed so you can explain them)
+- **Every API path under `/v1`:** a version number lets the API change later without breaking callers. Old paths still work.
+- **The web app reaches the API through a Next.js rewrite** (`/api/desk/...` forwards to FastAPI's `/v1/...`). The browser talks to one address, so there is no cross-site setup, and the API address lives in one setting (`DESK_API_URL`).
+- **Approved actions are simulated:**
+  - a refund writes a record with a `SIM-` reference;
+  - a dispute reply is marked submitted;
+  - a customer message is marked ready, not sent.
+- **Spend-guard receipts:** when the guard decides, it issues a signed receipt (mock signature), modeled on the signed receipts that agent-payment protocols describe. The field names are ours, not Grantex's or P3P's.
 
 ---
 

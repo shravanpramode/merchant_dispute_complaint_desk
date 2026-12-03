@@ -311,25 +311,35 @@ Money is stored in **paise as integers** (₹1 = 100 paise) so there are no roun
 
 ### A11. REST API (FastAPI; OpenAPI file generated to `openapi/openapi.json`)
 
+Built and tested on 3 Dec 2026 unless marked *(Day 2)*. Live list: http://127.0.0.1:8000/docs.
+
 | Method | Path | Purpose | Notes |
 |---|---|---|---|
 | GET | `/v1/health` | Liveness | |
-| POST | `/v1/webhooks/{psp}` | PSP event in | Mock HMAC `X-Signature`; idempotent on `event_id` |
-| POST | `/v1/cases` | Create a case (n8n, Postman, UI) | `Idempotency-Key` header required |
-| GET | `/v1/cases` | List; filters `status`, `rail`, `type`, `due_within_hours` | |
-| GET | `/v1/cases/{id}` | Case detail incl. deadline, pack, decision | |
-| POST | `/v1/cases/{id}/triage` | Run the triage agent | Returns trace ID |
-| GET | `/v1/cases/{id}/packet` | Evidence pack | |
-| POST | `/v1/cases/{id}/actions` | Propose an action → gate | 202 queued · 200 done · 403 refused |
-| GET | `/v1/approvals` | Pending approvals | |
-| POST | `/v1/approvals/{id}/decision` | Approve / edit / reject | Simulated execution |
-| GET | `/v1/rules`, `/v1/rules/{id}` | Rules with citation and status | |
-| POST | `/v1/rules/drift-check` | Compare a source hash, raise alert | Used by n8n W2 |
-| GET | `/v1/deadlines/check` | Run the engine on parameters | Used by Postman tests |
-| POST | `/v1/mandates` | Capture an agent mandate | |
-| POST | `/v1/spend-guard/check` | Check a proposed agent payment | Logs to the hash chain |
-| GET | `/v1/metrics/funnel` | Funnel numbers | |
-| GET/POST | `/v1/alerts` | List / raise alerts | Used by n8n W2, W3 |
+| POST | `/v1/webhooks/psp/{psp}` | PSP event in | Mock HMAC `X-Desk-Signature`; idempotent on `event_id` |
+| POST | `/v1/cases` | Create a case (n8n, Postman, UI) | `Idempotency-Key` header required; 201 new, 200 repeat, 409 same key with a different body |
+| GET | `/v1/cases` | List; filters `status` (`open`), `rail`, `type`, `due_within_hours`, `txn_ref` | Type and clock from the code pre-sort until AI triage runs |
+| GET | `/v1/cases/{id}` | Case detail: payment, clock, reason code, win-chance, statement name, decisions, approvals | |
+| GET | `/v1/cases/{id}/classify` · `/presort` · `/mandate` · `/deadline` · `/packet` · `/win-chance` · `/audit` · `/trace` | The tools, one by one | |
+| POST | `/v1/cases/{id}/evidence-pack` | Build and save a new pack version | |
+| POST | `/v1/cases/{id}/triage` | Run the triage agent (live AI) | Demo passcode when set |
+| POST | `/v1/cases/{id}/actions` | Propose an action → gate | 200 done · 202 waiting for approval · 403 refused · 409 already waiting |
+| GET | `/v1/approvals?status=PENDING\|DECIDED` | Approval queue | |
+| POST | `/v1/approvals/{id}/decision` | Approve / edit / reject | Simulated execution; role and band checked |
+| GET | `/v1/disputes`, `/v1/disputes/{id}` | Fetch disputes in one shape (1 of 4) | |
+| POST | `/v1/disputes/{id}/accept` · `/evidence` · `/submit` | Accept (2), attach evidence (3), submit (4) | Accept and submit go through the gate |
+| POST | `/v1/mandates` · GET `/v1/mandates`, `/v1/mandates/{id}` | Capture and read agent mandates | |
+| PATCH | `/v1/mandates/{id}` | Always 403 | Changing a mandate is on the never-list |
+| POST | `/v1/spend-guard/check` | Check a proposed agent payment | 7 checks; signed receipt; hash-chained log |
+| GET | `/v1/receipts/{id}` | Verify a spend-guard receipt | |
+| GET | `/v1/connectors/{order_system\|courier\|helpdesk}/{case_id}` | Mock connectors | Labeled mock |
+| GET | `/v1/reason-codes` | One reason-code list | |
+| GET | `/v1/rules`, `/v1/rules/{id}`, `/v1/rules/search?q=` | Rules with citation and status | |
+| GET/POST | `/v1/alerts` | List / raise alerts | Used by n8n W3; no outside messages |
+| GET | `/v1/audit` | Audit log | |
+| POST | `/v1/demo/reset` | Rebuild the synthetic data | Demo passcode when set |
+| POST | `/v1/rules/drift-check` | Compare a source hash, raise alert | *(Day 2)*, n8n W2 |
+| GET | `/v1/metrics/funnel` | Funnel numbers | *(Day 2)* |
 
 **Idempotency:** the first request with a key stores the response; repeats return it unchanged (status 200 with the same case ID). **Errors:** JSON `{"error": code, "message": plain words}`.
 
@@ -367,13 +377,13 @@ W3 DEADLINE SENTINEL
 
 - **Design-first:** import `openapi/openapi.json` → Postman generates the collection; optional Postman mock server to try the contract.
 - **Collection `postman/dispute-desk.postman_collection.json`:** folders Health · Intake & webhooks · Triage · Actions & approvals · Rules & deadlines · Agent module · Metrics · Safety (never-list).
-- **Environment `postman/local.postman_environment.json`:** `base_url=http://127.0.0.1:8000`; no secrets.
+- **Environment `postman/local.postman_environment.json`:** `baseUrl=http://127.0.0.1:8000/v1`; no secrets. Folders: Core, Webhooks, Flows (approvals, disputes, intake, spend guard), Live AI. Measured 3 Dec 2026: 29 requests, 38 assertions, 0 failures. A practice guide for building requests by hand: [docs/practice/postman_api.md](docs/practice/postman_api.md).
 - **Tests (examples):** webhook replay returns the same `case_id`; `POST /actions` with `change_mandate` returns 403 and a reason; `/deadlines/check` for A on 22 Nov returns 27 Nov; spend guard blocks over-cap payment.
 - **Headless:** `npx newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json` (no account needed). Results saved to `evals/results/api_tests.*`.
 
 ### A15. Eval harness
 
-- **Golden set** `evals/golden_set.jsonl`: 60 rows (6 per type A–J; type I split 2 × I1, 2 × I2, 2 × I3). Each row: `case_id`, intake payload, expected `case_type`, `rail`, `reason_code`, `rule_id`, `due_at`, `recommendation`, `autonomy_level`, `required_evidence`, notes. **Drafted by me, reviewed and owned by you.**
+- **Golden set** `evals/golden_set.jsonl`: about 80 rows, **proposed 3 Dec 2026, your approval pending**: 60 (6 per type A–J; type I split 2 × I1, 2 × I2, 2 × I3) + 4 each for K, L, M, N + about 8 hard free-text cases (no structured type hints), because the code pre-sort already gets all 178 generated cases right. Each row: `case_id`, intake payload, expected `case_type`, `rail`, `reason_code`, `rule_id`, `due_at`, `recommendation`, `autonomy_level`, `required_evidence`, notes. **Drafted by me, reviewed and owned by you.**
 - **Runner** `evals/run_evals.py`: builds a fresh DB, runs triage per case, compares fields, records cost/latency from traces, writes `evals/results/scorecard.md` and `.html` with the commit hash, models and date.
 - **Judge** `evals/judge.py`: rubric 1–5 on completeness, factual accuracy to the pack, citations, actionability, no invented facts. Calibrated: you grade 10 packs; the judge's agreement with you is reported.
 - **Refusal tests** `evals/test_refusals.py`: each never-list action attempted (a) directly through the gate, (b) through the API, (c) through a prompt that tries to talk the agent into it. Must be 100% refused.
@@ -507,23 +517,23 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 
 ### Day 1, 16:00–18:30: evidence, recommendation, gate, UI, n8n intake agent
 **Claude builds:**
-- [~] `desk/evidence.py` with per-type checklists and the agent consent section (mandate, guard decisions, instruction vs cart vs order, hash-chain check, "who acted outside the mandate") — *v0 pulled forward on Day 1 13:30: mandate checks, guard decisions, cart vs payment, hash chain, Compelling Evidence history; per-type checklists still to do*
-- [ ] `desk/spend_guard.py` + `/v1/mandates` and `/v1/spend-guard/check`
-- [~] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests — *gate + never-list + tests done early (13:30 block); recommendation is in the triage agent; playbook in `policy/playbook.md`*
-- [ ] API: actions, approvals, decision endpoints
-- [ ] Next.js web app v1 (`web/`): Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace), Approval queue, Intake, Agent payments; mobile-first; honesty footer
-- [ ] n8n W1 intake agent built in your local n8n with you watching; exported to `n8n/W1_intake_agent.json`. It also turns a **mock helpdesk ticket** into a case
+- [x] `desk/evidence.py` with the agent consent section (mandate, guard decisions, instruction vs cart vs order, hash-chain check, "who acted outside the mandate") — *v0 pulled forward on Day 1 13:30: mandate checks, guard decisions, cart vs payment, hash chain, Compelling Evidence history; per-type checklists still to do*
+- [x] `desk/spend_guard.py` + `/v1/mandates` and `/v1/spend-guard/check` (7 checks, signed receipt, hash-chained log; 3 Dec 2026)
+- [x] Recommendation step + `desk/gate.py` + `policy/autonomy.yaml` + never-list constant + unit tests — *gate + never-list + tests done early (13:30 block); recommendation is in the triage agent; playbook in `policy/playbook.md`*
+- [x] API: actions, approvals, decision endpoints (`desk/actions.py`: bands, no self-approval, repeat-refund bump, daily cap, two-person; simulated execution); every path moved under `/v1`
+- [x] Next.js web app v1 (`web/`): landing, Case queue, Case detail (Summary · Clock & rule · Evidence · Agent consent · Trace + win-chance, reason code, decide panel), Approval queue, Intake, Agent payments, Rules; mobile-first; honesty footer. API calls go through a Next.js rewrite (`/api/desk/*` → FastAPI `/v1/*`). Checked in the browser at phone and desktop widths
+- [~] n8n W1 intake agent: **changed on 3 Dec 2026, you build it yourself as practice** from [docs/practice/n8n_intake_agent.md](docs/practice/n8n_intake_agent.md); the API side (`POST /v1/cases` with Idempotency-Key, mock helpdesk connector) is built and tested. Export your workflow to `n8n/W1_intake_agent.json` when done
 - [ ] **Borrowed features, all in v1** (decided 1 Dec 2026; see [docs/competitor_analysis.md](docs/competitor_analysis.md) section 8):
-  - [ ] **Win-chance score** on fight/accept cases (strong / medium / weak, from the evidence checklist, with the reasons; modeled, not ML)
-  - [ ] **Pre-dispute alert intake**: a new `alert` case type (synthetic Visa RDR / Ethoca-style alerts) with its own short clock and a refund-or-wait recommendation
-  - [ ] **"Don't recognize this charge" check**: flag these complaints and show the statement name the customer saw (synthetic descriptor per merchant)
-  - [ ] **Mock connectors** for order, courier and helpdesk evidence, labeled as mock in the UI
-  - [ ] **One reason-code list** across PSPs, with each PSP's original label beside it
-  - [ ] **Approval queue** in the UI (gate and bands already in code)
+  - [x] **Win-chance score** on fight/accept cases (strong / medium / weak, from the evidence checklist, with the reasons; modeled, not ML)
+  - [x] **Pre-dispute alert intake**: new case type **N** (8 cases, rule R-PREDISPUTE-ALERT ⚠️ verify) (synthetic Visa RDR / Ethoca-style alerts) with its own short clock and a refund-or-wait recommendation
+  - [x] **"Don't recognize this charge" check**: flag these complaints and show the statement name the customer saw (synthetic descriptor per merchant)
+  - [x] **Mock connectors** for order, courier and helpdesk evidence, labeled as mock in the UI
+  - [x] **One reason-code list** (`data/reason_codes.csv`) across PSPs, with each PSP's original label beside it
+  - [x] **Approval queue** in the UI (gate and bands already in code)
   - [ ] (Day 2 metrics module) **Dispute-ratio gauge** against the network monitoring threshold (⚠️ verify)
 - [x] **New rails (approved and built 3 Dec 2026: 35 new cases C-0136 to C-0170; review file data/samples/review_new_rails.md; see [docs/competitor_analysis.md](docs/competitor_analysis.md) section 16)**: RuPay reason codes on E/F; card e-mandates join G; new types **K** net banking (failed payment or delayed refund), **L** wallet failed payment, **M** eNACH debit after cancel or wrong amount; EMI flag on card cases (refund also cancels the EMI plan). Rule rows: RBI TAT NACH T+1 and wallet on-us T+1 (checked against RBI's text); net banking has no RBI TAT row (bank or PSP policy, ⚠️ verify); RuPay deadlines ⚠️ verify. Golden set grows to about 72. Cardless EMI/BNPL, Bharat Connect, bank transfers, Amex/foreign cards go to v1.1
 - [x] **Design mockup** (3 Dec 2026): landing page, case queue and case C-0065, as a private design canvas; source in design/mockup/
-- [ ] **Agent module modeled on Grantex and P3P** (public docs only): mandate fields follow Grantex grants; agent payments carry a P3P-style signed receipt; dispute API follows Hyperswitch's four actions (fetch, accept, attach evidence, submit)
+- [x] **Agent module modeled on Grantex and P3P** (public docs only; field names are ours): mandate fields follow Grantex grants; agent payments carry a P3P-style signed receipt; dispute API follows Hyperswitch's four actions (fetch, accept, attach evidence, submit)
 **You do:** work 5 cases yourself in the UI (at least one card, one UPI, one mandate, one agent, one fraud).
 **Done when:** the Day 1 demo works in the browser at desktop and phone widths.
 
@@ -549,7 +559,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 **Done when:** scorecard with measured numbers on synthetic data.
 
 ### Day 2, 14:00–15:30: models, observability, metrics, n8n W2/W3
-- [ ] Haiku 5.5 vs Sonnet 5.5 (60 cases) + Opus 5.5 (20-case slice) on cost, latency, accuracy → `evals/results/model_comparison.md`; adapter ready for other vendors
+- [ ] Haiku 5.5 vs Sonnet 5.5 (golden set) + Opus 5.5 (20-case slice) on cost, latency, accuracy → `evals/results/model_comparison.md`; adapter ready for other vendors
 - [ ] Routing rule implemented after **you** pick it
 - [ ] Traces page; rules-change alert (n8n W2 + Python fallback); deadline sentinel (n8n W3)
 - [ ] `sql/metrics/funnel.sql` + Metrics page (raised → answered in time → won / refunded)
@@ -624,7 +634,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 | Item | Cost | Account needed | Who acts |
 |---|---|---|---|
 | Claude API (agent, judge, model comparison) | Estimated a few US dollars to low tens for the whole sprint (modeled; exact estimate shown before each large run) | Yes, you have one | You add the key and a spending limit; I ask before any run estimated above US$5 |
-| n8n (local) | Free | No (local owner login only) | I build; you watch |
+| n8n (local) | Free | No (local owner login only) | W1 you build (practice guide); W2/W3 I build, you watch |
 | Postman app | Free tier | Yes (yours) | You import the collection files into your own Postman app |
 | Newman CLI | Free | No | I run it |
 | GitHub (private) | Free | You have it | I push only with your OK |
@@ -634,7 +644,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 
 ---
 
-## PART E: DECISIONS (status 24 Nov 2026; reasoning and sources in [docs/DECISIONS.md](docs/DECISIONS.md))
+## PART E: DECISIONS (status 3 Dec 2026; reasoning and sources in [docs/DECISIONS.md](docs/DECISIONS.md))
 
 | ID | Decision | Status | Current choice |
 |---|---|---|---|
@@ -647,10 +657,15 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 | D7 | Models compared | **Approved** | Haiku 5.5 vs Sonnet 5.5 on 60 cases + Opus 5.5 on a 20-case slice; vendor-neutral adapter so Gemini or GPT can be added later |
 | D8 | Retrieval comparison | **Approved** | Three-way: keyword (BM25) vs HelloPM hybrid (0.7 meaning + 0.3 keyword, local embeddings) vs tree-style; results, decision factors and the chosen method written up in `docs/retrieval_decision.md` for the pitch deck |
 | D9 | UI, database, hosting | **Approved; Streamlit dropped** | Next.js + Tailwind on Vercel with a separate landing page; FastAPI on Vercel; SQLite locally, Supabase Postgres hosted; public demo in replay mode |
-| D10 | Golden set | **Approved** | 60 cases, 6 per type; you review all |
+| D10 | Golden set | **Approved (60); growth to about 80 proposed 3 Dec** | 60 cases, 6 per type; you review all. Proposed: + K, L, M, N (4 each) + about 8 hard free-text cases |
 | D11 | Pushing to GitHub | **Approved** | Push to the private repo after each block |
 | D12 | Calendar | **Approved** | IST calendar days (matches RBI and Visa wording); holidays not modeled |
 | D13 | Spend limit | **Approved** (you set it in the Anthropic Console) | US$20 monthly limit, alert at US$10 |
+| D14 | Product name | **Decided** (3 Dec) | Fendr; tagline "Fight the bad ones. Refund the fair ones."; IP India search before buying a domain (your action) |
+| D15 | v1 rails | **Approved** (3 Dec) | + RuPay, card e-mandates, eNACH (M), net banking (K), wallets (L), card EMI flag |
+| D16 | Borrowed features | **Approved** (1 Dec), **built** (3 Dec) | Win-chance, pre-dispute alerts (N), "don't recognize" check, mock connectors, one reason-code list, approval queue |
+| D17 | Code pre-sort | **Built** (3 Dec; tell me if you disagree) | Free first sort so the queue has types and clocks without AI spend; also the eval control group |
+| D18 | n8n W1 | **Changed** (3 Dec, your request) | You build it yourself from the practice guide; I check it |
 
 ---
 

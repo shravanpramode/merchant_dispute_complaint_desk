@@ -145,3 +145,42 @@ A running record of what was built, what I decided, and what confused me. It bec
 - **A correction I made along the way:** 7 Mastercard fraud cases said "Compelling Evidence", which is a Visa program. Their answer text now says "supporting evidence". The recommendation did not change.
 - **Review file:** `data/samples/review_new_rails.md` explains 10 new-rail cases in the same plain format as review_10.
 - **Mockup:** a private design canvas with three screens (landing page, case queue, case C-0065 with the approval panel). Brand: orange = fight, blue = fair refund. Numbers on it are labeled modeled or measured. Source saved in `design/mockup/`. The queue's "new rail" preview rows use placeholder IDs, not the generated ones.
+
+## Day 1, 16:00 block: spend guard, approvals, disputes, borrowed features, web app (3 to 4 Dec 2026)
+
+### What was built
+- **Spend guard** for AI-agent payments:
+  - capture the customer's mandate (what the agent may buy, where, how much, until when);
+  - check each proposed payment with 7 checks: valid, not expired, merchant allowed, category allowed, under the per-payment cap, under the total cap, not a duplicate;
+  - answer ALLOW or BLOCK with a signed receipt, logged in the hash chain.
+- **Actions and approvals:** the gate answers 200 (done alone), 202 (waiting for a person) or 403 (refused).
+  - Approvers by amount: R1 any agent, R2 team lead, R3 two people.
+  - Nobody approves their own request.
+  - More than two refunds to one customer in 30 days moves the request up a band.
+  - Approvers have a daily limit.
+  - Approval runs a **simulated** action; no money moves.
+- **Dispute API in four actions** (fetch, accept, attach evidence, submit), shaped like the open-source orchestrators, so a connector later is straightforward. Every API path now sits under `/v1`.
+- **Borrowed features:**
+  - win-chance (strong / medium / weak, with reasons; modeled);
+  - pre-dispute alerts as new type N (8 cases);
+  - a "don't recognize this charge" check with each merchant's statement name;
+  - mock order, courier and helpdesk connectors;
+  - one reason-code list with each PSP's own label.
+- **Code pre-sort:** a free first sort, so every case has a type and a deadline before any AI runs.
+- **Web app (Next.js):** landing page, queue, case detail, approvals, new case, agent payments and rules. I clicked through it in the browser: propose a refund on C-0065, approve as someone else, simulated refund. Checked at phone and desktop widths.
+- **Tests:** 46 pass. The Postman collection gained a "Flows" folder; Newman ran 29 requests and 38 checks with 0 failures (measured).
+
+### What I decided (or should confirm)
+- **Fendr** is the name (D14).
+- The six v1 rails are built (D15).
+- n8n W1 is mine to build as practice (D18).
+- **To confirm:** the golden-set size of about 80 (D17).
+
+### What surprised me
+- **The pre-sort got all 178 cases right.** That sounds good, but it means my synthetic data is too easy: every case carries its type in a structured field. An eval on this data could not show what the AI adds over plain code. The golden set needs cases where reading matters: free-text complaints, a wrong reason code, conflicting records.
+- **A real bug that tests missed:** when the web page asked the API for two things at once, the database connection was opened on one thread and closed on another, and the API crashed. Single requests in the tests never hit it. It is fixed now.
+
+### Plain answers to things that could confuse
+- *Why does the web app call `/api/desk/...` and not the API directly?* Next.js forwards those calls to the API. The browser then talks to one address only, so no cross-site setup is needed, and the API address lives in one setting.
+- *What is a 202?* "Accepted, but not done yet": the request is waiting in the approval queue for a person.
+- *Why is changing a mandate always refused?* Only the customer may change what they allowed their agent to do. The desk can read a mandate, never edit it.

@@ -1,6 +1,7 @@
 # Merchant Dispute and Complaint Desk: Complete Product Brainstorm and Design Document
 
-> **Working title:** Merchant Dispute and Complaint Desk ("the desk")
+> **Name:** Fendr (decided 3 Dec 2026; earlier working title: Merchant Dispute and Complaint Desk, "the desk")
+> **Updated 3 Dec 2026:** v1 now also covers RuPay, card e-mandates, eNACH (type M), net banking (K), wallets (L), a card EMI flag and pre-dispute alerts (N). This file keeps the original 24 Nov analysis; the current scope is in PRD.md v0.2 and docs/DECISIONS.md (D14 to D18).
 > **Status:** Prototype on synthetic data. No production users. Nothing in this document has been validated with a real merchant yet.
 > **Scope (MVP):** Indian merchants on one or more payment providers. Rails: UPI (including AutoPay and Reserve Pay mandates) and cards (Visa, Mastercard, RuPay patterns). Plus an agent-payment evidence module for payments an AI agent made.
 > **Build:** Claude Code, 2-day sprint, Python core + FastAPI + Claude API + MCP; Next.js web app on Vercel; SQLite locally and Supabase Postgres when hosted; n8n workflows and a Postman collection.
@@ -352,6 +353,8 @@ Not "first", not "novel". Adyen joins UPI and cards for its own merchants; Pine 
 ```
 
 ### 7.3 Case types A–J: trigger → clock → evidence → recommendation → autonomy
+
+*(Types K, L, M and N were added on 3 Dec 2026; see PRD.md Appendix B and policy/playbook.md.)*
 
 | Type | Trigger (example) | Rail | Clock the engine starts | Key evidence | Typical recommendation | Gate |
 |---|---|---|---|---|---|---|

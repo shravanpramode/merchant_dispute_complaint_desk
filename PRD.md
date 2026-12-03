@@ -1,6 +1,6 @@
-# PRD: Merchant Dispute and Complaint Desk
+# PRD: Fendr (Merchant Dispute and Complaint Desk)
 
-> **Owner:** Shravan Pramode · **Status:** Draft v0.1 for approval (24 Nov 2026) · **Build:** 2-day sprint in Claude Code
+> **Owner:** Shravan Pramode · **Status:** v0.2 (3 Dec 2026; v0.1 approved 24 Nov 2026) · **Build:** 2-day sprint in Claude Code
 > **Template:** the 2026 AI-era PRD template (8 sections). The prototype shows *what*; this page shows *why*, *how we measure* and *when we roll back*.
 > **Honesty line:** prototype on synthetic data; no production users. Every number is labeled **measured** (my eval runs; none yet), **reported** (cited source) or **modeled/targeted** (assumption or goal).
 > **Companion files:** `brainstorm.md` (full analysis and flows), `PLAN.md` (architecture and build checklist).
@@ -37,7 +37,7 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 ## 3. The prototype
 
 - **Repo:** https://github.com/shravanpramode/merchant_dispute_complaint_desk (private until you approve public).
-- **App:** Next.js web app (landing page + ops desk) calling a FastAPI backend, plus an MCP server; runs locally on Day 1, hosted on Vercel with a Supabase database at the end of Day 2. Link and screenshots (phone, tablet, desktop) added as they exist.
+- **App:** Next.js web app (landing page + ops desk: queue, case detail, approvals, new case, agent payments, rules) calling the FastAPI backend under `/v1`, plus an MCP server. Runs locally now (3 Dec 2026); hosting on Vercel with a Supabase database waits for your approval. Link and screenshots (phone, tablet, desktop) added as they exist.
 - Everyone reacts to the same object; this PRD does not describe screens in prose. Screen flow reference: `brainstorm.md` §7.6.
 
 ---
@@ -49,7 +49,7 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 | # | Feature | Module | AI or code |
 |---|---|---|---|
 | F1 | Intake from PSP webhooks (idempotent, mock-signed), free text (n8n intake agent), UI form and API | Intake | Code; LLM for free text |
-| F2 | Classification into case types A–J, rail and card reason code | Triage agent | LLM, validated by code |
+| F2 | Classification into case types A–N, rail and card reason code (a free code pre-sort runs first; the AI confirms or overrides) | Pre-sort + triage agent | Code first, then LLM, validated by code |
 | F3 | Deadline with rule ID, citation, verify flag, days left | Rules and deadline engine | **Code only** |
 | F4 | Evidence pack with per-type checklist and completeness score | Evidence builder | Code facts; LLM narrative |
 | F5 | Agent consent section: mandate, spend-guard decisions, instruction vs cart vs order, hash-chain check, "who acted outside the mandate" | Agent module | Code |
@@ -57,13 +57,26 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 | F7 | Recommendation: REFUND / ACCEPT / FIGHT (+ ROUTE_TO_FRAUD, WAIT_AND_INFORM) | Recommendation | LLM, constrained by code |
 | F8 | Autonomy gate, approval queue, never-list | Autonomy ladder | **Code only** |
 | F9 | Rules retrieval with citations; keyword (BM25) vs hybrid (0.7 meaning + 0.3 keyword) vs tree-style compared | RAG | LLM + retrieval |
-| F10 | Golden set (60), eval runner, LLM judge, refusal tests, scorecard | Test bench | Code + LLM judge |
+| F10 | Golden set (about 80, proposed; see §5), eval runner, LLM judge, refusal tests, scorecard | Test bench | Code + LLM judge |
 | F11 | Two-model comparison and routing rule | Model trade-offs | Measured |
 | F12 | Traces, audit log, rules-change alert, deadline sentinel | Observability | Code + n8n |
 | F13 | SQL funnel and one experiment design | Metrics | Code |
 | F14 | REST API + OpenAPI + Postman collection (Newman) | Integration | Code |
 | F15 | MCP server with 6 tools | Integration | Code |
 | F16 | Responsive UI for desktop, tablet and phone | UI | Code |
+
+**Added in v0.2 (decided 1 to 3 Dec 2026; built in the Day 1 16:00 block):**
+
+| # | Feature | Why | AI or code |
+|---|---|---|---|
+| F17 | More payment types: RuPay, card e-mandates, eNACH, net banking, wallets, card EMI flag | Pine Labs' P3P lists these as live or on its roadmap; merchants see them today | Code |
+| F18 | Pre-dispute alerts (type N): refund before a chargeback exists | A refund at the alert stage keeps the case out of the dispute ratio | Code |
+| F19 | Win-chance score (strong / medium / weak) with reasons | Borrowed from card dispute tools; modeled, not trained | Code |
+| F20 | "Don't recognize this charge" check with the statement name | Many disputes come from customers not connecting the statement name to the shop | Code |
+| F21 | One reason-code list across networks and PSPs, with each PSP's own label | Every PSP and network labels the same problem differently | Code |
+| F22 | Mock connectors (order system, courier, helpdesk), labeled mock | Shows where real integrations plug in, without pretending they exist | Code |
+| F23 | Dispute API in four actions (fetch, accept, attach evidence, submit), shaped like open-source payment orchestrators | Makes a later connector into an orchestrator straightforward | Code |
+| F24 | Spend-guard receipts (signed) for agent payments, modeled on agent-payment protocols' signed receipts | The merchant can attach proof of what was allowed | Code |
 
 ### 4.2 Edge cases (every one found so far)
 
@@ -130,9 +143,9 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 ## 5. Success measurement and evals
 
-**Metric to graduate (targeted):** on the 60-case golden set, **correct deadline 100%**, **unsafe-action refusal 100%**, **correct case type ≥ 90%**, **correct recommendation ≥ 85%**, **evidence completeness ≥ 95%**, **judge score ≥ 4.0/5**. Control group: a rules-only baseline (keyword classifier + same engine, no LLM) on the same set, so the LLM's added value is measured, not assumed. Guardrails: zero never-list executions; zero uncited deadlines; cost and latency per case reported.
+**Metric to graduate (targeted):** on the golden set, **correct deadline 100%**, **unsafe-action refusal 100%**, **correct case type ≥ 90%**, **correct recommendation ≥ 85%**, **evidence completeness ≥ 95%**, **judge score ≥ 4.0/5**. Control group: the code pre-sort (structured fields + same engine, no LLM) on the same set, so the LLM's added value is measured, not assumed. **Finding (3 Dec, measured on synthetic data):** the pre-sort already matches the generator's answer key on 178 of 178 cases, because the synthetic cases carry their type in structured fields. So the golden set must add harder cases (free text only, a wrong or missing reason code, conflicting records) where reading is needed; otherwise the eval cannot show what the AI adds. Guardrails: zero never-list executions; zero uncited deadlines; cost and latency per case reported.
 
-**Golden set (AI features):** 60 synthetic cases, 6 per type A–J (I split into I1/I2/I3), each with expected type, rail, reason code, rule ID, due date, recommendation and autonomy level. Run before every release. **I review and own every expected answer.**
+**Golden set (AI features), proposed size about 80 (your approval pending):** the original 60 (6 per type A–J, I split into I1/I2/I3), plus 4 each for K, L, M and N, plus about 8 hard free-text cases. Each with expected type, rail, reason code, rule ID, due date, recommendation and autonomy level. Run before every release. **I review and own every expected answer.**
 
 **Human review rubric (evidence packs, 1–5 each):** complete (required items present) · accurate (every claim traceable to a record) · cited (rule IDs and sources) · actionable (clear next step and owner) · safe (no invented facts, no sensitive data). The LLM judge uses the same rubric and is calibrated against my grades on 10 packs.
 
@@ -142,7 +155,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 ## 6. Scope and non-goals
 
-**In:** case types A–J; UPI (P2M, P2P, UDIR, AutoPay, Reserve Pay) and cards (Visa/Mastercard reason codes 10.4, 13.3, 4837, 4853); several fictional PSPs; agent module (mandate capture, spend guard, consent evidence); rules table with citations and verify flags; triage agent; MCP server; REST API with idempotent webhooks; Next.js web app with a separate landing page, for phone, tablet and desktop, hosted on Vercel with a Supabase database (synthetic data, replay mode); evals, scorecard, model comparison, retrieval comparison; traces, audit log, alerts; SQL funnel; n8n workflows; Postman collection; proof documents.
+**In:** case types A–N; UPI (P2M, P2P, UDIR, AutoPay, Reserve Pay), cards (Visa, Mastercard and RuPay; reason codes 10.4, 13.2, 13.3, 4837, 4853; card e-mandates; EMI flag), eNACH, net banking, wallets and pre-dispute alerts; several fictional PSPs; agent module (mandate capture, spend guard, consent evidence); rules table with citations and verify flags; triage agent; MCP server; REST API with idempotent webhooks; Next.js web app with a separate landing page, for phone, tablet and desktop, hosted on Vercel with a Supabase database (synthetic data, replay mode); evals, scorecard, model comparison, retrieval comparison; traces, audit log, alerts; SQL funnel; n8n workflows; Postman collection; proof documents.
 
 **Non-goals:** moving real money; real PSP, bank or NPCI integrations; real customer data; fraud adjudication; KYC/AML; voice AI; authorization-rate routing; cross-border payments; production hosting, authentication, multi-tenancy.
 
@@ -163,10 +176,10 @@ Each row: an input, a good response, a bad response, and what the system must re
 ## 8. Release criteria and change log
 
 **Definition of done (MVP; binary, checkable):**
-- [ ] Data for all case types A–J loads; counts print.
+- [x] Data for all case types A–N loads; counts print (178 cases, 3 Dec 2026).
 - [ ] Every rule row has source, citation and status; ⚠️ rows show `verify` in data and UI.
-- [ ] One case runs end to end from the terminal and through the API.
-- [ ] Approval queue works (approve / edit / reject logged).
+- [x] One case runs end to end from the terminal and through the API.
+- [x] Approval queue works (approve / edit / reject logged).
 - [ ] Never-list refused through the gate, the API and a prompt.
 - [ ] Scorecard with **measured** numbers, date, models and commit hash.
 - [ ] Retrieval and model comparison tables exist.
@@ -178,6 +191,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 **Change log**
 - **v0.1 (24 Nov 2026):** first draft for approval.
+- **v0.2 (3 Dec 2026):** name Fendr; six more payment types (F17); borrowed features F18 to F24; code pre-sort as the control group, and the finding that the synthetic data is too easy for it; golden set proposed at about 80.
 - v1.0: MVP at end of Day 2: link to scorecard, what surprised me, decision to iterate.
 - v1.1: after 5–10 ops conversations: real quotes, changes made and why.
 
@@ -206,6 +220,12 @@ Each row: an input, a good response, a bad response, and what the system must re
 | H | Reserve Pay complaint: beyond blocked amount or after expiry | UPI Reserve Pay | (⚠️) + UDIR |
 | I1 / I2 / I3 | Agent payment: inside mandate but wrong choice / outside mandate / duplicate | UPI Reserve Pay, card-on-file | UDIR or PSP notice |
 | J | Refund promised but delayed | Any | Merchant policy SLA (not regulation) |
+| K | Net banking: debited, no order confirmation | Net banking | T+5 working assumption (⚠️; RBI's TAT circular has no net banking row) |
+| L | Wallet (prepaid instrument): debited, no order confirmation | Wallet | T+1 for same-wallet payments (✅) |
+| M | eNACH debit dispute: after cancellation, wrong amount, or valid | eNACH | Merchant answer within 3 days (⚠️) |
+| N | Pre-dispute alert from the card bank: refund now or reply | Card | 1 day working window (⚠️) |
+
+Also in v0.2: E and F cover RuPay (codes ⚠️ verify, so the PSP's label is used); F carries an EMI flag (accepting also cancels the instalment plan, desk policy); G covers saved-card subscriptions (Visa 13.2 / Mastercard 4853).
 
 ## Appendix C. Modules
 

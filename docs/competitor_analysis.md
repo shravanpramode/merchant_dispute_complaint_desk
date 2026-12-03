@@ -443,7 +443,9 @@ Each conversation is logged with **what changed because of it** (that becomes ve
 
 ## 16. Payment rails: what the desk covers, what it misses, and what joins v1
 
-*Added 3 Dec 2026.* A **rail** is the road a payment travels on (UPI, cards, net banking and so on). Each rail has its own rules for failed payments and complaints, so each one the desk adds needs its own rules and clocks.
+*Added 3 Dec 2026.* **Status:** you approved ranks 1 to 6 for v1 on 3 Dec 2026, and they are built (case types K, L, M; RuPay, card e-mandates and the EMI flag inside E, F and G; 35 new synthetic cases). Pre-dispute alerts were added as type N in the same build.
+
+A **rail** is the road a payment travels on (UPI, cards, net banking and so on). Each rail has its own rules for failed payments and complaints, so each one the desk adds needs its own rules and clocks.
 
 **What Pine Labs P3P supports:** Pine Labs' P3P docs list it as "currently live on UPI ReservePay and Cards", with net banking, wallets and EMI "on the roadmap". News coverage disagrees on whether cards are live, so I go by the docs. P3P's receipt format stays the same on every rail, which makes those receipts good evidence on any rail.
 

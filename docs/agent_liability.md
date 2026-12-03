@@ -62,4 +62,6 @@
 - EU Product Liability Directive commentary (Gibson Dunn, Mar 2026): https://www.gibsondunn.com/wp-content/uploads/2026/03/eu-product-liability-directive-responding-to-software-ai-and-complex-supply-chains.pdf
 - Business Standard panel (Oct 2026): https://www.business-standard.com/s/2gA8mGM
 
+**Update, 3 Dec 2026:** the desk's spend guard now issues a signed receipt for every agent payment it checks, and its log rows are hash-chained. If a merchant pursues a contract claim against an agent platform, the receipt and the "who acted outside the mandate" field are the evidence it would attach. No rule makes the platform pay yet; this only makes the claim ready.
+
 To do before the case study quotes any of this as fact: check Visa 4.1.23.10/11 wording in Visa's own rulebook, and check NPCI's UAP liability text once it is published.
