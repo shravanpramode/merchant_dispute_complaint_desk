@@ -84,7 +84,7 @@ The 30 days belong to the acquirer, not the merchant. The acquirer needs time to
 
 **Where it sits in the flow:** the triage agent step: read the complaint, classify the case, call the tools, draft the evidence pack and explanation. Code still sets clocks and permissions, so a weaker model can be wrong about wording or category, never about a deadline.
 
-**What it is:** an offline bench test. Every model answers the same 60 golden-set cases, and we score accuracy, cost per case and time per case. It is **not an A/B test**: an A/B test splits real users between two versions and watches what they do. We have no users. The metrics module includes one written A/B design for the future (for example, AI-drafted evidence pack versus manual drafting, measured on time to respond and win rate).
+**What it is:** an offline bench test. Every model answers the same golden-set cases (about 80), and we score accuracy, cost per case and time per case. It is **not an A/B test**: an A/B test splits real users between two versions and watches what they do. We have no users. The metrics module includes one written A/B design for the future (for example, AI-drafted evidence pack versus manual drafting, measured on time to respond and win rate).
 
 **Price per million tokens (Anthropic list price, Nov 2026):**
 
@@ -182,7 +182,7 @@ Using the Claude API is pay-as-you-go: each call costs a small amount based on t
 - **Decision:** a code pre-sort reads the structured fields that a PSP or bank already sends (source, rail, reason code, complaint type, mandate type) and picks a type. The deadline engine then computes the clock. When the AI runs, its answer replaces the pre-sort, and any disagreement is a signal for a person.
 - **Finding (measured, 3 Dec, on synthetic data):** the pre-sort matches the generator's answer key on 178 of 178 cases. This does not show the pre-sort is good. It shows the **synthetic data is too easy**: every case carries its type in a structured field.
 - **Consequence:** the golden set needs harder cases (free text only, a wrong or missing reason code, conflicting records). Otherwise the eval cannot show what the AI adds over plain code.
-- **Proposed:** a golden set of about 80 (60 + 4 each for K, L, M, N + about 8 hard free-text cases). You approve the size.
+- **Approved (4 Dec 2026):** a golden set of about 80 (60 + 4 each for K, L, M, N + about 8 hard free-text cases).
 
 ### D18. n8n intake agent (W1): you build it
 - **Changed 3 Dec at your request:** you build W1 yourself, as practice, from [practice/n8n_intake_agent.md](practice/n8n_intake_agent.md). The API side (`POST /v1/cases` with an Idempotency-Key) is built and tested.

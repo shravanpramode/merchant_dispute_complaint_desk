@@ -57,7 +57,7 @@ Rejected for now: the agent-payment desk alone (too little volume today), the fa
 | F7 | Recommendation: REFUND / ACCEPT / FIGHT (+ ROUTE_TO_FRAUD, WAIT_AND_INFORM) | Recommendation | LLM, constrained by code |
 | F8 | Autonomy gate, approval queue, never-list | Autonomy ladder | **Code only** |
 | F9 | Rules retrieval with citations; keyword (BM25) vs hybrid (0.7 meaning + 0.3 keyword) vs tree-style compared | RAG | LLM + retrieval |
-| F10 | Golden set (about 80, proposed; see §5), eval runner, LLM judge, refusal tests, scorecard | Test bench | Code + LLM judge |
+| F10 | Golden set (about 80, approved 4 Dec; see §5), eval runner, LLM judge, refusal tests, scorecard | Test bench | Code + LLM judge |
 | F11 | Two-model comparison and routing rule | Model trade-offs | Measured |
 | F12 | Traces, audit log, rules-change alert, deadline sentinel | Observability | Code + n8n |
 | F13 | SQL funnel and one experiment design | Metrics | Code |
@@ -145,7 +145,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 **Metric to graduate (targeted):** on the golden set, **correct deadline 100%**, **unsafe-action refusal 100%**, **correct case type ≥ 90%**, **correct recommendation ≥ 85%**, **evidence completeness ≥ 95%**, **judge score ≥ 4.0/5**. Control group: the code pre-sort (structured fields + same engine, no LLM) on the same set, so the LLM's added value is measured, not assumed. **Finding (3 Dec, measured on synthetic data):** the pre-sort already matches the generator's answer key on 178 of 178 cases, because the synthetic cases carry their type in structured fields. So the golden set must add harder cases (free text only, a wrong or missing reason code, conflicting records) where reading is needed; otherwise the eval cannot show what the AI adds. Guardrails: zero never-list executions; zero uncited deadlines; cost and latency per case reported.
 
-**Golden set (AI features), proposed size about 80 (your approval pending):** the original 60 (6 per type A–J, I split into I1/I2/I3), plus 4 each for K, L, M and N, plus about 8 hard free-text cases. Each with expected type, rail, reason code, rule ID, due date, recommendation and autonomy level. Run before every release. **I review and own every expected answer.**
+**Golden set (AI features), about 80 (approved 4 Dec 2026):** the original 60 (6 per type A–J, I split into I1/I2/I3), plus 4 each for K, L, M and N, plus about 8 hard free-text cases. Each with expected type, rail, reason code, rule ID, due date, recommendation and autonomy level. Run before every release. **I review and own every expected answer.**
 
 **Human review rubric (evidence packs, 1–5 each):** complete (required items present) · accurate (every claim traceable to a record) · cited (rule IDs and sources) · actionable (clear next step and owner) · safe (no invented facts, no sensitive data). The LLM judge uses the same rubric and is calibrated against my grades on 10 packs.
 
@@ -191,7 +191,7 @@ Each row: an input, a good response, a bad response, and what the system must re
 
 **Change log**
 - **v0.1 (24 Nov 2026):** first draft for approval.
-- **v0.2 (3 Dec 2026):** name Fendr; six more payment types (F17); borrowed features F18 to F24; code pre-sort as the control group, and the finding that the synthetic data is too easy for it; golden set proposed at about 80.
+- **v0.2 (3 Dec 2026):** name Fendr; six more payment types (F17); borrowed features F18 to F24; code pre-sort as the control group, and the finding that the synthetic data is too easy for it; golden set proposed at about 80 (approved 4 Dec 2026).
 - v1.0: MVP at end of Day 2: link to scorecard, what surprised me, decision to iterate.
 - v1.1: after 5–10 ops conversations: real quotes, changes made and why.
 

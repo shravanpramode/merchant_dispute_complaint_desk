@@ -8,7 +8,7 @@ Run (two terminals, from the project folder):
 
 ```
 .venv\Scripts\python -m uvicorn api.main:app
-npm --prefix web run dev
+npm.cmd --prefix web run dev
 ```
 
 Then open http://localhost:3000. Set `DESK_API_URL` if the API runs somewhere other than http://127.0.0.1:8000.

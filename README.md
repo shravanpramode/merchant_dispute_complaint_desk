@@ -22,11 +22,15 @@ A prototype exploring how a merchant's operations team could resolve UPI and car
 
 ## Run it
 
+**Easiest:** double-click `start_desk.bat` in the project folder. It starts the API and the web app, then opens http://localhost:3000. New to terminals? See [docs/practice/00_start_here.md](docs/practice/00_start_here.md).
+
+By hand, in PowerShell from the project folder:
+
 ```powershell
 .venv\Scripts\python -m scripts.init_db        # builds data/desk.db: rules table + 178 synthetic cases, prints counts
 .venv\Scripts\python -m pytest -q              # 46 checks, no AI calls
 .venv\Scripts\python -m uvicorn api.main:app   # REST API; docs at http://127.0.0.1:8000/docs (every path under /v1)
-npm --prefix web run dev                       # web app at http://localhost:3000 (needs the API running)
+npm.cmd --prefix web run dev                       # web app at http://localhost:3000 (needs the API running)
 ```
 
 More:
@@ -35,7 +39,7 @@ More:
 .venv\Scripts\python -m scripts.export_review --ids C-0065,C-0150   # plain-language case explainers
 .venv\Scripts\python -m scripts.run_case C-0065 --model haiku       # one live AI triage with a full trace (needs ANTHROPIC_API_KEY in .env)
 .venv\Scripts\python -m mcp_server.server                           # MCP server (stdio) for Claude Desktop / Claude Code
-npx newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json --folder Core --folder Webhooks --folder Flows
+npx.cmd newman run postman/dispute-desk.postman_collection.json -e postman/local.postman_environment.json --folder Core --folder Webhooks --folder Flows
 ```
 
 The Newman "Flows" folder resets the demo data first, then runs the following:
@@ -57,7 +61,8 @@ The Newman "Flows" folder resets the demo data first, then runs the following:
 | Reason codes, connectors | `desk/reason_codes.py`, `desk/connectors.py` | One reason-code list across networks and PSPs; mock order, courier and helpdesk connectors. |
 | API, MCP, Postman | `api/main.py`, `mcp_server/`, `postman/`, `openapi/` | One logic core, several doors. |
 | Web app | `web/` | Landing page, queue, case detail, approvals, new case, agent payments, rules. |
-| Practice guides | `docs/practice/` | Step-by-step guides to build the API calls in Postman and the intake agent in n8n by hand. |
+| Practice guides | `docs/practice/` | Beginner guides, starting at `00_start_here.md`: call the API in Postman, create your own API (FastAPI, then n8n), and build the intake agent in n8n. |
+| Agents and APIs, explained | `docs/how_fendr_uses_agents_and_apis.md` | Where each agent and API is used, why, and whether the desk could work without it. |
 
 To use the tools from Claude Desktop, add this to its MCP settings (adjust the path):
 

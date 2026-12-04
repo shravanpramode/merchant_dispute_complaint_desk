@@ -21,6 +21,10 @@
 
 There is already a finished collection in `postman/`. Treat it as the **answer key**: build yours first, then compare (Part 12).
 
+**New to terminals?** Read [00_start_here.md](00_start_here.md) first. It explains what PowerShell is, how to open it in the project folder, and how to start the desk. Or just double-click `start_desk.bat`, which also starts the API you need here.
+
+**This guide teaches you to use an API.** To learn to create one, do [build_your_own_api.md](build_your_own_api.md) next.
+
 ---
 
 ## Part 0: Before you start
@@ -526,7 +530,7 @@ Expect some "failures" that are really your own tests being strict. For example,
 Export your collection (**⋯ → Export**) and your environment, then:
 
 ```powershell
-npx newman run "your-collection.json" -e "your-environment.json"
+npx.cmd newman run "your-collection.json" -e "your-environment.json"
 ```
 
 **Why:** Newman is Postman's command-line runner. Because it runs without the app, it can run in automation, for example on every code push with GitHub Actions. The project's own collection runs this way: 29 requests, all passing on 4 Dec 2026.

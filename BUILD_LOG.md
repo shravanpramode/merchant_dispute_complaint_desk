@@ -174,7 +174,7 @@ A running record of what was built, what I decided, and what confused me. It bec
 - **Fendr** is the name (D14).
 - The six v1 rails are built (D15).
 - n8n W1 is mine to build as practice (D18).
-- **To confirm:** the golden-set size of about 80 (D17).
+- The golden set is about 80 cases (D17, approved 4 Dec).
 
 ### What surprised me
 - **The pre-sort got all 178 cases right.** That sounds good, but it means my synthetic data is too easy: every case carries its type in a structured field. An eval on this data could not show what the AI adds over plain code. The golden set needs cases where reading matters: free-text complaints, a wrong reason code, conflicting records.
@@ -184,3 +184,22 @@ A running record of what was built, what I decided, and what confused me. It bec
 - *Why does the web app call `/api/desk/...` and not the API directly?* Next.js forwards those calls to the API. The browser then talks to one address only, so no cross-site setup is needed, and the API address lives in one setting.
 - *What is a 202?* "Accepted, but not done yet": the request is waiting in the approval queue for a person.
 - *Why is changing a mandate always refused?* Only the customer may change what they allowed their agent to do. The desk can read a mandate, never edit it.
+
+## 4 Dec 2026: learning aids, launcher, and two approvals
+
+### What I decided
+- **Golden set: about 80 cases** (approved). The extra cases are hard free-text ones, so the eval can show whether the AI adds anything over the free code pre-sort.
+- **`data/samples/review_10.md`: reviewed, fine as written.** `review_new_rails.md` is still to read.
+
+### What was built
+- **`start_desk.bat`:** double-click to start the API and the web app, and open the browser. It skips anything already running.
+- **`docs/practice/00_start_here.md`:** terminals for beginners; what localhost and ports are; why the browser said "This site can't be reached" (nothing was running yet).
+- **`docs/practice/build_your_own_api.md`:** a new guide to **create** an API rather than only call one.
+  - Design first: a contract and an endpoint table.
+  - Then a small Refund Requests API in FastAPI, in seven paste-and-run steps: validation, 404, approvals with role limits, no self-approval, idempotency, and OpenAPI import into Postman.
+  - Then the same endpoint without code in n8n.
+  - Answer key: `docs/practice/answer_key/refund_api.py`. I tested every step's code.
+- **`docs/how_fendr_uses_agents_and_apis.md`:** where each API and agent is used, why, and whether the desk could work without it.
+
+### What surprised me
+- On this laptop, PowerShell blocks the `npm` and `npx` commands with "running scripts is disabled". The `.cmd` forms (`npm.cmd`, `npx.cmd`) work without changing any security setting, so every guide now uses them.

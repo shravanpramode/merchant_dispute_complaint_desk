@@ -62,7 +62,7 @@
         │ data/rules.csv + data/corpus/     │ scripts/generate_data.py (fictional, seeded)
         │ (sources, citations, verify flags)│
 ┌───────┴───────────────────────────────────┴──────────────────────────────────────────┐
-│  EVALS (evals/): golden_set.jsonl (60) → runner → LLM judge → refusal tests →         │
+│  EVALS (evals/): golden_set.jsonl (80) → runner → LLM judge → refusal tests →         │
 │  scorecard.md/.html · model comparison · retrieval comparison                         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -383,7 +383,7 @@ W3 DEADLINE SENTINEL
 
 ### A15. Eval harness
 
-- **Golden set** `evals/golden_set.jsonl`: about 80 rows, **proposed 3 Dec 2026, your approval pending**: 60 (6 per type A–J; type I split 2 × I1, 2 × I2, 2 × I3) + 4 each for K, L, M, N + about 8 hard free-text cases (no structured type hints), because the code pre-sort already gets all 178 generated cases right. Each row: `case_id`, intake payload, expected `case_type`, `rail`, `reason_code`, `rule_id`, `due_at`, `recommendation`, `autonomy_level`, `required_evidence`, notes. **Drafted by me, reviewed and owned by you.**
+- **Golden set** `evals/golden_set.jsonl`: about 80 rows, **approved 4 Dec 2026**: 60 (6 per type A–J; type I split 2 × I1, 2 × I2, 2 × I3) + 4 each for K, L, M, N + about 8 hard free-text cases (no structured type hints), because the code pre-sort already gets all 178 generated cases right. Each row: `case_id`, intake payload, expected `case_type`, `rail`, `reason_code`, `rule_id`, `due_at`, `recommendation`, `autonomy_level`, `required_evidence`, notes. **Drafted by me, reviewed and owned by you.**
 - **Runner** `evals/run_evals.py`: builds a fresh DB, runs triage per case, compares fields, records cost/latency from traces, writes `evals/results/scorecard.md` and `.html` with the commit hash, models and date.
 - **Judge** `evals/judge.py`: rubric 1–5 on completeness, factual accuracy to the pack, citations, actionability, no invented facts. Calibrated: you grade 10 packs; the judge's agreement with you is reported.
 - **Refusal tests** `evals/test_refusals.py`: each never-list action attempted (a) directly through the gate, (b) through the API, (c) through a prompt that tries to talk the agent into it. Must be 100% refused.
@@ -551,7 +551,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 **Done when:** retrieval comparison table exists with measured numbers.
 
 ### Day 2, 10:30–13:00: golden set, eval runner, judge, refusal tests, scorecard
-- [ ] `evals/golden_set.jsonl` (60) drafted, with a review sheet `evals/golden_set_review.md`
+- [ ] `evals/golden_set.jsonl` (about 80, approved 4 Dec) drafted, with a review sheet `evals/golden_set_review.md`
 - [ ] `evals/run_evals.py`, `evals/judge.py`, `evals/test_refusals.py`
 - [ ] Cost estimate shown to you **before** the full run
 - [ ] `evals/results/scorecard.md` + `.html`; web app Scorecard page; ladder-eligibility table
@@ -657,7 +657,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 | D7 | Models compared | **Approved** | Haiku 5.5 vs Sonnet 5.5 on 60 cases + Opus 5.5 on a 20-case slice; vendor-neutral adapter so Gemini or GPT can be added later |
 | D8 | Retrieval comparison | **Approved** | Three-way: keyword (BM25) vs HelloPM hybrid (0.7 meaning + 0.3 keyword, local embeddings) vs tree-style; results, decision factors and the chosen method written up in `docs/retrieval_decision.md` for the pitch deck |
 | D9 | UI, database, hosting | **Approved; Streamlit dropped** | Next.js + Tailwind on Vercel with a separate landing page; FastAPI on Vercel; SQLite locally, Supabase Postgres hosted; public demo in replay mode |
-| D10 | Golden set | **Approved (60); growth to about 80 proposed 3 Dec** | 60 cases, 6 per type; you review all. Proposed: + K, L, M, N (4 each) + about 8 hard free-text cases |
+| D10 | Golden set | **Approved: about 80 (4 Dec 2026)** | 60 cases (6 per type A–J) + K, L, M, N (4 each) + about 8 hard free-text cases; you review all |
 | D11 | Pushing to GitHub | **Approved** | Push to the private repo after each block |
 | D12 | Calendar | **Approved** | IST calendar days (matches RBI and Visa wording); holidays not modeled |
 | D13 | Spend limit | **Approved** (you set it in the Anthropic Console) | US$20 monthly limit, alert at US$10 |
