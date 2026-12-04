@@ -203,3 +203,25 @@ A running record of what was built, what I decided, and what confused me. It bec
 
 ### What surprised me
 - On this laptop, PowerShell blocks the `npm` and `npx` commands with "running scripts is disabled". The `.cmd` forms (`npm.cmd`, `npx.cmd`) work without changing any security setting, so every guide now uses them.
+
+## 5 Dec 2026: the pilot website
+
+### What I decided
+- **About page:** "Built by Shravan Pramode, Founder & CEO".
+- **Contact:** the placeholder `pilot@fendr.example` for now.
+- **The honesty line** moved out of the hero into a thin scrolling notice at the top of every page, like the promo bar on Chargeflow's site. It is one line in `site/announce.js` to change or remove.
+- **Placeholders where data isn't ready:** design-partner slots, practitioner notes, Growth pricing and pending scorecard rows. Each is labeled honestly rather than filled with made-up logos or quotes.
+
+### What was built
+- **`site/`:** nine static pages.
+  - The pages: Home, Product, Agent payments, Developers, Trust, Pricing, About, Privacy, Terms.
+  - Shared pieces: one template script (`site/tools/build_pages.py`) and the "Paper trail" generative drawing.
+  - Every number on the site comes from the prototype's synthetic data or a cited report.
+  - Rules not yet checked against a primary source keep their "verify" flag.
+- **Checks:**
+  - Every page passes the design skill's copy check and its layout check at five screen sizes, with no failures.
+  - Home passed the full finish gate before the partner section was added. After that, a quicker re-check shows one item, the scrolling notice, which has a recorded waiver (a moving line always looks cut off mid-scroll).
+
+### What surprised me
+- **The design checker is strict about honesty in its own way.** It flags text-only closing sections, look-alike buttons and vague headings, so headings name the actual thing ("Rules table behind every deadline", not a slogan).
+- **A ticked checklist item drawn with a line through it reads as "removed".** On an evidence pack that is the wrong message, so ticked items are no longer struck through.

@@ -51,3 +51,6 @@ docs/sources/*.pdf
 .agents/
 skills-lock.json
 .taste-skill/
+
+# design-skill screenshots of the website
+site/shots/
