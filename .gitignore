@@ -45,3 +45,9 @@ desktop.ini
 
 # Source documents (copyrighted rulebooks; kept locally, never published)
 docs/sources/*.pdf
+
+# --- third-party Claude Code skills (installed locally with npx skills; not part of Fendr) ---
+.claude/skills/
+.agents/
+skills-lock.json
+.taste-skill/
