@@ -60,7 +60,7 @@ The Newman "Flows" folder resets the demo data first, then runs the following:
 | Evidence and win-chance | `desk/evidence.py`, `desk/win_chance.py` | One evidence pack per case; a modeled strong / medium / weak score with reasons. |
 | Reason codes, connectors | `desk/reason_codes.py`, `desk/connectors.py` | One reason-code list across networks and PSPs; mock order, courier and helpdesk connectors. |
 | API, MCP, Postman | `api/main.py`, `mcp_server/`, `postman/`, `openapi/` | One logic core, several doors. |
-| Pilot website | `site/` | The public-facing pilot site: nine static pages with a scrolling prototype notice. Open `site/index.html`; see [docs/website_sections.md](docs/website_sections.md) section 8. |
+| Pilot website | `site/` | The public-facing pilot site: ten static pages, including a Brand page, with a scrolling prototype notice. Open `site/index.html`; see [docs/website_sections.md](docs/website_sections.md) section 8. |
 | Web app | `web/` | Landing page, queue, case detail, approvals, new case, agent payments, rules. |
 | Practice guides | `docs/practice/` | Beginner guides, starting at `00_start_here.md`: call the API in Postman, create your own API (FastAPI, then n8n), and build the intake agent in n8n. |
 | Agents and APIs, explained | `docs/how_fendr_uses_agents_and_apis.md` | Where each agent and API is used, why, and whether the desk could work without it. |

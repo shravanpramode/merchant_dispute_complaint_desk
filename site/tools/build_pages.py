@@ -5,9 +5,31 @@ The home page (site/index.html) is written by hand and checked by the design ski
 its system (system.css, the kit's UI fragments, site.css) and its copy rules. Everything shown is synthetic data
 from the prototype (data/desk.db, data/rules.csv, policy/autonomy.yaml) or a reported fact with its source.
 """
+import shutil
 from pathlib import Path
 
+from PIL import Image
+
 SITE = Path(__file__).resolve().parents[1]
+KIT = SITE.parent / "design" / "brand" / "kit"  # the brand kit, built by design/brand/tools/build_kit.py
+LOGO = ('<img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" '
+        'style="height:26px;width:auto">')
+
+
+def sync_brand():
+    """Copies the brand kit files the site uses into site/, so the site folder stays self-contained."""
+    dest = SITE / "assets" / "brand"
+    for sub, pattern in (("logo", "*.svg"), ("icons/ink", "*.svg"), ("illustrations", "*.png")):
+        (dest / sub).mkdir(parents=True, exist_ok=True)
+        for f in (KIT / sub).glob(pattern):
+            shutil.copy2(f, dest / sub / f.name)
+    shutil.copy2(KIT / "app" / "favicon.svg", SITE / "favicon.svg")
+    shutil.copy2(KIT / "app" / "favicon.ico", SITE / "favicon.ico")
+    shutil.copy2(KIT / "app" / "favicon-180.png", SITE / "apple-touch-icon.png")
+    Image.open(KIT / "social" / "fendr-link-preview.png").convert("RGB").save(SITE / "share.jpg", quality=88)
+
+
+sync_brand()
 
 NAV = [("product.html", "Product"), ("agent-payments.html", "Agents"), ("developers.html", "Developers"),
        ("trust.html", "Trust"), ("pricing.html", "Pricing")]
@@ -49,8 +71,12 @@ def head(title, desc, page_css="", fragments=(), moment=None):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1c1c1c">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -92,7 +118,7 @@ def header(current):
     <nav class="nav__links" aria-label="Main">
 {links}
     </nav>
-    <a class="nav__logo" href="index.html">Fendr</a>
+    <a class="nav__logo" href="index.html">{LOGO}</a>
     <div class="nav__actions">
       <a class="nav__link" href="about.html"{about_cur}>About</a>
       <a class="btn btn--primary" href="{PILOT}">Request a pilot</a>
@@ -147,12 +173,12 @@ def footer(close_h="Request a pilot", close_line="For merchant ops teams in Indi
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="index.html">Fendr</a>
+          <a class="nav__logo" href="index.html">{LOGO}</a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="#contact">Contact</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
       </div>
       <div class="footer__legal">
@@ -564,6 +590,7 @@ about_body = hero(
     "About Fendr, a dispute desk prototype from Chennai",
     "Fendr is a prototype that tests whether a merchant's ops team can resolve UPI and card payment problems, including ones an AI agent caused, in one place.",
     [("Built by", f"{FOUNDER}, {FOUNDER_TITLE}"), ("Based in", "Chennai"), ("Started", "November 2026"), ("Status", "Prototype, synthetic data")],
+    ("brand.html", "See the brand"),
 ) + split_section(
     "story", "Why a dispute desk",
     f"{FOUNDER} learned the payments domain through the Techcanvass Payments course and built Fendr to test whether the problem is real.",
@@ -581,6 +608,135 @@ about_body = hero(
 page("about.html", "About Fendr: a dispute desk prototype from Chennai",
      "Why Fendr exists, who builds it and what has been tested so far, on synthetic data with no production users.",
      "about.html", about_body, page_css="  #story .score { min-height: 400px; }")
+
+# ------------------------------------------------------------------------------------------------------ brand
+# Every file shown here is copied from the brand kit (design/brand/kit/) by sync_brand(); the rules behind them
+# are in design/brand/fendr_brand_system.md and decision D20.
+B = "assets/brand"
+ICON_NAMES = [("upi-complaint", "UPI complaint"), ("card-chargeback", "Card chargeback"), ("autopay-mandate", "AutoPay mandate"),
+              ("deadline-clock", "Deadline"), ("evidence-pack", "Evidence pack"), ("approval", "Approval"),
+              ("refund", "Refund"), ("fight-dispute", "Fight"), ("fraud-routed", "Fraud routed"),
+              ("ai-agent", "AI agent"), ("rules-book", "Rules book"), ("audit-log", "Audit log")]
+SWATCHES = [("Paper", "#F6F5F0", "60%", "#1C1C1C"), ("Ink", "#1C1C1C", "30%", "#F6F5F0"), ("Sand", "#C8C5BA", "with ink", "#1C1C1C"),
+            ("Sage", "#8FA68E", "8%", "#1C1C1C"), ("Sage 600", "#617760", "on light", "#F6F5F0"), ("Snag amber", "#A8481A", "2%", "#F6F5F0")]
+STATUS_TAGS = [("↺ Refund", "#1F7A4D"), ("◷ Due soon", "#9A6A00"), ("! Overdue", "#B42318"), ("? Verify rule", "#5B3FB0")]
+
+logo_panel = f"""<div class="ui ui-panel bk" role="img" aria-label="The Fendr logo: two swept bars over an amber wheel, shown large on ink, at three small sizes, and on paper">
+            <div class="bk__stage"><img src="{B}/logo/fendr-mark-dark.svg" alt="" class="bk__mark"></div>
+            <div class="bk__sizes"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:48px"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:32px"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:16px"><span class="bk__cap">48, 32 and 16 px</span></div>
+            <div class="bk__paper"><img src="{B}/logo/fendr-horizontal-light-sage.svg" alt="" style="height:56px"></div>
+          </div>"""
+swatch_panel = ('<div class="ui ui-panel bk bk--paper" role="img" aria-label="The palette: paper, ink, sand, sage, sage 600 and snag amber, '
+                'a bar of their shares, and four status tags">\n            <div class="bk__sw">'
+                + "".join(f'<div style="background:{h};color:{t}"><b>{n}</b><span>{h} · {s}</span></div>' for n, h, s, t in SWATCHES)
+                + '</div>\n            <div class="bk__bar"><i style="flex:60;background:#F6F5F0"></i><i style="flex:22;background:#1C1C1C"></i>'
+                  '<i style="flex:8;background:#C8C5BA"></i><i style="flex:8;background:#8FA68E"></i><i style="flex:2;background:#A8481A"></i></div>'
+                + '\n            <div class="bk__tags">' + "".join(f'<span style="color:{h};border-color:{h}">{w}</span>' for w, h in STATUS_TAGS)
+                + '</div>\n          </div>')
+icon_panel = ('<div class="ui ui-panel bk bk--paper" role="img" aria-label="Twelve line icons in one style, from UPI complaint to audit log">\n            <div class="bk__icons">'
+              + "".join(f'<figure><img src="{B}/icons/ink/icon-{n}.svg" alt="" width="40" height="40"><figcaption>{w}</figcaption></figure>' for n, w in ICON_NAMES)
+              + '</div>\n          </div>')
+illus_panel = ('<div class="ui ui-panel bk bk--paper" role="img" aria-label="Four ink-line illustrations: a receipt trail with one amber receipt, an evidence pack, a deadline calendar and an agent passing a signed mandate to a shop">\n            <div class="bk__ill">'
+               + "".join(f'<img src="{B}/illustrations/{n}.png" alt="">' for n in ("illus-receipt-trail", "illus-evidence-pack", "illus-deadline", "illus-agent-mandate"))
+               + '</div>\n          </div>')
+
+DL_FILES = [("fendr-horizontal-dark.svg", "#1c1c1c", "On dark"), ("fendr-horizontal-light-sage.svg", "#f6f5f0", "On light"),
+            ("fendr-mark-dark-tile.svg", "#f6f5f0", "Mark only"), ("fendr-horizontal-black.svg", "#ffffff", "One color")]
+DL_PANEL = ('<div class="ui ui-panel bk bk--paper"><div class="bk__dl">'
+            + "".join(f'<a href="{B}/logo/{f}" download style="background:{bg}"><img src="{B}/logo/{f}" alt=""><span>{w} · SVG</span></a>' for f, bg, w in DL_FILES)
+            + '</div></div>')
+
+brand_body = hero(
+    "The Fendr brand, and why it looks this way",
+    "A calm ink-and-paper system for ops teams who work a case queue all day, with one spark of amber for the payment at stake.",
+    [("Core colors", "4, plus 4 for status"), ("Typefaces", "3, all free"), ("Icons", "12, one line style"), ("Made with", "AI drafts, rebuilt in code")],
+    ("#downloads", "Download the logo"),
+) + split_section(
+    "logo", "A logo of fenders over a wheel",
+    "The name comes from fender, which began in Middle English as a short form of defender. The mark draws that idea.",
+    rows([("The shape", "Two swept bars ride over a wheel, like a car's fenders. A fender takes what the road throws up so the car keeps moving.", "Fenders"),
+          ("The job", "Fendr takes the disputes and complaints, so the merchant's payments keep moving.", "Defend"),
+          ("The rails", "The two bars are also the two payment rails the desk covers.", "UPI, cards"),
+          ("The wheel", "Amber, the one color kept for the payment at stake.", "Amber")]),
+    logo_panel,
+) + split_section(
+    "colors", "Colors that leave room for status",
+    "Ops teams read a queue by its status colors, so the brand stays neutral and lets overdue, refund and verify speak.",
+    rows([("Paper and ink", "Warm, low-glare neutrals: the look of a well-kept ledger, kind to a long shift.", "90%"),
+          ("Sage", "A quiet green that nods to money, far enough from refund green to never read as success.", "8%"),
+          ("Snag amber", "Rare on purpose: the logo's wheel and the fight decision, nothing else.", "2%"),
+          ("Status colors", "Green, ochre, red and violet, each always paired with a word and an icon.", "Product only")]),
+    swatch_panel, extra_cls=" ground-inverse",
+) + split_section(
+    "type", "Type and icons for a case queue",
+    "One type family for headings and text, a mono face so case IDs and amounts line up, and icons that never compete with status.",
+    rows([("Headings", "Funnel Display: geometric, with some character.", "Display"),
+          ("Text", "Funnel Sans, the same family, so headings and text match.", "Text"),
+          ("IDs and amounts", "DM Mono, so C-0077 and ₹1,00,000 line up in columns.", "Mono"),
+          ("Icons", "Twelve line icons in ink, one per case type or action.", "12")]),
+    icon_panel,
+) + split_section(
+    "process", "How the brand was made: AI drafts, then checks",
+    "An AI design tool drafted the logo and kit. Every file was checked against written rules, and whatever failed was rebuilt in code.",
+    rows([("Drafted", "Recraft, an AI design tool, made the logo, icons and illustrations.", "AI drafts"),
+          ("Checked", "Each file was checked for exact colors, spelling, size and anything missing.", "36 files"),
+          ("Rebuilt", "One script redraws every logo version and sets all text in the real fonts.", "build_kit.py"),
+          ("Recorded", "Each choice and its reason is in the decision log.", "D19, D20")]),
+    log_mock("Brand kit · checks", "8 to 9 Dec", [
+        ("Post", "Spelling failed", "complaints and chargebacks misspelled; rebuilt"),
+        ("Logo", "Colors drifted", "near-black in place of ink; reset"),
+        ("Logo", "Dot not round", "17% wider than tall; redrawn"),
+        ("Guide", "Shares wrong", "sage shown at 15%, rule is 8%; rebuilt"),
+        ("Export", "Files missing", "2 illustrations; exported again"),
+        ("Icons", "Box behind", "paper square removed; one ink"),
+    ], "Six checks the AI drafts failed, each with its fix: a misspelled post, drifted colors, an oval dot, wrong color shares, two missing files and icon backgrounds"),
+) + split_section(
+    "drawings", "Illustrations in fine ink lines",
+    "Drawn like a careful sketch on paper, with amber only on the one item that got caught.",
+    rows([("Receipt trail", "Six receipts, one caught.", "Home"),
+          ("Evidence pack", "Order, delivery and payment records going into one folder.", "Product"),
+          ("Deadline", "A calendar and clock: the clock code starts on every case.", "Rules"),
+          ("Agent mandate", "A shopper's agent hands a signed mandate to the shop.", "Agents")]),
+    illus_panel, extra_cls=" ground-inverse",
+) + split_section(
+    "downloads", "Download the Fendr logo",
+    "SVG files, sharp at any size. Pick the one made for the background it sits on.",
+    rows([("Clear space", "Keep space around it at least as tall as the wordmark's e.", "1 e"),
+          ("Don't change it", "No stretching, recoloring, outlines or shadows, and no busy photos behind it.", "As is"),
+          ("Why not blue", "Many Indian payment brands use blue or purple; a provider-neutral desk shouldn't look like any provider.", "Neutral"),
+          ("AI was used", "Recraft drafted it; each file was checked and rebuilt in code where it failed.", "Disclosed")]),
+    DL_PANEL,
+)
+
+BRAND_CSS = """  .bk { min-height: 440px; display: grid; gap: 16px; align-content: start; padding: 20px; }
+  .bk__stage { background: #1c1c1c; border-radius: 4px; display: grid; place-items: center; height: 220px; }
+  .bk__mark { height: 150px; }
+  .bk__sizes { display: flex; align-items: center; gap: 24px; padding: 14px 18px; background: #1c1c1c; border-radius: 4px; }
+  .bk__cap { margin-left: auto; color: var(--u-muted); font: 400 13px/1 var(--ui-mono); }
+  .bk__paper { background: #f6f5f0; border-radius: 4px; display: grid; place-items: center; height: 110px; }
+  .bk--paper { background: #f6f5f0; color: #1c1c1c; border-color: #d7d6d0; }
+  .bk__sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bk__sw div { height: 104px; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #d7d6d0; }
+  .bk__sw b { font: 500 16px/1.1 var(--font-display); }
+  .bk__sw span { font: 400 12px/1.2 var(--font-mono); }
+  .bk__bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; border: 1px solid #d7d6d0; }
+  .bk__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bk__tags span { font: 500 13px/1 var(--font-text); padding: 7px 10px; border: 1px solid; border-radius: 4px; background: #fff; }
+  .bk__icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .bk__icons figure { margin: 0; padding: 16px 6px 12px; display: grid; justify-items: center; gap: 10px; background: #fff; border: 1px solid #e3e1db; border-radius: 4px; }
+  .bk__icons figcaption { font: 400 12px/1.2 var(--font-text); color: #5b5954; text-align: center; }
+  .bk__ill { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk__ill img { width: 100%; display: block; border-radius: 4px; border: 1px solid #e3e1db; }
+  .bk__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk__dl a { display: grid; grid-template-rows: 1fr auto; height: 190px; border: 1px solid #d7d6d0; border-radius: 4px; text-decoration: none; overflow: hidden; }
+  .bk__dl img { max-width: 70%; max-height: 64px; place-self: center; }
+  .bk__dl span { background: #f6f5f0; color: #1c1c1c; font: 500 13px/1 var(--font-text); padding: 12px; border-top: 1px solid #d7d6d0; }
+  .bk__dl a:hover span { background: #ebe9e4; }
+  #process .log { min-height: 440px; }
+  @media (max-width: 639px) { .bk__sw { grid-template-columns: 1fr 1fr; } .bk__icons { grid-template-columns: repeat(3, 1fr); } .bk__mark { height: 110px; } }"""
+page("brand.html", "Fendr brand: the logo, colors, type and how they were made",
+     "Why Fendr looks the way it does: a logo of fenders over a wheel, an ink-and-paper palette that leaves room for status, and AI drafts checked and rebuilt in code.",
+     "brand.html", brand_body, page_css=BRAND_CSS)
 
 # --------------------------------------------------------------------------------------------- privacy, terms
 def legal(name, title, h1, lead, items):

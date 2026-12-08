@@ -240,4 +240,7 @@ A running record of what was built, what I decided, and what confused me. It bec
 ### What surprised me
 - **The AI design agent's own summary wasn't reliable.** It reported text as "exact" that was misspelled, and it left two illustrations out of the export. Checking every file myself was the only way to catch that.
 - **About 275 Recraft credits** made the first kit, and a second round redid two illustrations.
+- **The website got the brand on 9 Dec:**
+  - the logo in the nav and footer, a browser-tab icon and a link preview;
+  - a new Brand page explaining the logo (fenders over a wheel; "fender" began as a short form of "defender"), the colors, the type, and how AI drafts were checked and rebuilt in code.
 

@@ -164,3 +164,21 @@ Then open http://localhost:4321.
   - The 3D evidence-pack scroll scene in section 6 was **not built**. A drawn case window does the same job, and loads faster.
 
 **Not done yet:** a real domain, a share image (`share.jpg` is referenced but not made), the logo (concepts are in `design/logo/concepts.html`), and hosting (needs your approval).
+
+## 9. Brand page and logo (9 Dec 2026)
+
+- **New page, `site/brand.html`,** linked from About (hero button) and from the footer on every page. Sections:
+  - the logo: fenders over a wheel, with the name's origin;
+  - colors that leave room for status;
+  - type and icons;
+  - how the brand was made: AI drafts, the checks they failed, and the rebuild in code;
+  - illustrations;
+  - logo downloads.
+- **The logo is on every page:** the nav, the footer, the browser-tab icon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) and the link-preview image `share.jpg`, 1200 x 630.
+- **The kit files come from `design/brand/kit/`.** `site/tools/build_pages.py` copies them into `site/assets/brand/` each time it runs, so the site folder stays self-contained.
+- **Checks on the Brand page:**
+  - Copy check: no failures.
+  - Layout check: no findings at 1440, 1024, 820 and 768.
+  - At 390: the next section's top edge shows below a section. Other pages (for example Trust) show the same thing.
+- **Home:** the partners section is a little sparse at 1440 (49% against an aim of 55%). This was already there before this change.
+
