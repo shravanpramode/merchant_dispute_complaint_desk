@@ -75,7 +75,7 @@ export default function Approvals() {
             <li key={a.approval_id} className="rounded-xl border border-line bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <Link className="font-mono text-refund-text underline" href={`/desk/cases/${a.case_id}`}>{a.case_id}</Link>{" "}
+                  <Link className="font-mono text-brand-text underline" href={`/desk/cases/${a.case_id}`}>{a.case_id}</Link>{" "}
                   <span className="font-medium">{a.action.replaceAll("_", " ")}</span>{" "}
                   {a.amount_paise ? <span className="font-mono">{rupees(a.amount_paise)}</span> : null}
                 </div>

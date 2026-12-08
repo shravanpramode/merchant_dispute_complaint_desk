@@ -140,7 +140,7 @@ export default function CaseView() {
                     ["Title", clock.rule_title],
                     ["Citation", clock.citation],
                     ["Status", clock.rule_status],
-                    ["Source", clock.source_url ? <a key="s" className="text-refund-text underline" href={clock.source_url} target="_blank" rel="noreferrer">open source</a> : "not linked"],
+                    ["Source", clock.source_url ? <a key="s" className="text-brand-text underline" href={clock.source_url} target="_blank" rel="noreferrer">open source</a> : "not linked"],
                   ]} />
                   <Explain term="a verify flag">The rule has not yet been checked against its primary source (an RBI, NPCI or card-network document). The desk still uses it, but shows the flag so nobody treats it as settled.</Explain>
                 </div>
@@ -297,7 +297,7 @@ function ActionPanel({ id, data, latest, onDone }: { id: string; data: Json; lat
       {pendingAppr && (
         <p className="mb-3 text-sm">
           Waiting for approval ({pendingAppr.band}).{" "}
-          <Link className="text-refund-text underline" href="/desk/approvals">Open the approval queue →</Link>
+          <Link className="text-brand-text underline" href="/desk/approvals">Open the approval queue →</Link>
         </p>
       )}
       {closed ? (
@@ -329,7 +329,7 @@ function ActionPanel({ id, data, latest, onDone }: { id: string; data: Json; lat
         </div>
       )}
       {result && (
-        <div className={`mt-3 rounded-lg p-3 text-sm ${result.status === 403 ? "bg-bad-soft text-bad" : result.status === 202 ? "bg-fight-soft text-fight-text" : result.status < 300 ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>
+        <div className={`mt-3 rounded-lg p-3 text-sm ${result.status === 403 ? "bg-bad-soft text-bad" : result.status === 202 ? "bg-brand-soft text-brand-text" : result.status < 300 ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>
           <strong>{result.status}</strong>{" "}
           {result.body?.result ?? result.body?.status ?? result.body?.error}
           <div className="mt-1">{result.body?.why ?? result.body?.message ?? result.body?.detail ?? result.body?.simulated}</div>

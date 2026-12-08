@@ -53,7 +53,7 @@ export default function Intake() {
         </div>
       </Card>
       {log.map((r, i) => (
-        <div key={i} className={`rounded-xl border p-4 text-sm ${r.status === 201 ? "border-ok/30 bg-ok-soft" : r.status === 200 ? "border-refund/30 bg-refund-soft" : "border-bad/30 bg-bad-soft"}`}>
+        <div key={i} className={`rounded-xl border p-4 text-sm ${r.status === 201 ? "border-ok/30 bg-ok-soft" : r.status === 200 ? "border-brand-text/30 bg-brand-soft" : "border-bad/30 bg-bad-soft"}`}>
           <div className="flex flex-wrap items-center gap-2">
             <strong>{r.status}</strong>
             {r.body?.case_id && <Link className="font-mono underline" href={`/desk/cases/${r.body.case_id}`}>{r.body.case_id}</Link>}

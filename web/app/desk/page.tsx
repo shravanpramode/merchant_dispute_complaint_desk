@@ -47,9 +47,9 @@ export default function Queue() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           ["Open cases", cases.length, ""],
-          ["Due within 24 hours", due24, "text-fight-text"],
-          ["Waiting for approval", pending, "text-refund-text"],
-          ["Clock rule still to verify", verify, "text-warn"],
+          ["Due within 24 hours", due24, "text-warn"],
+          ["Waiting for approval", pending, "text-brand-text"],
+          ["Clock rule still to verify", verify, "text-verify"],
         ].map(([label, n, cls]) => (
           <div key={label as string} className="rounded-xl border border-line bg-white p-4">
             <div className={`font-display text-3xl font-bold ${cls}`}>{n as number}</div>
@@ -74,7 +74,7 @@ export default function Queue() {
             <Link href={`/desk/cases/${c.id}`} className="block rounded-xl border border-line bg-white p-4">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-sm">{c.id}</span>
-                <span className={`text-sm font-semibold ${c.hours_left !== null && c.hours_left <= 24 ? "text-fight-text" : ""}`}>{hoursLeft(c.hours_left)}</span>
+                <span className={`text-sm font-semibold ${clockTone(c.hours_left)}`}>{hoursLeft(c.hours_left)}</span>
               </div>
               <div className="mt-1 font-medium">{TYPE_NAMES[c.case_type] ?? "Unsorted"}</div>
               <div className="mt-1 text-sm text-muted">{c.merchant} · {RAIL_NAMES[c.rail] ?? "-"} · {rupees(c.amount_paise)}</div>
@@ -96,12 +96,12 @@ export default function Queue() {
           <tbody>
             {shown.map((c) => (
               <tr key={c.id} className="border-t border-line hover:bg-paper">
-                <td className="whitespace-nowrap px-3 py-2 font-mono"><Link className="text-refund-text underline" href={`/desk/cases/${c.id}`}>{c.id}</Link></td>
+                <td className="whitespace-nowrap px-3 py-2 font-mono"><Link className="text-brand-text underline" href={`/desk/cases/${c.id}`}>{c.id}</Link></td>
                 <td className="px-3 py-2">{TYPE_NAMES[c.case_type] ?? "Unsorted"} <span className="text-xs text-muted">({c.case_type})</span></td>
                 <td className="px-3 py-2">{RAIL_NAMES[c.rail] ?? "-"}{c.network ? ` · ${c.network[0]}${c.network.slice(1).toLowerCase()}` : ""}</td>
                 <td className="px-3 py-2">{c.merchant}<div className="text-xs text-muted">{c.psp}</div></td>
                 <td className="px-3 py-2 text-right font-mono">{rupees(c.amount_paise)}</td>
-                <td className={`px-3 py-2 ${c.hours_left !== null && c.hours_left <= 24 ? "font-semibold text-fight-text" : ""}`}>
+                <td className={`px-3 py-2 ${clockTone(c.hours_left)}`}>
                   {hoursLeft(c.hours_left)}<div className="text-xs font-normal text-muted">{when(c.due_at)}</div>
                 </td>
                 <td className="px-3 py-2"><span className="font-mono text-xs">{c.rule_id ?? "-"}</span> {(c.flags ?? []).includes("rule_verify") && <Verify />}</td>
@@ -113,4 +113,12 @@ export default function Queue() {
       </div>
     </div>
   );
+}
+
+// Overdue = red, due within 24 hours = ochre. The words ("overdue", "left") always show next to the color.
+function clockTone(h: number | null | undefined) {
+  if (h === null || h === undefined) return "";
+  if (h < 0) return "font-semibold text-bad";
+  if (h <= 24) return "font-semibold text-warn";
+  return "";
 }

@@ -1,27 +1,37 @@
 @import "tailwindcss";
 
-/* Fendr brand: ink and paper, orange = fight (deflect the bad ones), blue = fair refund. */
+/* Fendr brand colors, from design/brand/tokens.css (light roles).
+   Ink and paper carry the page. Amber ("snag") marks the fight: the one payment worth contesting.
+   Green marks a fair refund. Status colors always come with a word, never color alone. */
 @theme inline {
-  --color-ink: #0b1220;
-  --color-ink-2: #1c2538;
-  --color-paper: #f5f6f8;
-  --color-line: #e3e6ec;
-  --color-muted: #5b6475;
-  --color-fight: #f08a3c;
-  --color-fight-text: #b45309;
-  --color-fight-soft: #fff1e6;
-  --color-refund: #3b82f6;
-  --color-refund-text: #1d4ed8;
-  --color-refund-soft: #e8f0fe;
-  --color-ok: #15803d;
-  --color-ok-soft: #e7f6ec;
-  --color-bad: #b91c1c;
-  --color-bad-soft: #fdecec;
-  --color-warn: #a16207;
-  --color-warn-soft: #fef6dc;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-grotesk);
-  --font-mono: var(--font-mono-jb);
+  --color-ink: #1c1c1c;          /* text, primary buttons, dark bars */
+  --color-ink-2: #312f2b;        /* hover on dark, secondary text */
+  --color-paper: #f6f5f0;        /* page background */
+  --color-line: #d7d6d0;         /* borders and dividers */
+  --color-muted: #5b5954;        /* secondary text */
+  --color-sage: #8fa68e;         /* brand accent on dark */
+  --color-brand-text: #394938;   /* links and brand text on light (sage 800) */
+  --color-brand-soft: #e5ece4;
+  --color-fight: #a8481a;        /* snag amber: fight a dispute */
+  --color-fight-text: #a8481a;
+  --color-fight-soft: #fff2ed;
+  --color-fight-on-dark: #faa684;
+  --color-refund: #1f7a4d;       /* fair refund */
+  --color-refund-text: #1f7a4d;
+  --color-refund-soft: #ebf9f0;
+  --color-refund-on-dark: #8ecfa7;
+  --color-ok: #1f7a4d;
+  --color-ok-soft: #ebf9f0;
+  --color-bad: #b42318;          /* overdue, failed checks */
+  --color-bad-soft: #fff2ef;
+  --color-bad-on-dark: #fea193;
+  --color-warn: #775104;         /* due soon (ochre) */
+  --color-warn-soft: #fdf4e6;
+  --color-verify: #5b3fb0;       /* rule not yet checked against its source */
+  --color-verify-soft: #f4f4ff;
+  --font-sans: var(--font-funnel-sans);
+  --font-display: var(--font-funnel-display);
+  --font-mono: var(--font-dm-mono);
 }
 
 body {
@@ -29,7 +39,12 @@ body {
   color: var(--color-ink);
 }
 
-/* Landing hero: dots bounce off the fender (fight) or pass through to the refund lane. */
+:focus-visible {
+  outline: 2px solid #617760; /* sage 600 */
+  outline-offset: 2px;
+}
+
+/* Landing hero: amber dots bounce off the fender (fight); green dots pass through to the refund lane. */
 .fender-dot {
   position: absolute;
   width: 12px;
@@ -38,12 +53,12 @@ body {
   offset-rotate: 0deg;
 }
 .fender-dot.fight {
-  background: var(--color-fight);
+  background: var(--color-fight-on-dark);
   offset-path: path("M 0 70 L 250 70 L 120 10");
   animation: travel 3.2s ease-in-out infinite;
 }
 .fender-dot.refund {
-  background: var(--color-refund);
+  background: var(--color-refund-on-dark);
   offset-path: path("M 0 120 L 420 120");
   animation: travel 3.2s linear infinite;
 }

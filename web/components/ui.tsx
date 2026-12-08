@@ -2,16 +2,8 @@ import Link from "next/link";
 import { HONESTY } from "@/lib/api";
 
 export function Logo({ dark = false }: { dark?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
-        <path d="M5 21 Q14 3 23 21" fill="none" stroke={dark ? "#f5f6f8" : "#0b1220"} strokeWidth="3" strokeLinecap="round" />
-        <circle cx="8" cy="8" r="3" fill="#f08a3c" />
-        <circle cx="14" cy="24" r="3" fill="#3b82f6" />
-      </svg>
-      <span className={dark ? "text-paper" : "text-ink"}>Fendr</span>
-    </span>
-  );
+  // Brand kit logo: an F of two fenders (the UPI and card rails) over an amber wheel (the payment at stake).
+  return <img src={dark ? "/brand/fendr-horizontal-dark.svg" : "/brand/fendr-horizontal-light-sage.svg"} alt="Fendr" width={86} height={28} className="h-7 w-auto" />;
 }
 
 export function Footer() {
@@ -22,7 +14,7 @@ export function Footer() {
   );
 }
 
-export function Pill({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "fight" | "refund" | "ok" | "bad" | "warn" | "ink" }) {
+export function Pill({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "fight" | "refund" | "ok" | "bad" | "warn" | "verify" | "ink" }) {
   const tones: Record<string, string> = {
     plain: "bg-paper text-ink-2 border-line",
     fight: "bg-fight-soft text-fight-text border-fight/40",
@@ -30,6 +22,7 @@ export function Pill({ children, tone = "plain" }: { children: React.ReactNode; 
     ok: "bg-ok-soft text-ok border-ok/30",
     bad: "bg-bad-soft text-bad border-bad/30",
     warn: "bg-warn-soft text-warn border-warn/30",
+    verify: "bg-verify-soft text-verify border-verify/30",
     ink: "bg-ink text-paper border-ink",
   };
   return <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
@@ -37,7 +30,7 @@ export function Pill({ children, tone = "plain" }: { children: React.ReactNode; 
 
 export function Verify() {
   return (
-    <Pill tone="warn">
+    <Pill tone="verify">
       <span aria-hidden>⚠</span> verify
     </Pill>
   );

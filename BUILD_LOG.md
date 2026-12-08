@@ -243,4 +243,9 @@ A running record of what was built, what I decided, and what confused me. It bec
 - **The website got the brand on 9 Dec:**
   - the logo in the nav and footer, a browser-tab icon and a link preview;
   - a new Brand page explaining the logo (fenders over a wheel; "fender" began as a short form of "defender"), the colors, the type, and how AI drafts were checked and rebuilt in code.
+- **The desk app got the brand on 9 Dec too** (`web/`):
+  - the old navy, orange and blue became ink, paper, sage and amber; the fonts became Funnel Display, Funnel Sans and DM Mono;
+  - the kit logo is in the nav, and the kit icons are in the browser tab;
+  - each status now has one meaning: amber = fight, green = refund, ochre = due within 24 hours, red = overdue, violet = rule still to verify (it was ochre before, the same as "due soon").
+  - One snag: DM Mono needed its "latin-ext" set loaded, or the ₹ sign showed in a different font.
 

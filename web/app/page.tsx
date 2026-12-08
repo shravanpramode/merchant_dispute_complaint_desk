@@ -19,7 +19,7 @@ export default function Landing() {
         </div>
         <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 md:grid-cols-2 md:items-center">
           <div>
-            <p className="mb-3 text-sm uppercase tracking-widest text-fight">For a merchant&apos;s payment-ops team</p>
+            <p className="mb-3 text-sm uppercase tracking-widest text-fight-on-dark">For a merchant&apos;s payment-ops team</p>
             <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl">Fight the bad ones. Refund the fair ones.</h1>
             <p className="mt-4 max-w-xl text-paper/80">
               Fendr is a prototype desk that puts UPI and card disputes, failed payments and mandate complaints from several PSPs into one
@@ -31,11 +31,11 @@ export default function Landing() {
             </div>
             <p className="mt-6 text-xs text-paper/60">Prototype on synthetic data; no production users.</p>
           </div>
-          <div className="relative mx-auto h-40 w-[420px] max-w-full overflow-hidden" aria-label="Orange dots bounce off a fender; blue dots pass through to a refund lane">
+          <div className="relative mx-auto h-40 w-[420px] max-w-full overflow-hidden" aria-label="Amber dots bounce off a fender; green dots pass through to a refund lane">
             <svg className="absolute inset-0" width="420" height="160" aria-hidden>
-              <path d="M 250 20 Q 290 70 250 120" fill="none" stroke="#f5f6f8" strokeWidth="6" strokeLinecap="round" />
-              <text x="300" y="150" fill="#3b82f6" fontSize="11" fontFamily="monospace">REFUND LANE →</text>
-              <text x="40" y="20" fill="#f08a3c" fontSize="11" fontFamily="monospace">← DEFLECTED</text>
+              <path d="M 250 20 Q 290 70 250 120" fill="none" stroke="#f6f5f0" strokeWidth="6" strokeLinecap="round" />
+              <text x="300" y="150" fill="#8ecfa7" fontSize="11" fontFamily="monospace">REFUND LANE →</text>
+              <text x="40" y="20" fill="#faa684" fontSize="11" fontFamily="monospace">← DEFLECTED</text>
             </svg>
             <span className="fender-dot fight" />
             <span className="fender-dot fight d2" />
@@ -79,11 +79,11 @@ export default function Landing() {
             <p className="mt-2 text-sm">Sort the case, pull records, compute the deadline, draft the evidence, answer status questions, route fraud claims to the risk team.</p>
           </div>
           <div className="rounded-xl bg-ink p-5 text-paper">
-            <div className="font-mono text-xs text-fight">CONFIRMS FIRST</div>
+            <div className="font-mono text-xs text-fight-on-dark">CONFIRMS FIRST</div>
             <p className="mt-2 text-sm">Refund, accept a chargeback, submit a dispute reply, contact the customer. The right approver signs off by amount.</p>
           </div>
           <div className="rounded-xl bg-ink p-5 text-paper">
-            <div className="font-mono text-xs text-[#f87171]">NEVER</div>
+            <div className="font-mono text-xs text-bad-on-dark">NEVER</div>
             <p className="mt-2 text-sm">Change a spend cap or mandate, move money above the limit, delete records, edit rules, or decide a fraud claim.</p>
           </div>
         </section>
