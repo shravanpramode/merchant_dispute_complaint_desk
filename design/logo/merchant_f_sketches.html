@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fendr: merchant F sketches for Recraft</title>
+<style>
+  body { margin: 0; padding: 48px; background: #1c1c1c; color: #f1f1ef; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { font-weight: 500; margin: 0 0 8px; }
+  p.lead { color: #c9c9c4; max-width: 760px; margin: 0 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .card { background: #262626; border: 1px solid #3a3a3a; border-radius: 8px; padding: 24px; display: grid; gap: 16px; }
+  .art { background: #c8c5ba; border-radius: 6px; display: grid; place-items: center; height: 200px; }
+  .sizes { display: flex; gap: 16px; align-items: center; color: #9a9b96; font-size: 13px; }
+  .sizes span.chip { display: inline-grid; place-items: center; background: #f4f3ef; border-radius: 4px; padding: 6px; }
+  .sizes span.chip.dark { background: #1c1c1c; border: 1px solid #444; }
+  h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .story { margin: 0; color: #e4e4e0; }
+  .tag { font: 13px/1.4 ui-monospace, monospace; color: #b9cdb8; }
+  .note { margin-top: 48px; color: #9a9b96; font-size: 14px; max-width: 760px; }
+</style>
+</head>
+<body>
+<h1>Merchant F: six rough directions to brief Recraft</h1>
+<p class="lead">These are rough sketches to choose a direction, not finished logos. Recraft will draw the real ones. Each sketch shows the idea large, then at 32 and 16 pixels (browser-tab size), because a logo that fails at 16 pixels fails everywhere.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- 1. Two rails -->
+  <symbol id="rails" viewBox="0 0 120 120">
+    <rect x="30" y="18" width="20" height="84" rx="5" fill="#1c1c1c"/>
+    <rect x="30" y="18" width="64" height="18" rx="5" fill="#1c1c1c"/>
+    <rect x="30" y="52" width="46" height="18" rx="5" fill="#1c1c1c"/>
+    <rect x="80" y="52" width="14" height="18" rx="5" fill="#5f7a5e"/>
+  </symbol>
+  <!-- 2. Awning -->
+  <symbol id="awning" viewBox="0 0 120 120">
+    <rect x="30" y="20" width="20" height="82" rx="4" fill="#1c1c1c"/>
+    <path d="M28 18 H96 V34 a11.33 11.33 0 0 1 -22.67 0 a11.33 11.33 0 0 1 -22.67 0 a11.33 11.33 0 0 1 -22.66 0 Z" fill="#5f7a5e"/>
+    <rect x="30" y="60" width="48" height="14" rx="4" fill="#1c1c1c"/>
+  </symbol>
+  <!-- 3. Receipt -->
+  <symbol id="receipt" viewBox="0 0 120 120">
+    <path d="M30 18 H82 L92 28 V36 H52 V52 H78 V68 H52 V96 l-5.5 7 l-5.5 -7 l-5.5 7 l-5.5 -7 Z" fill="#1c1c1c"/>
+    <path d="M82 18 V28 H92 Z" fill="#5f7a5e"/>
+  </symbol>
+  <!-- 4. Fender -->
+  <symbol id="fender" viewBox="0 0 120 120">
+    <rect x="16" y="34" width="14" height="54" rx="7" fill="#5f7a5e"/>
+    <rect x="36" y="18" width="20" height="84" rx="4" fill="#1c1c1c"/>
+    <rect x="36" y="18" width="62" height="18" rx="4" fill="#1c1c1c"/>
+    <rect x="36" y="52" width="44" height="16" rx="4" fill="#1c1c1c"/>
+  </symbol>
+  <!-- 5. The catch -->
+  <symbol id="catch" viewBox="0 0 120 120">
+    <rect x="30" y="18" width="20" height="84" rx="4" fill="#1c1c1c"/>
+    <rect x="30" y="18" width="64" height="18" rx="4" fill="#1c1c1c"/>
+    <path d="M42 64 H70 a12 12 0 0 0 12 -12" stroke="#1c1c1c" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <circle cx="82" cy="42" r="7" fill="#a8481a"/>
+  </symbol>
+  <!-- 6. Your favourite, upright, with one fold -->
+  <symbol id="fold" viewBox="0 0 120 120">
+    <rect x="30" y="18" width="20" height="84" rx="6" fill="#1c1c1c"/>
+    <rect x="30" y="18" width="64" height="20" rx="6" fill="#1c1c1c"/>
+    <path d="M50 38 H88 L82 46 H50 Z" fill="#5f7a5e"/>
+    <rect x="30" y="56" width="46" height="18" rx="6" fill="#1c1c1c"/>
+    <path d="M50 74 H70 L64 81 H50 Z" fill="#5f7a5e"/>
+  </symbol>
+</svg>
+
+<div class="grid">
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#rails"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#rails"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#rails"/></svg></span> 32 and 16 px</div>
+    <h2>1. Two rails, one desk</h2>
+    <p class="story">The two arms are two payment rails, UPI and cards, joining one upright: the desk. The short green end is the case that got pulled out of the flow.</p>
+    <p class="tag">Merchant signal: weak alone; strong with the story. Best one-line story.</p>
+  </div>
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#awning"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#awning"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#awning"/></svg></span> 32 and 16 px</div>
+    <h2>2. Shop awning</h2>
+    <p class="story">The top arm is a shop awning, the universal sign for "a business". The stem is the shopfront and the lower arm the counter.</p>
+    <p class="tag">Merchant signal: strongest. Risk: reads as a retail or shop brand, not software.</p>
+  </div>
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#receipt"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#receipt"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#receipt"/></svg></span> 32 and 16 px</div>
+    <h2>3. Receipt F</h2>
+    <p class="story">The F is cut from a receipt: torn edge at the bottom, one folded corner for a touch of 3D. Receipts are the merchant's proof, which is what Fendr assembles.</p>
+    <p class="tag">Merchant signal: good (receipts are a seller's document). Gives the "3D but minimal" feel.</p>
+  </div>
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#fender"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#fender"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#fender"/></svg></span> 32 and 16 px</div>
+    <h2>4. Fender</h2>
+    <p class="story">A boat fender is the bumper that protects a ship's side at the dock. Fendr fends off losses on the merchant's side.</p>
+    <p class="tag">Merchant signal: medium. Ties straight to the name.</p>
+  </div>
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#catch"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#catch"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#catch"/></svg></span> 32 and 16 px</div>
+    <h2>5. The catch (concept C)</h2>
+    <p class="story">The lower arm curls up and catches one amber dot, the payment that snagged, as in the site's Paper trail drawing.</p>
+    <p class="tag">Merchant signal: medium. Matches the website art best.</p>
+  </div>
+  <div class="card">
+    <div class="art"><svg width="150" height="150"><use href="#fold"/></svg></div>
+    <div class="sizes"><span class="chip"><svg width="32" height="32"><use href="#fold"/></svg></span><span class="chip"><svg width="16" height="16"><use href="#fold"/></svg></span> 32 and 16 px</div>
+    <h2>6. Your first logo, upright, one fold</h2>
+    <p class="story">The two-bar F you liked, without the forward slant (slant says "fast"; Fendr's promise is "steady and on time"), with a folded underside for gentle depth.</p>
+    <p class="tag">Merchant signal: weak. Safest and cleanest.</p>
+  </div>
+</div>
+
+<p class="note">Sketches use the website's current colors: charcoal #1C1C1C, sand #C8C5BA, a darker sage #5F7A5E for contrast on sand, and the amber #A8481A the site uses for a snagged payment. Prompts for each direction are in design/logo/recraft_brief.md.</p>
+</body>
+</html>

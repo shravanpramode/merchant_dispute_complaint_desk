@@ -1,0 +1,26 @@
+{
+  "clear_space_e_height": 539.4,
+  "horizontal_logo_height": 858.6,
+  "horizontal_logo_width": 3391.1,
+  "icons": [
+    "upi-complaint",
+    "card-chargeback",
+    "autopay-mandate",
+    "deadline-clock",
+    "evidence-pack",
+    "approval",
+    "refund",
+    "fight-dispute",
+    "fraud-routed",
+    "ai-agent",
+    "rules-book",
+    "audit-log"
+  ],
+  "illustrations": [
+    "illus-receipt-trail",
+    "illus-evidence-pack",
+    "illus-deadline",
+    "illus-agent-mandate",
+    "hero-case-queue"
+  ]
+}

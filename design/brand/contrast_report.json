@@ -1,0 +1,272 @@
+[
+  [
+    "light",
+    "Body text",
+    "#1c1c1c",
+    "#f6f5f0",
+    15.61,
+    7,
+    "pass"
+  ],
+  [
+    "light",
+    "Body text on cards",
+    "#1c1c1c",
+    "#ffffff",
+    17.04,
+    7,
+    "pass"
+  ],
+  [
+    "light",
+    "Secondary text",
+    "#5b5954",
+    "#ffffff",
+    7.0,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Hint text",
+    "#72706b",
+    "#ffffff",
+    4.95,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Primary button label",
+    "#ffffff",
+    "#1c1c1c",
+    17.04,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Brand text and links",
+    "#394938",
+    "#ffffff",
+    9.61,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Focus ring vs page",
+    "#617760",
+    "#f6f5f0",
+    4.46,
+    3,
+    "pass"
+  ],
+  [
+    "light",
+    "Brand mark vs page",
+    "#8fa68e",
+    "#f6f5f0",
+    2.4,
+    1.0,
+    "info"
+  ],
+  [
+    "light",
+    "Fight tag",
+    "#a8481a",
+    "#fff2ed",
+    5.32,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Refund tag",
+    "#1f7a4d",
+    "#ebf9f0",
+    4.9,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Accept tag",
+    "#5b5954",
+    "#eae9e6",
+    5.76,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Due-soon tag",
+    "#775104",
+    "#fdf4e6",
+    6.5,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Overdue tag",
+    "#b42318",
+    "#fff2ef",
+    6.01,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "Verify flag",
+    "#5b3fb0",
+    "#f4f4ff",
+    6.91,
+    4.5,
+    "pass"
+  ],
+  [
+    "light",
+    "AI-draft tag",
+    "#394938",
+    "#f2f7f2",
+    8.86,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Body text",
+    "#f1f1ef",
+    "#1c1c1c",
+    15.07,
+    7,
+    "pass"
+  ],
+  [
+    "dark",
+    "Body text on cards",
+    "#f1f1ef",
+    "#262626",
+    13.38,
+    7,
+    "pass"
+  ],
+  [
+    "dark",
+    "Secondary text",
+    "#c9c9c4",
+    "#262626",
+    9.11,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Hint text",
+    "#9a9b96",
+    "#262626",
+    5.41,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Primary button label",
+    "#1c1c1c",
+    "#8fa68e",
+    6.5,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Brand text and links",
+    "#b1c4b0",
+    "#262626",
+    8.21,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Focus ring vs page",
+    "#b1c4b0",
+    "#1c1c1c",
+    9.25,
+    3,
+    "pass"
+  ],
+  [
+    "dark",
+    "Brand mark vs page",
+    "#8fa68e",
+    "#1c1c1c",
+    6.5,
+    1.0,
+    "info"
+  ],
+  [
+    "dark",
+    "Fight tag",
+    "#faa684",
+    "#3a261b",
+    7.37,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Refund tag",
+    "#8ecfa7",
+    "#1c3226",
+    7.59,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Accept tag",
+    "#c9c9c4",
+    "#2f2f2e",
+    8.06,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Due-soon tag",
+    "#dfb677",
+    "#352b14",
+    7.36,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Overdue tag",
+    "#fea193",
+    "#3d1f1c",
+    7.61,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "Verify flag",
+    "#bcb2fe",
+    "#2b2540",
+    7.59,
+    4.5,
+    "pass"
+  ],
+  [
+    "dark",
+    "AI-draft tag",
+    "#b1c4b0",
+    "#2a332a",
+    7.1,
+    4.5,
+    "pass"
+  ]
+]

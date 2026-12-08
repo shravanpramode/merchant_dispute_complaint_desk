@@ -35,6 +35,18 @@
         "site"
       ],
       "port": 4321
+    },
+    {
+      "name": "design",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4322",
+        "--directory",
+        "design"
+      ],
+      "port": 4322
     }
   ]
 }

@@ -54,3 +54,9 @@ skills-lock.json
 
 # design-skill screenshots of the website
 site/shots/
+
+# raw design-tool exports (large); the cleaned brand kit in design/brand/kit/ is what's kept
+design/brand/kit/from-recraft/
+design/logo/final/fendr-brand_tweaked_amber/
+design/logo/to finalize/
+design/logo/review/

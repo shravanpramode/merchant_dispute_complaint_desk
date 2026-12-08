@@ -199,6 +199,40 @@ Using the Claude API is pay-as-you-go: each call costs a small amount based on t
 
 ---
 
+## D19. The name stays Fendr (decided 8 Dec 2026)
+
+**Decision:** keep "Fendr".
+
+**Alternatives considered:** GetPay, Repay, Payback and about 20 other names.
+
+**Why:**
+- **"Get the money back" names describe only one of Fendr's jobs:** fighting false chargebacks. In most of Fendr's cases (failed UPI payments, genuine complaints), it's the *customer* who gets money back. So those names would sound like a shopper's refund app. They would also squeeze Fendr into the crowded card-chargeback niche.
+- **"Fendr" says "defend the merchant"**, which fits the product. It is already built into the website and documents.
+- **The suggested names are taken:**
+  - Repay: a payments company listed on Nasdaq.
+  - PAYBACK: an Indian loyalty program.
+  - Getepay: an Indian payment gateway, too close to GetPay.
+  - Recoup: a Shopify chargeback app, in Fendr's own space.
+
+**Still to check before any real launch:** an India trademark search and the domain. A packaging startup called FENDR exists, and "Vendr" and "Fender" sound close. That is fine for a portfolio prototype.
+
+---
+
+## D20. The logo dot is amber, and the brand kit is rebuilt in code (decided 9 Dec 2026)
+
+**Decision:**
+- The logo's wheel (the dot) is snag amber `#A8481A`, in every two-color version. One-color versions stay all black or all white.
+- Recraft's files are drafts. The kit people use (`design/brand/kit/`) is rebuilt by `design/brand/tools/build_kit.py`: exact brand colors, a true-circle dot, cleaned icons, and every image with words on it laid out with the real logo file and the real fonts.
+
+**Why:**
+- **The shape is a car's fenders over a wheel**, and "fender" began as a short form of "defender". A fender takes the road's hits so the car keeps moving; Fendr takes the disputes so the merchant's payments keep moving. The two bars double as the two rails, UPI and cards.
+- **An amber wheel** gives amber, the rarest brand color, one fixed meaning: the payment at stake.
+- **On light backgrounds the wordmark is sage 600 `#617760`**, not plain sage: plain sage measures 2.4:1 on paper and looks washed out; sage 600 measures 4.5:1. An all-ink version stays for documents and print.
+- **AI image tools drift and misspell.** Recraft's files used `#0A0A0A` instead of ink, its LinkedIn post misspelled "complaints" and "chargebacks", and its guidelines sheet showed the wrong color shares, even though its own summary said the text was exact. Rebuilding from code makes every color and word checkable.
+- Recraft stays the right tool for drawing (icons, illustrations, the hero), which code can't do well.
+
+---
+
 ## Sources
 - Visa Core Rules and Visa Product and Service Rules, 24 Oct 2026: https://usa.visa.com/dam/VCOM/download/about-visa/visa-rules-public.pdf
 - Adyen, dispute timeframes: https://docs.adyen.com/risk-management/understanding-disputes/dispute-timeframes
