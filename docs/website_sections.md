@@ -182,3 +182,49 @@ Then open http://localhost:4321.
   - At 390: the next section's top edge shows below a section. Other pages (for example Trust) show the same thing.
 - **Home:** the partners section is a little sparse at 1440 (49% against an aim of 55%). This was already there before this change.
 
+
+## 10. Feature animations, planned (9 Dec 2026)
+
+Signifyd explains each feature with a short loop: small balls go into a machine (a sorter, a press) and come out changed. Chargeflow uses abstract circles that look calm but don't say what the product does. Fendr will use the Signifyd idea with its own machines, drawn in code (SVG or canvas, like `site/js/trail.js`), not video. Signifyd's visuals will not be copied.
+
+**Shared rules for every loop:**
+- **One ball = one payment problem.** Its shape shows the rail (circle = UPI, rounded square = card, small hexagon = eNACH, wallet and net banking), so color stays free for status.
+- **Colors keep their meaning:** amber = fight, green = refund, violet = rule still to verify, red = overdue. Everything else is ink, sand and sage.
+- **Timing:** 6 to 8 seconds, looping. The loop starts when the section scrolls into view and pauses when it leaves.
+- **Reduced motion:** visitors who turn off motion see one still frame that tells the same story.
+- **Labels:** a one-line caption under each machine says what it does, in plain words.
+
+| # | Feature | The machine | What the visitor sees | What it teaches | Page |
+|---|---|---|---|---|---|
+| 1 | One queue from every PSP (intake) | **Hopper:** four pipes labeled PSP A to D pour into one funnel | Balls of mixed shapes drop in from every pipe and come out as one neat line of case cards | Provider-neutral: one queue, whatever the provider or rail | Home (lead) |
+| 2 | Sorting (triage and pre-sort) | **Sorter:** a conveyor with flip gates and labeled bins | Each ball is weighed by a gate and dropped into its bin (failed payment, chargeback, mandate complaint…). A fraud claim is pushed down a separate chute marked "Risk team" | Every case gets a type and a rail; fraud claims are routed, never decided | Home, Product |
+| 3 | Deadline engine | **Stamp press:** a press stamps each card as it passes under | The press stamps a due date and a small rule tag (for example "RBI TAT, T+5"). Some cards also get a violet "verify" tag | Code sets every clock from a cited rule, and unchecked rules stay flagged | Home, Product |
+| 4 | Evidence builder | **Assembler:** side belts feed parts into a folder | An order slip, delivery proof, payment record, mandate and agent log slide in and stack into one pack; a counter ticks "5 of 5" | One evidence pack from scattered proof | Home, Product |
+| 5 | Fight or refund (recommendation) | **Fender switch:** a curved fender over a fork in the track, the logo shape | Amber balls bounce off the fender into the "Fight" lane; green balls roll through to "Refund"; plain ones go to "Accept" | Fight the bad ones, refund the fair ones | Home (closing loop) |
+| 6 | Autonomy gate | **Three-lane gate:** an open lane, a turnstile and a wall | Safe steps pass straight through; money moves stop at the turnstile until a hand stamps "Approved"; never-list actions bounce off the wall | What the desk does alone, what needs a person, and what it never does | Home, Trust |
+| 7 | Agent spend guard | **Checkpoint with 7 lights:** an agent cursor carries a ball to the checkpoint | Within the mandate: all lights go green and a signed receipt prints. Over the cap: one light turns red, the ball is held, and the receipt is filed as evidence | How an agent's mandate becomes dispute evidence | Agent payments |
+| 8 | Audit log | **Chain:** each action adds a link | Links join one by one; an edited link shows a visible break | A hash-chained log: later edits show | Trust |
+| 9 | Eval bench | **Test rig:** golden-set balls run through the machine; a checker compares each result with the answer key | Ticks and crosses add up into a score | The desk is tested before it is trusted (scores are measured on synthetic data) | Trust |
+| 10 | Rules-change alert | **Watched page with a bell** | A rule document changes; the bell rings and the cases that use that rule light up | Rule changes are caught, not missed | Product |
+
+**Order for the Home "features" section:** 1 → 2 → 3 → 4 → 6, with 5 as the closing loop. Loops 7 to 10 go on their own pages.
+
+### Built so far (9 Dec 2026): machines 1 and 2, as a preview
+
+- **Where:** `site/machines.html` (built by `site/tools/build_pages.py`; not in the nav yet) and `site/js/machines.js`.
+- **How:** lit 3D scenes in Three.js (r149, MIT licence, copied to `site/assets/vendor/`), not flat SVG, because flat lines didn't feel like machines. Soft shadows, a glass hopper, a moving belt, pushers, counters that tick up. Move the pointer over a machine to tilt it a little.
+- **Changes from the plan above:**
+  - Each ball takes its **rail's color as well as its shape** (UPI teal sphere, card blue tile, AutoPay ochre ring, AI-agent violet diamond, from the rail tokens), because shape alone was too hard to read at this size. Status colors stay reserved: the only status color in the machines is red for the fraud flag and the risk team's tray.
+  - Machine 2 uses **pushers instead of flip gates**: a pusher shows "this case goes here" more clearly.
+- **Behavior:** each machine draws only while it is on screen. With reduced motion, it shows one still frame after a few seconds of simulated run. On phones, the small labels are hidden; the copy names the bins.
+- **Next:** once you approve the look, the two machines go onto Home and Product, and machines 3 to 10 follow the same kit.
+
+### Update (9 Dec 2026, later): all ten machines in the "Studio" style
+
+- **Feedback on the 3D version:** cluttered and heavy on the eyes; machines looked like old industrial models; boxes were plain cuboids; items moved too slowly; no hover.
+- **Style comparison:** seven styles were built side by side (`site/machines-styles.html`, kept for reference). Shravan liked A (line, airy) and D (sage) and asked for a mix.
+- **Studio style (A + D):** hairline drawing on near-white with a faint grid, like A; sage only for lights, panels and some parts, like D, so it is less green. Modern parts: bevelled corners, soft gradients, glass tubes, slim legs, dark screens, LED strips. Drawn in plain canvas code (`site/js/studio.js`), no library.
+- **All ten machines** are on `site/machines.html`: intake, sorting, deadline press, evidence builder, fight-or-refund fender, autonomy gate, agent spend guard, audit chain, test bench, rules-change alert.
+- **Fixes asked for:** machine 1's providers now sit side by side behind the hopper, and their tubes enter from the back without crossing it. Items move about twice as fast. Hover lifts the card, speeds the machine up, brightens its lights and tilts it with the pointer.
+- **Honesty in the drawings:** the deadline press shows only rules from the rules table; unchecked ones get a violet "verify" tag. The test bench says "this run, synthetic cases" and makes no accuracy claim. Fraud claims are "routed, never decided".
+- **Next:** pick which machines go onto Home and Product, then place them.

@@ -136,6 +136,7 @@ The finished logo (9 Dec 2026). Files: `design/brand/kit/logo/`. Full guide: `de
 - **On paper (main):** the F in ink `#1C1C1C`, the wordmark in sage 600 `#617760`, the dot in snag amber `#A8481A`. Plain sage `#8FA68E` is too faint on paper (2.4:1); sage 600 is the same green one step darker (4.5:1).
 - **On paper, all ink:** the F and wordmark in ink, the dot in amber. For documents, invoices and print, where a mid-green can wash out.
 - **On ink:** the F in paper `#F6F5F0`, the wordmark in sage `#8FA68E`, the dot in amber.
+- **On its sage tile (added 9 Dec):** the F and wordmark in ink on a sage `#8FA68E` background, the dot in amber. Ink on sage is 6.5:1. The amber wheel is softer here (2.2:1 against sage), so use the sage tile at 32 px and up: profile pictures, stickers, call-to-action bands. Use the ink tile for the browser tab.
 - **The wheel is the only amber in the logo.** It uses the 2% amber budget on purpose: amber means "the payment at stake" everywhere in Fendr.
 - **One color:** all black, or all white. It must work like this for rubber stamps, faxed or printed invoices, embossing and WhatsApp stickers. If a design only works in two colors, reject it.
 - **Minimum size:** 16 px for the symbol alone (the browser tab), 80 px wide for symbol plus wordmark.

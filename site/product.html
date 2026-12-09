@@ -46,7 +46,7 @@
 
 <link rel="stylesheet" href="site.css">
 <style>
-  #steps .log, #rules .score, #roles .score, #compare .score { min-height: 440px; }
+  #steps .log, #rules .score, #roles .score, #ratio .score, #compare .score { min-height: 440px; }
 </style>
 <script src="announce.js"></script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -66,6 +66,7 @@
     </nav>
     <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
     <div class="nav__actions">
+      <a class="nav__link" href="/desk">Live desk</a>
       <a class="nav__link" href="about.html">About</a>
       <a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot</a>
     </div>
@@ -189,6 +190,48 @@
       </div>
     </div>
   </section>
+  <section class="section" id="screens" aria-labelledby="screens-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="screens-h">The working desk, screen by screen</h2>
+        <p class="span-6 start-7">Real screens from the prototype, on synthetic data. <a class="link" href="/desk">Open the live desk</a> to click through them yourself.</p>
+      </div>
+      <div class="shots grid fill">
+        <figure class="shots__main span-8"><a href="/desk"><img src="assets/screens/desk-queue.jpg" alt="The case queue: 113 open cases sorted by deadline, with counts for cases due within 24 hours, waiting for approval and rules still to verify" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Queue.</b> Every provider and rail in one list, most urgent first. Overdue in red, due soon in ochre.</figcaption></figure>
+        <figure class="span-4 start-9"><a href="/desk/cases/C-0065"><img src="assets/screens/desk-case.jpg" alt="Case C-0065, an AI-agent payment outside its mandate, with its summary, modeled win chance and reason code" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Case.</b> Summary, clock and rule, evidence, the agent's consent record and the trace.</figcaption></figure>
+        <figure class="span-4 start-9"><a href="/desk/agent-payments"><img src="assets/screens/desk-agents.jpg" alt="The agent payments screen: capture a mandate, then check a proposed payment against it with the spend guard" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Agent payments.</b> Capture a mandate, then run the spend guard on a payment.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="ratio" aria-labelledby="ratio-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ratio-h">A dispute-ratio watch before the networks warn</h2>
+        <p>Every chargeback counts toward a merchant's dispute ratio, won or lost. Card networks put merchants above a limit into monitoring programs with fees.</p>
+      </div>
+      <div class="grid grid--top">
+        <ul class="rows span-6">
+          <li><span class="rows__name">Visa</span><p>Merchants above the ratio enter Visa's monitoring program, VAMP.</p><span class="rows__value">1.5%</span></li>
+          <li><span class="rows__name">Mastercard</span><p>The Excessive Chargeback Merchant band.</p><span class="rows__value">1.5% to 2.99%</span></li>
+          <li><span class="rows__name">Fendr</span><p>Warn the merchant at its own lower line, by rail and provider.</p><span class="rows__value">Planned</span></li>
+        </ul>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel score" role="img" aria-label="A planned dispute-ratio watch: Visa's 1.5% limit and Mastercard's 1.5% to 2.99% band, both still to verify, a merchant warning line at 1.0%, and the merchant's own ratio still to come in the metrics module">
+      <div class="score__bar"><span>Dispute ratio watch</span><span class="score__meta">planned: metrics module</span></div>
+      <ul class="score__rows">
+        <li><span class="score__name">Visa VAMP limit, from 1 Apr 2026</span><b>1.5%</b><span class="score__tag score__tag--open">verify</span></li>
+        <li><span class="score__name">Mastercard ECM band</span><b>1.5–2.99%</b><span class="score__tag score__tag--open">verify</span></li>
+        <li><span class="score__name">Merchant's own warning line</span><b>1.0%</b><span class="score__tag">policy</span></li>
+        <li><span class="score__name">This merchant's card ratio</span><b>Not yet</b><span class="score__tag score__tag--open">metrics module</span></li>
+      </ul>
+    </div>
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="section" id="compare" aria-labelledby="compare-h">
     <div class="wrap">
       <div class="section-head">
@@ -233,7 +276,7 @@
           <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="/desk">Live desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>

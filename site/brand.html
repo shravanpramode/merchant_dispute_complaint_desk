@@ -52,6 +52,9 @@
   .bk__sizes { display: flex; align-items: center; gap: 24px; padding: 14px 18px; background: #1c1c1c; border-radius: 4px; }
   .bk__cap { margin-left: auto; color: var(--u-muted); font: 400 13px/1 var(--ui-mono); }
   .bk__paper { background: #f6f5f0; border-radius: 4px; display: grid; place-items: center; height: 110px; }
+  .bk__two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk__paper--sage { background: #8fa68e; overflow: hidden; }
+  @media (max-width: 520px) { .bk__two { grid-template-columns: 1fr; } }
   .bk--paper { background: #f6f5f0; color: #1c1c1c; border-color: #d7d6d0; }
   .bk__sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .bk__sw div { height: 104px; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #d7d6d0; }
@@ -66,7 +69,7 @@
   .bk__ill { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .bk__ill img { width: 100%; display: block; border-radius: 4px; border: 1px solid #e3e1db; }
   .bk__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .bk__dl a { display: grid; grid-template-rows: 1fr auto; height: 190px; border: 1px solid #d7d6d0; border-radius: 4px; text-decoration: none; overflow: hidden; }
+  .bk__dl a { display: grid; grid-template-rows: 1fr auto; height: 150px; border: 1px solid #d7d6d0; border-radius: 4px; text-decoration: none; overflow: hidden; }
   .bk__dl img { max-width: 70%; max-height: 64px; place-self: center; }
   .bk__dl span { background: #f6f5f0; color: #1c1c1c; font: 500 13px/1 var(--font-text); padding: 12px; border-top: 1px solid #d7d6d0; }
   .bk__dl a:hover span { background: #ebe9e4; }
@@ -91,6 +94,7 @@
     </nav>
     <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
     <div class="nav__actions">
+      <a class="nav__link" href="/desk">Live desk</a>
       <a class="nav__link" href="about.html">About</a>
       <a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot</a>
     </div>
@@ -139,10 +143,11 @@
           <li><span class="rows__name">The wheel</span><p>Amber, the one color kept for the payment at stake.</p><span class="rows__value">Amber</span></li>
         </ul>
         <div class="span-6 start-7">
-          <div class="ui ui-panel bk" role="img" aria-label="The Fendr logo: two swept bars over an amber wheel, shown large on ink, at three small sizes, and on paper">
+          <div class="ui ui-panel bk" role="img" aria-label="The Fendr logo: two swept bars over an amber wheel, shown large on ink, at three small sizes, on paper and on its sage tile">
             <div class="bk__stage"><img src="assets/brand/logo/fendr-mark-dark.svg" alt="" class="bk__mark"></div>
             <div class="bk__sizes"><img src="assets/brand/logo/fendr-mark-dark.svg" alt="" style="height:48px"><img src="assets/brand/logo/fendr-mark-dark.svg" alt="" style="height:32px"><img src="assets/brand/logo/fendr-mark-dark.svg" alt="" style="height:16px"><span class="bk__cap">48, 32 and 16 px</span></div>
-            <div class="bk__paper"><img src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt="" style="height:56px"></div>
+            <div class="bk__two"><div class="bk__paper"><img src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt="" style="height:48px"></div>
+            <div class="bk__paper bk__paper--sage"><img src="assets/brand/logo/fendr-horizontal-sage-tile.svg" alt="" style="height:72px"></div></div>
           </div>
         </div>
       </div>
@@ -256,7 +261,7 @@
           <li><span class="rows__name">AI was used</span><p>Recraft drafted it; each file was checked and rebuilt in code where it failed.</p><span class="rows__value">Disclosed</span></li>
         </ul>
         <div class="span-6 start-7">
-          <div class="ui ui-panel bk bk--paper"><div class="bk__dl"><a href="assets/brand/logo/fendr-horizontal-dark.svg" download style="background:#1c1c1c"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt=""><span>On dark · SVG</span></a><a href="assets/brand/logo/fendr-horizontal-light-sage.svg" download style="background:#f6f5f0"><img src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt=""><span>On light · SVG</span></a><a href="assets/brand/logo/fendr-mark-dark-tile.svg" download style="background:#f6f5f0"><img src="assets/brand/logo/fendr-mark-dark-tile.svg" alt=""><span>Mark only · SVG</span></a><a href="assets/brand/logo/fendr-horizontal-black.svg" download style="background:#ffffff"><img src="assets/brand/logo/fendr-horizontal-black.svg" alt=""><span>One color · SVG</span></a></div></div>
+          <div class="ui ui-panel bk bk--paper"><div class="bk__dl"><a href="assets/brand/logo/fendr-horizontal-dark.svg" download style="background:#1c1c1c"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt=""><span>On dark · SVG</span></a><a href="assets/brand/logo/fendr-horizontal-light-sage.svg" download style="background:#f6f5f0"><img src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt=""><span>On light · SVG</span></a><a href="assets/brand/logo/fendr-mark-dark-tile.svg" download style="background:#f6f5f0"><img src="assets/brand/logo/fendr-mark-dark-tile.svg" alt=""><span>Mark only · SVG</span></a><a href="assets/brand/logo/fendr-horizontal-black.svg" download style="background:#ffffff"><img src="assets/brand/logo/fendr-horizontal-black.svg" alt=""><span>One color · SVG</span></a><a href="assets/brand/logo/fendr-horizontal-sage-tile.svg" download style="background:#8fa68e"><img src="assets/brand/logo/fendr-horizontal-sage-tile.svg" alt=""><span>On its sage tile · SVG</span></a><a href="assets/brand/logo/fendr-mark-sage-tile.svg" download style="background:#8fa68e"><img src="assets/brand/logo/fendr-mark-sage-tile.svg" alt=""><span>Mark on sage · SVG</span></a></div></div>
         </div>
       </div>
     </div>
@@ -278,7 +283,7 @@
           <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="/desk">Live desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>

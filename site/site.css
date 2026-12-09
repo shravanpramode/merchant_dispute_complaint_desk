@@ -44,7 +44,7 @@ html[data-announce="on"] .nav { background: linear-gradient(var(--p-surface) 0 c
 .score__rows li:last-child { border-bottom: 0; }
 .score__rows b { font: 400 28px/1 var(--font-display); letter-spacing: -0.02em; text-align: right; }
 .score__tag { justify-self: end; font: 500 13px/1 var(--ui-font); padding: 6px 10px; border-radius: 99px; background: rgb(143 166 142 / .18); color: #b9cdb8; white-space: nowrap; }
-.score__tag--open { background: rgb(240 138 60 / .16); color: #f3b07c; }
+.score__tag--open { background: rgb(250 166 132 / .14); color: #faa684; }
 @media (max-width: 639px) { .score__rows li { grid-template-columns: minmax(0, 1fr) auto; } .score__tag { display: none; } .score__rows b { font-size: 22px; } }
 
 /* ---------- hero collage pieces (sized in % of the collage, text in container units) ---------- */
@@ -144,3 +144,52 @@ html[data-announce="on"] .nav { background: linear-gradient(var(--p-surface) 0 c
 /* an evidence item that is in the pack is ticked, not struck through (struck reads as "removed") */
 .ui-check.is-done .ui-check__label { color: var(--u-ink); }
 .ui-check.is-done .ui-check__label::after { transform: scaleX(0); }
+
+/* ---------- Home: reported sources under the cost panel ---------- */
+.srcs { margin: 20px 0 0; padding-left: 20px; display: grid; gap: 6px; font: 400 14px/1.45 var(--font-text); color: var(--muted); }
+.srcs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.score__name sup { font: 500 11px/1 var(--font-mono); color: var(--muted); margin-left: 2px; }
+
+/* ---------- Home: worked examples on synthetic cases ---------- */
+.ex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.ex__card { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.ex__card h3 { font: 400 22px/1.2 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+.ex__card p { margin: 0; color: var(--muted); font-size: 15px; }
+.ex__card .link { margin-top: auto; }
+.ex__card--open { border-style: dashed; }
+.ex__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 400 13px/1 var(--font-mono); color: var(--muted); }
+.ex__tag { padding: 5px 9px; border-radius: 99px; background: rgb(143 166 142 / .18); color: #b9cdb8; font-family: var(--font-text); }
+.ex__tag--open { background: rgb(250 166 132 / .14); color: #faa684; }
+.ex__dl { display: grid; gap: 12px; margin: 0; }
+.ex__dl div { display: grid; gap: 2px; }
+.ex__dl dt { font: 500 12px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ex__dl dd { margin: 0; font-size: 15px; line-height: 1.4; }
+.ex__call { font-weight: 600; margin-right: 4px; }
+.ex__call--refund { color: #8ecfa7; }
+.ex__verify { color: #bcb2fe; font: 500 12px/1 var(--font-mono); margin-left: 4px; }
+.ex__ok { color: #8ecfa7; font: 500 12px/1 var(--font-mono); margin-left: 4px; }
+@media (max-width: 1100px) { .ex { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .ex { grid-template-columns: 1fr; } }
+
+/* ---------- Product: real screens from the working desk (one screen: the queue large, two beside it) ---------- */
+.shots { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: 16px; margin-top: 32px; }
+.shots figure { margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+.shots__main { grid-row: 1 / span 2; }
+.shots a { display: block; min-height: 0; height: 100%; }
+.shots img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.shots a:focus-visible img { outline: 2px solid var(--accent); outline-offset: 3px; }
+.shots figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); }
+.shots figcaption b { color: var(--ink); font-weight: 500; }
+@media (max-width: 1279px) { .shots { grid-template-rows: auto auto; } .shots img { height: auto; aspect-ratio: 16 / 10; } }
+@media (max-width: 639px) { .shots__main { grid-row: auto; } }
+
+/* Home hero: the two buttons wrap instead of running off a phone screen */
+.hero__cta { display: flex; flex-wrap: wrap; gap: 12px; align-content: start; }
+/* Home cost panel: tall enough to hold its screen */
+#cost .score { min-height: 560px; }
+/* Home worked cases on a phone: one row that swipes sideways, so the section stays about a screen tall */
+@media (max-width: 639px) {
+  .ex { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .ex__card { scroll-snap-align: start; }
+}
+@media (max-width: 639px) { .hero__cta { flex-wrap: nowrap; } .hero__cta > .btn { flex: 1 1 0; min-width: 0; width: auto; padding-inline: 12px; } }

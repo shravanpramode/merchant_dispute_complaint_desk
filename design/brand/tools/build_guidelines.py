@@ -35,6 +35,9 @@ LOGOS = [  # file, background, caption
     ("fendr-mark-dark-tile.svg", S["ink"]["50"], "Mark on its ink tile"),
     ("fendr-horizontal-black.svg", "#ffffff", "One color: black"),
     ("fendr-horizontal-white.svg", S["ink"]["950"], "One color: white"),
+    ("fendr-horizontal-sage-tile.svg", S["ink"]["50"], "Horizontal on its sage tile (CTA bands, stickers)"),
+    ("fendr-stacked-sage-tile.svg", S["ink"]["50"], "Stacked on its sage tile"),
+    ("fendr-mark-sage-tile.svg", S["ink"]["50"], "Mark on its sage tile (profile pictures)"),
 ]
 APPLIED = [
     ("social/fendr-link-preview.png", "Link preview, 1200 × 630"), ("social/fendr-github-preview.png", "GitHub preview, 1280 × 640"),

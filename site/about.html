@@ -46,7 +46,7 @@
 
 <link rel="stylesheet" href="site.css">
 <style>
-  #story .score { min-height: 400px; }
+  #story .score, #resources .score { min-height: 400px; }
 </style>
 <script src="announce.js"></script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -66,6 +66,7 @@
     </nav>
     <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
     <div class="nav__actions">
+      <a class="nav__link" href="/desk">Live desk</a>
       <a class="nav__link" href="about.html" aria-current="page">About</a>
       <a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot</a>
     </div>
@@ -127,6 +128,33 @@
       </div>
     </div>
   </section>
+  <section class="section" id="resources" aria-labelledby="resources-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="resources-h">Resources from the build</h2>
+        <p>What the prototype runs on, open to read. The code and the decision log go public with the repository.</p>
+      </div>
+      <div class="grid grid--top">
+        <ul class="rows span-6">
+          <li><span class="rows__name">Rules table</span><p>36 deadline rules, each with its source and a checked, verify or policy flag.</p><span class="rows__value"><a class="link" href="/desk/rules">Open</a></span></li>
+          <li><span class="rows__name">Developer guide</span><p>The REST API, provider webhooks and the MCP tools.</p><span class="rows__value"><a class="link" href="developers.html">Open</a></span></li>
+          <li><span class="rows__name">Agent payments</span><p>How a mandate becomes evidence, with case C-0065.</p><span class="rows__value"><a class="link" href="agent-payments.html">Open</a></span></li>
+          <li><span class="rows__name">Brand</span><p>The logo, colors and type, and how they were made.</p><span class="rows__value"><a class="link" href="brand.html">Open</a></span></li>
+        </ul>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel score" role="img" aria-label="Coming with the public repository: a plain-words reason-code table, a guide to how Fendr uses agents and APIs, and the decision log; a blog after the pilot">
+      <div class="score__bar"><span>Reading list</span><span class="score__meta">planned</span></div>
+      <ul class="score__rows">
+        <li><span class="score__name">Reason codes for cards and UPI, in plain words</span><b>15</b><span class="score__tag score__tag--open">with the repo</span></li>
+        <li><span class="score__name">Guide: how Fendr uses agents and APIs</span><b>1</b><span class="score__tag score__tag--open">with the repo</span></li>
+        <li><span class="score__name">Decision log, one entry per choice</span><b>20</b><span class="score__tag score__tag--open">with the repo</span></li>
+        <li><span class="score__name">Blog posts</span><b>0</b><span class="score__tag score__tag--open">after the pilot</span></li>
+      </ul>
+    </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
@@ -144,7 +172,7 @@
           <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="/desk">Live desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>

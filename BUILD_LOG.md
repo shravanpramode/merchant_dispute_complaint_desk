@@ -249,3 +249,23 @@ A running record of what was built, what I decided, and what confused me. It bec
   - each status now has one meaning: amber = fight, green = refund, ochre = due within 24 hours, red = overdue, violet = rule still to verify (it was ochre before, the same as "due soon").
   - One snag: DM Mono needed its "latin-ext" set loaded, or the ₹ sign showed in a different font.
 
+
+## 9 Dec 2026: sage logos, five more website sections, first two feature machines
+
+### What was built
+- **Sage-tile logos:** the four Recraft "sage_back" drafts rebuilt in code to match the other logos (`fendr-*-sage-tile.svg`, 28 logo files in the kit now). Used on the Brand page and in the guidelines.
+- **Five website sections:** the size of the problem with sources (Home), three worked cases from the desk's own data (Home), screenshots of the desk (Product), a dispute-ratio watch (Product), and resources from the build (About). A "Live desk" link is in the nav, ready for when the desk is hosted.
+- **Feature machines 1 and 2** (`site/machines.html`): a 3D intake hopper and a 3D sorting line, drawn in code with Three.js.
+
+### What I decided
+- **3D, not flat lines,** for the feature animations, so they read as machines.
+- **A ball's color shows its rail** as well as its shape; status colors stay for status.
+
+### What surprised me
+- **A home-page card said "Fight" for case C-0077, but the desk says the win chance is weak.** I fixed the card to match the desk. Website copy has to be checked against the product's own data.
+- **Headless browsers can't capture WebGL reliably,** so the machine previews were checked in the browser pane by stepping the animation forward by hand.
+
+### Later the same day: ten machines in one calm style
+- **Built:** a comparison of seven drawing styles (`site/machines-styles.html`), then all ten feature machines in the chosen "Studio" style (`site/machines.html`, `site/js/studio.js`).
+- **Decided:** a mix of the airy line style and the sage style. Sage is kept to lights and panels so the page doesn't look green. Plain canvas code was used instead of 3D, because it is lighter, calmer, and needs no library.
+- **Learned:** the first 3D version showed the right things but was tiring to look at. Fewer colors, thin lines, and more white space made the same story easier to follow.

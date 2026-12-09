@@ -34,6 +34,7 @@ sync_brand()
 NAV = [("product.html", "Product"), ("agent-payments.html", "Agents"), ("developers.html", "Developers"),
        ("trust.html", "Trust"), ("pricing.html", "Pricing")]
 PILOT = "mailto:pilot@fendr.example?subject=Fendr%20pilot"
+DESK = "/desk"  # the working desk app; the site and the desk are served from the same address
 ARROW = ('<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/>'
          '<path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>')
 TICK = '<span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span>'
@@ -120,6 +121,7 @@ def header(current):
     </nav>
     <a class="nav__logo" href="index.html">{LOGO}</a>
     <div class="nav__actions">
+      <a class="nav__link" href="{DESK}">Live desk</a>
       <a class="nav__link" href="about.html"{about_cur}>About</a>
       <a class="btn btn--primary" href="{PILOT}">Request a pilot</a>
     </div>
@@ -176,7 +178,7 @@ def footer(close_h="Request a pilot", close_line="For merchant ops teams in Indi
           <a class="nav__logo" href="index.html">{LOGO}</a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="{DESK}">Live desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
@@ -347,6 +349,34 @@ product_body = hero(
         ("Above ₹1,00,000", "Never", "outside the desk", "open"),
         ("Approver's own request", "Never", "no self-approval", "open"),
     ], "Refund approval bands: any agent up to ₹5,000, a team lead up to ₹25,000, two people up to ₹1,00,000, and nothing above that through the desk"),
+) + """  <section class="section" id="screens" aria-labelledby="screens-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="screens-h">The working desk, screen by screen</h2>
+        <p class="span-6 start-7">Real screens from the prototype, on synthetic data. <a class="link" href="{DESK}">Open the live desk</a> to click through them yourself.</p>
+      </div>
+      <div class="shots grid fill">
+        <figure class="shots__main span-8"><a href="{DESK}"><img src="assets/screens/desk-queue.jpg" alt="The case queue: 113 open cases sorted by deadline, with counts for cases due within 24 hours, waiting for approval and rules still to verify" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Queue.</b> Every provider and rail in one list, most urgent first. Overdue in red, due soon in ochre.</figcaption></figure>
+        <figure class="span-4 start-9"><a href="{DESK}/cases/C-0065"><img src="assets/screens/desk-case.jpg" alt="Case C-0065, an AI-agent payment outside its mandate, with its summary, modeled win chance and reason code" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Case.</b> Summary, clock and rule, evidence, the agent's consent record and the trace.</figcaption></figure>
+        <figure class="span-4 start-9"><a href="{DESK}/agent-payments"><img src="assets/screens/desk-agents.jpg" alt="The agent payments screen: capture a mandate, then check a proposed payment against it with the spend guard" width="1440" height="900" loading="lazy"></a>
+          <figcaption><b>Agent payments.</b> Capture a mandate, then run the spend guard on a payment.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+""".replace("{DESK}", DESK) + split_section(
+    "ratio", "A dispute-ratio watch before the networks warn",
+    "Every chargeback counts toward a merchant's dispute ratio, won or lost. Card networks put merchants above a limit into monitoring programs with fees.",
+    rows([("Visa", "Merchants above the ratio enter Visa's monitoring program, VAMP.", "1.5%"),
+          ("Mastercard", "The Excessive Chargeback Merchant band.", "1.5% to 2.99%"),
+          ("Fendr", "Warn the merchant at its own lower line, by rail and provider.", "Planned")]),
+    mock_rows("Dispute ratio watch", "planned: metrics module", [
+        ("Visa VAMP limit, from 1 Apr 2026", "1.5%", "verify", "open"),
+        ("Mastercard ECM band", "1.5–2.99%", "verify", "open"),
+        ("Merchant's own warning line", "1.0%", "policy", ""),
+        ("This merchant's card ratio", "Not yet", "metrics module", "open"),
+    ], "A planned dispute-ratio watch: Visa's 1.5% limit and Mastercard's 1.5% to 2.99% band, both still to verify, a merchant warning line at 1.0%, and the merchant's own ratio still to come in the metrics module"),
 ) + split_section(
     "compare", "What exists today, and the gap",
     "Parts of this space are covered. Fendr's angle is narrower: provider-neutral, across UPI and cards, with agent-payment evidence.",
@@ -363,7 +393,7 @@ product_body = hero(
 )
 page("product.html", "Fendr product: dispute desk for UPI and card cases",
      "How a case moves through the Fendr desk: intake, sorting, a cited deadline, the evidence pack, a recommendation and the approval gate.",
-     "product.html", product_body, page_css="  #steps .log, #rules .score, #roles .score, #compare .score { min-height: 440px; }")
+     "product.html", product_body, page_css="  #steps .log, #rules .score, #roles .score, #ratio .score, #compare .score { min-height: 440px; }")
 
 # ---------------------------------------------------------------------------------------------- agent payments
 agents_body = hero(
@@ -605,9 +635,23 @@ about_body = hero(
         ("Practitioner conversations", "0", "5 to 10 planned", "open"),
     ], "The build so far: a 36-rule table, 178 synthetic cases, 46 passing checks, an 80-case golden set in review and no practitioner conversations yet"),
 )
+about_body += split_section(
+    "resources", "Resources from the build",
+    "What the prototype runs on, open to read. The code and the decision log go public with the repository.",
+    rows([("Rules table", "36 deadline rules, each with its source and a checked, verify or policy flag.", f'<a class="link" href="{DESK}/rules">Open</a>'),
+          ("Developer guide", "The REST API, provider webhooks and the MCP tools.", '<a class="link" href="developers.html">Open</a>'),
+          ("Agent payments", "How a mandate becomes evidence, with case C-0065.", '<a class="link" href="agent-payments.html">Open</a>'),
+          ("Brand", "The logo, colors and type, and how they were made.", '<a class="link" href="brand.html">Open</a>')]),
+    mock_rows("Reading list", "planned", [
+        ("Reason codes for cards and UPI, in plain words", "15", "with the repo", "open"),
+        ("Guide: how Fendr uses agents and APIs", "1", "with the repo", "open"),
+        ("Decision log, one entry per choice", "20", "with the repo", "open"),
+        ("Blog posts", "0", "after the pilot", "open"),
+    ], "Coming with the public repository: a plain-words reason-code table, a guide to how Fendr uses agents and APIs, and the decision log; a blog after the pilot"),
+)
 page("about.html", "About Fendr: a dispute desk prototype from Chennai",
      "Why Fendr exists, who builds it and what has been tested so far, on synthetic data with no production users.",
-     "about.html", about_body, page_css="  #story .score { min-height: 400px; }")
+     "about.html", about_body, page_css="  #story .score, #resources .score { min-height: 400px; }")
 
 # ------------------------------------------------------------------------------------------------------ brand
 # Every file shown here is copied from the brand kit (design/brand/kit/) by sync_brand(); the rules behind them
@@ -621,10 +665,11 @@ SWATCHES = [("Paper", "#F6F5F0", "60%", "#1C1C1C"), ("Ink", "#1C1C1C", "30%", "#
             ("Sage", "#8FA68E", "8%", "#1C1C1C"), ("Sage 600", "#617760", "on light", "#F6F5F0"), ("Snag amber", "#A8481A", "2%", "#F6F5F0")]
 STATUS_TAGS = [("↺ Refund", "#1F7A4D"), ("◷ Due soon", "#9A6A00"), ("! Overdue", "#B42318"), ("? Verify rule", "#5B3FB0")]
 
-logo_panel = f"""<div class="ui ui-panel bk" role="img" aria-label="The Fendr logo: two swept bars over an amber wheel, shown large on ink, at three small sizes, and on paper">
+logo_panel = f"""<div class="ui ui-panel bk" role="img" aria-label="The Fendr logo: two swept bars over an amber wheel, shown large on ink, at three small sizes, on paper and on its sage tile">
             <div class="bk__stage"><img src="{B}/logo/fendr-mark-dark.svg" alt="" class="bk__mark"></div>
             <div class="bk__sizes"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:48px"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:32px"><img src="{B}/logo/fendr-mark-dark.svg" alt="" style="height:16px"><span class="bk__cap">48, 32 and 16 px</span></div>
-            <div class="bk__paper"><img src="{B}/logo/fendr-horizontal-light-sage.svg" alt="" style="height:56px"></div>
+            <div class="bk__two"><div class="bk__paper"><img src="{B}/logo/fendr-horizontal-light-sage.svg" alt="" style="height:48px"></div>
+            <div class="bk__paper bk__paper--sage"><img src="{B}/logo/fendr-horizontal-sage-tile.svg" alt="" style="height:72px"></div></div>
           </div>"""
 swatch_panel = ('<div class="ui ui-panel bk bk--paper" role="img" aria-label="The palette: paper, ink, sand, sage, sage 600 and snag amber, '
                 'a bar of their shares, and four status tags">\n            <div class="bk__sw">'
@@ -641,7 +686,8 @@ illus_panel = ('<div class="ui ui-panel bk bk--paper" role="img" aria-label="Fou
                + '</div>\n          </div>')
 
 DL_FILES = [("fendr-horizontal-dark.svg", "#1c1c1c", "On dark"), ("fendr-horizontal-light-sage.svg", "#f6f5f0", "On light"),
-            ("fendr-mark-dark-tile.svg", "#f6f5f0", "Mark only"), ("fendr-horizontal-black.svg", "#ffffff", "One color")]
+            ("fendr-mark-dark-tile.svg", "#f6f5f0", "Mark only"), ("fendr-horizontal-black.svg", "#ffffff", "One color"),
+            ("fendr-horizontal-sage-tile.svg", "#8fa68e", "On its sage tile"), ("fendr-mark-sage-tile.svg", "#8fa68e", "Mark on sage")]
 DL_PANEL = ('<div class="ui ui-panel bk bk--paper"><div class="bk__dl">'
             + "".join(f'<a href="{B}/logo/{f}" download style="background:{bg}"><img src="{B}/logo/{f}" alt=""><span>{w} · SVG</span></a>' for f, bg, w in DL_FILES)
             + '</div></div>')
@@ -714,6 +760,9 @@ BRAND_CSS = """  .bk { min-height: 440px; display: grid; gap: 16px; align-conten
   .bk__sizes { display: flex; align-items: center; gap: 24px; padding: 14px 18px; background: #1c1c1c; border-radius: 4px; }
   .bk__cap { margin-left: auto; color: var(--u-muted); font: 400 13px/1 var(--ui-mono); }
   .bk__paper { background: #f6f5f0; border-radius: 4px; display: grid; place-items: center; height: 110px; }
+  .bk__two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk__paper--sage { background: #8fa68e; overflow: hidden; }
+  @media (max-width: 520px) { .bk__two { grid-template-columns: 1fr; } }
   .bk--paper { background: #f6f5f0; color: #1c1c1c; border-color: #d7d6d0; }
   .bk__sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .bk__sw div { height: 104px; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #d7d6d0; }
@@ -728,7 +777,7 @@ BRAND_CSS = """  .bk { min-height: 440px; display: grid; gap: 16px; align-conten
   .bk__ill { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .bk__ill img { width: 100%; display: block; border-radius: 4px; border: 1px solid #e3e1db; }
   .bk__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .bk__dl a { display: grid; grid-template-rows: 1fr auto; height: 190px; border: 1px solid #d7d6d0; border-radius: 4px; text-decoration: none; overflow: hidden; }
+  .bk__dl a { display: grid; grid-template-rows: 1fr auto; height: 150px; border: 1px solid #d7d6d0; border-radius: 4px; text-decoration: none; overflow: hidden; }
   .bk__dl img { max-width: 70%; max-height: 64px; place-self: center; }
   .bk__dl span { background: #f6f5f0; color: #1c1c1c; font: 500 13px/1 var(--font-text); padding: 12px; border-top: 1px solid #d7d6d0; }
   .bk__dl a:hover span { background: #ebe9e4; }
@@ -756,3 +805,182 @@ legal("terms.html", "Fendr terms: using the prototype site",
       [("No production use", "Nothing on this site is advice or a live service; figures are labeled measured, reported or modeled."),
        ("Rules are flagged", "Rules not yet checked against a primary source carry a verify flag."),
        ("Names are fictional", "Merchants, providers and customers in the examples are invented.")])
+
+# ------------------------------------------------------------------------------------------- feature machines
+# A preview page for the feature animations (docs/website_sections.md, section 10). Not in the nav yet: once the
+# set is approved, these move into a features section on Home. The 3D is drawn by site/js/machines.js.
+RAIL_KEY = [("upi", "UPI", "#1fa592", '<circle cx="9" cy="9" r="6"/>'),
+            ("card", "Card", "#6688ee", '<rect x="2.5" y="5.5" width="13" height="7" rx="1.5"/>'),
+            ("autopay", "AutoPay", "#c08d14", '<circle cx="9" cy="9" r="5" fill="none" stroke-width="3"/>'),
+            ("agent", "AI agent", "#9d86ef", '<path d="M9 2.5 15.5 9 9 15.5 2.5 9z"/>')]
+LEGEND = ('<ul class="mach-key">' + "".join(
+    f'<li><svg viewBox="0 0 18 18" aria-hidden="true" style="fill:{c};stroke:{c}">{g}</svg>{n}</li>' for k, n, c, g in RAIL_KEY) + "</ul>")
+
+
+def machine_section(sid, label, h2, lead, points, machine, aria):
+    lis = "".join(f"<li>{p}</li>" for p in points)
+    return f"""  <section class="section" id="{sid}" aria-labelledby="{sid}-h">
+    <div class="wrap">
+      <div class="grid grid--top mach-row fill">
+        <div class="span-4 mach-copy">
+          <p class="t-label muted">{label}</p>
+          <h2 id="{sid}-h">{h2}</h2>
+          <p>{lead}</p>
+          <ol class="mach-steps">{lis}</ol>
+          {LEGEND}
+        </div>
+        <div class="span-8 mach" data-machine="{machine}" role="img" aria-label="{aria}">
+          <canvas></canvas><div class="mach__labels" aria-hidden="true"></div>
+          <p class="mach__off">The 3D view needs WebGL, which this browser has turned off.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+"""
+
+
+STYLES = [
+    ("A", "line", "Line, airy", "Thin gray lines on white with a faint grid and flat color dots. The calm drawing style of Signifyd's feature art, with Fendr's own machines and colors."),
+    ("B", "clay", "Soft clay", "No outlines. Soft shading and contact shadows, like small matte models."),
+    ("C", "ink", "Paper and ink", "Bold ink outlines on paper. Matches the site's editorial type."),
+    ("D", "sage", "Sage", "One brand color in several shades. The most on-brand and the quietest."),
+    ("E", "night", "Night glow", "Dark ground with softly glowing payments. Sits in the dark site without a light panel."),
+    ("F", "calm3d", "3D, calm", "Real 3D with light, matte colors, a slower flow and no floating labels."),
+    ("G", "detail3d", "3D, detailed", "The first version: glass, metal, a moving belt and live labels."),
+]
+
+
+def variant_card(num, machine, code, name, note):
+    if code == "calm3d":
+        stage = f'<div class="vstage mach" data-machine="{machine}" data-style="calm"><canvas></canvas><div class="mach__labels" aria-hidden="true"></div></div>'
+    elif code == "detail3d":
+        stage = f'<div class="vstage mach" data-machine="{machine}" data-style="detail"><canvas></canvas><div class="mach__labels" aria-hidden="true"></div></div>'
+    else:
+        stage = f'<div class="vstage" data-iso="{machine}" data-theme="{code}"><canvas></canvas></div>'
+    return f"""        <figure class="span-6 vcard">
+          {stage}
+          <figcaption><span class="vcard__id">{num}</span> <b>{name}</b><span>{note}</span></figcaption>
+        </figure>
+"""
+
+
+def gallery_section(sid, n, label, h2, lead, machine, aria):
+    cards = "".join(variant_card(f"{n}{k}", machine, code, name, note) for k, code, name, note in STYLES)
+    return f"""  <section class="section gal" id="{sid}" aria-labelledby="{sid}-h">
+    <div class="wrap">
+      <div class="gal__head">
+        <p class="t-label muted">{label}</p>
+        <h2 id="{sid}-h">{h2}</h2>
+        <p>{lead}</p>
+        {LEGEND}
+      </div>
+      <div class="grid gal__grid" role="list" aria-label="{aria}">
+{cards}      </div>
+    </div>
+  </section>
+"""
+
+
+machines_body = hero(
+    "Pick a style for the feature animations",
+    "Two machines, seven styles each. Each shape is one payment problem: its shape and color show the payment type. Tell me the letter you like, or mix (for example, the A drawing with the D colors).",
+    [("Machines", "Intake and sorting"), ("Styles", "7 for each"), ("Drawn with", "Canvas and Three.js, in code"), ("Status", "Preview, not linked yet")],
+    ("index.html", "Back to home"),
+) + gallery_section(
+    "m-intake", 1, "Feature 1 · Intake", "One queue from every provider",
+    "Providers A to D send problems in their own formats. The hopper takes them all in, and each comes out as the same kind of case card, in one queue.",
+    "intake", "Seven styles of the intake machine",
+) + gallery_section(
+    "m-sorter", 2, "Feature 2 · Sorting", "Every case sorted, fraud set aside",
+    "A scanner reads each case's type, then a pusher sends it to its bin. A fraud claim gets a red flag and goes to the risk team: Fendr routes it and never decides it.",
+    "sorter", "Seven styles of the sorting machine",
+) + """  <script src="assets/vendor/three.min.js"></script>
+  <script src="js/machines.js"></script>
+  <script src="js/isomachines.js"></script>
+"""
+MACH_CSS = """
+  main > section.gal { height: auto; }
+  main > section.gal > .wrap { height: auto; display: block; }
+  .gal__head { display: grid; gap: 12px; max-width: 760px; margin-bottom: 32px; }
+  .gal__head h2, .gal__head p { margin: 0; }
+  .gal__grid { row-gap: 40px; }
+  .vcard { margin: 0; display: grid; gap: 12px; }
+  .vstage { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); }
+  .vstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .vcard figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 4px; font-size: 15px; line-height: 1.45; }
+  .vcard figcaption span:last-child { grid-column: 2; color: var(--muted); }
+  .vcard__id { font: 500 13px/1.6 var(--font-mono); color: #b1c4b0; }
+  .mach-key { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font: 500 13px/1 var(--font-mono); color: var(--muted); }
+  .mach-key li { display: inline-flex; align-items: center; gap: 6px; }
+  .mach-key svg { width: 16px; height: 16px; }
+  .mach { background: radial-gradient(120% 90% at 60% 30%, #2a2a29 0%, #1f1f1e 55%, #1a1a1a 100%); touch-action: pan-y; }
+  .mach.mach--calm { background: radial-gradient(120% 90% at 60% 30%, #fbfaf7 0%, #f1eee7 100%); }
+  .mach--calm .mlab { display: none; }
+  .mach__labels { position: absolute; inset: 0; pointer-events: none; }
+  .mlab { position: absolute; left: 0; top: 0; will-change: transform; }
+  .mlab > span { display: inline-block; transform: translate(-50%, -100%); white-space: nowrap; padding: 4px 8px; border-radius: 4px;
+                 font: 500 11px/1.2 var(--font-mono); color: #f1f1ef; background: rgb(28 28 28 / .82); border: 1px solid rgb(246 245 240 / .16); }
+  .mlab b { font-weight: 500; color: #b1c4b0; margin-left: 4px; }
+  .mlab i { font-style: normal; }
+  .mlab--sage > span { border-color: rgb(143 166 142 / .7); }
+  .mlab--read > span { border-color: rgb(143 166 142 / .9); color: #e5ece4; }
+  .mlab--risk > span { border-color: rgb(224 80 64 / .8); }
+  .mlab--risk b { color: #fea193; }
+  .mlab--quiet > span { background: transparent; border-color: transparent; color: #9a9b96; }
+  .mlab--below > span { transform: translate(-50%, 0); }
+  .mlab--quiet, .mlab--small { display: none; }
+  @media (max-width: 1023px) { .vcard { grid-column: 1 / -1; } }
+"""
+page("machines-styles.html", "Fendr: pick a style for the feature animations (preview)",
+     "A preview of Fendr's feature animations in seven styles: provider problems poured into one queue, then sorted by type, with fraud routed to the risk team.",
+     "", machines_body, page_css=MACH_CSS)
+
+
+# ------------------------------------------------------------------------------- the ten machines, Studio style
+# Style chosen on 9 Dec: A's hairline drawing with D's sage as accents ("Studio"). Drawn by site/js/studio.js.
+# The earlier style comparison stays at machines-styles.html.
+TEN = [
+    ("intake", "1 · Intake", "One queue from every provider", "Providers A to D pour payment problems into one hopper; each comes out as the same case card, in one queue."),
+    ("sorter", "2 · Sorting", "Every case sorted, fraud set aside", "A scanner reads each case and a pusher sends it to its bin. Fraud claims go to the risk team: routed, never decided."),
+    ("press", "3 · Deadline engine", "Every clock from a cited rule", "The press stamps each case with its rule and due date. Rules not yet checked against the source get a violet verify tag."),
+    ("assembler", "4 · Evidence builder", "Scattered proof, one pack", "Order, delivery, payment, mandate and agent log drop into one folder; it leaves only when it has all five."),
+    ("fender", "5 · Fight or refund", "Fight the weak claims, refund the fair ones", "Under the fender, amber cases bounce to Fight, green ones roll on to Refund, plain ones go to Accept."),
+    ("gate", "6 · Autonomy gate", "Alone, ask first, or never", "Safe steps pass. Money moves wait at the turnstile for a person. Never-list actions stop at the wall."),
+    ("guard", "7 · Agent spend guard", "An agent's mandate becomes evidence", "Seven checks light up. Within the mandate, the payment goes through; over the cap it is held. Either way, a receipt is filed."),
+    ("chain", "8 · Audit log", "Later edits show", "Each action adds a link that carries the last one's hash. Edit one, and the chain visibly breaks."),
+    ("bench", "9 · Test bench", "Tested before it is trusted", "Synthetic test cases run through the desk; a checker compares each answer with the key and keeps score."),
+    ("watch", "10 · Rules-change alert", "Rule changes are caught, not missed", "When a watched rule page changes, the bell rings and the open cases that use that rule are flagged verify."),
+]
+ten_cards = "".join(f"""        <figure class="span-6 vcard">
+          <div class="vstage" data-studio="{key}" role="img" aria-label="{label}: {cap}"><canvas></canvas></div>
+          <figcaption><span class="vcard__id">{label}</span> <b>{title}</b><span>{cap}</span></figcaption>
+        </figure>
+""" for key, label, title, cap in TEN)
+ten_body = hero(
+    "Ten machines, one per feature",
+    "The Studio style: the hairline drawing of A with the sage of D kept to lights and panels. Hover a machine: it lifts, speeds up and tilts with your pointer.",
+    [("Machines", "10 of 10"), ("Style", "Studio (A + D)"), ("Drawn with", "Canvas, in code"), ("Status", "Preview, not linked yet")],
+    ("machines-styles.html", "Compare the 7 earlier styles"),
+) + f"""  <section class="section gal" id="ten" aria-labelledby="ten-h">
+    <div class="wrap">
+      <div class="gal__head">
+        <p class="t-label muted">Feature animations · preview</p>
+        <h2 id="ten-h">What each part of the desk does</h2>
+        <p>Each shape is one payment problem: its shape and color show the payment type. Status colors keep their meaning: amber fight, green refund, violet verify, red fraud or never.</p>
+        {LEGEND}
+      </div>
+      <div class="grid gal__grid">
+{ten_cards}      </div>
+    </div>
+  </section>
+  <script src="js/studio.js"></script>
+"""
+TEN_CSS = MACH_CSS + """
+  .vcard .vstage { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }
+  .vcard:hover .vstage { transform: translateY(-6px); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .55), 0 0 0 1px rgb(143 166 142 / .35); border-color: rgb(143 166 142 / .5); }
+  .vcard figcaption b { display: block; }
+  @media (prefers-reduced-motion: reduce) { .vcard .vstage { transition: none; } .vcard:hover .vstage { transform: none; } }
+"""
+page("machines.html", "Fendr: ten feature machines (preview)",
+     "A preview of Fendr's ten feature animations: intake, sorting, deadlines, evidence, fight or refund, the autonomy gate, the agent spend guard, the audit log, the test bench and rules-change alerts.",
+     "", ten_body, page_css=TEN_CSS)

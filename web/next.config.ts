@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 const DESK_API_URL = process.env.DESK_API_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
+  devIndicators: false, // no Next.js badge in screenshots and demos
   async rewrites() {
     return [{ source: "/api/desk/:path*", destination: `${DESK_API_URL}/v1/:path*` }];
   },

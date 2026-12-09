@@ -99,6 +99,7 @@ SCHEMES = {
     "light": (INK, AMBER, INK, None),          # on paper or white, all-ink wordmark: documents, invoices, print
     "dark": (PAPER, AMBER, SAGE, None),        # on ink, transparent file
     "dark-tile": (PAPER, AMBER, SAGE, INK),    # with its own ink background
+    "sage-tile": (INK, AMBER, INK, SAGE),      # with its own sage background: profile pictures, stickers, CTA bands
     "black": (INK, INK, INK, None),            # one color: stamps, faxes, embossing
     "white": ("#FFFFFF", "#FFFFFF", "#FFFFFF", None),
 }

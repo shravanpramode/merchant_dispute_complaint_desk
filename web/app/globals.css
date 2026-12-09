@@ -39,6 +39,9 @@ body {
   color: var(--color-ink);
 }
 
+/* Radio buttons and checkboxes in ink, not the browser's default blue. */
+input, select, textarea { accent-color: #1c1c1c; }
+
 :focus-visible {
   outline: 2px solid #617760; /* sage 600 */
   outline-offset: 2px;

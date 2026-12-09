@@ -88,6 +88,7 @@
     </nav>
     <a class="nav__logo" href="#top"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
     <div class="nav__actions">
+      <a class="nav__link" href="/desk">Live desk</a>
       <a class="nav__link" href="about.html">About</a>
       <a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot</a>
     </div>
@@ -145,10 +146,10 @@
             <div class="pc-line"><span>Reply due</span><span>2 Dec · verify</span></div>
           </div>
           <div class="ly-piece pc" style="left: 54%; top: 34%; width: 44%">
-            <div class="pc-top"><span>Recommendation</span></div>
-            <div class="pc-big">Fight</div>
-            <div class="pc-line"><span>Delivery proof</span><span>Signed</span></div>
-            <div class="pc-line"><span>Approval</span><span>Two people</span></div>
+            <div class="pc-top"><span>Win chance, modeled</span></div>
+            <div class="pc-big">Weak</div>
+            <div class="pc-line"><span>Delivered</span><span>OTP confirmed</span></div>
+            <div class="pc-line"><span>Item</span><span>Silver, listed grey</span></div>
           </div>
           <div class="ly-piece pc" style="left: 6%; top: 62%; width: 46%">
             <div class="pc-top"><span>Evidence pack</span><span>5 of 5</span></div>
@@ -180,7 +181,7 @@
           </div>
         </div>
       </div>
-      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="/desk">Try the desk</a></div>
     </div></div>
   </section>
 
@@ -188,6 +189,34 @@
     <div class="wrap">
       <p class="t-label muted">How it works today</p>
       <p class="mo-wh__text">An ops team checks a failed UPI payment in one provider's dashboard, a chargeback in another and an AutoPay complaint in the inbox, while <strong>a different deadline</strong> runs on each.</p>
+    </div>
+  </section>
+
+  <section class="section" id="cost" aria-labelledby="cost-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 section-head">
+          <h2 id="cost-h">What a missed payment deadline costs</h2>
+          <p>Reported figures, each with its source. A failed payment has a legal clock, and a bank that misses it pays the customer every day after.</p>
+          <ol class="srcs">
+            <li><a href="https://www.npci.org.in/what-we-do/upi/product-statistics" rel="noopener">NPCI, UPI product statistics</a></li>
+            <li>RBI, annual report of the Ombudsman schemes, FY25</li>
+            <li><a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11693" rel="noopener">RBI turnaround-time circular, 20 Sep 2019</a></li>
+            <li><a href="https://news.webindia123.com/news/Articles/India/20260910/4496763.html" rel="noopener">Delhi consumer commission ruling, Sep 2026</a></li>
+            <li><a href="https://eparlib.sansad.in/bitstream/123456789/3018042/1/AU2481_5bIzKk.pdf" rel="noopener">Lok Sabha written answer, 15 Dec 2025</a></li>
+          </ol>
+        </div>
+        <div class="ui ui-panel score span-6 start-7" role="img" aria-label="Reported figures: 21.6 billion UPI payments in December 2025, 13.34 lakh complaints to the RBI Ombudsman in FY25, ₹100 a day owed after a missed reversal deadline, a ₹10,000 ATM debit that became a ₹59,600 payout, and 12.64 lakh UPI fraud cases in FY25">
+          <div class="score__bar"><span>The size of the problem</span><span class="score__meta">reported, not Fendr's data</span></div>
+          <ul class="score__rows">
+            <li><span class="score__name">UPI payments in one month, Dec 2025 <sup>1</sup></span><b>21.6 bn</b><span class="score__tag">reported</span></li>
+            <li><span class="score__name">Complaints to the RBI Ombudsman, FY25 <sup>2</sup></span><b>13.34 lakh</b><span class="score__tag">reported</span></li>
+            <li><span class="score__name">Paid to the customer for each day a failed payment stays unreversed <sup>3</sup></span><b>₹100</b><span class="score__tag">rule, checked</span></li>
+            <li><span class="score__name">Payout after an unreversed ₹10,000 ATM debit went to a consumer court <sup>4</sup></span><b>₹59,600</b><span class="score__tag">reported</span></li>
+            <li><span class="score__name">UPI fraud cases, FY25 <sup>5</sup></span><b>12.64 lakh</b><span class="score__tag">reported</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -356,6 +385,56 @@
     </div>
   </section>
 
+  <section class="section" id="examples" aria-labelledby="examples-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="examples-h">Three worked cases from the desk</h2>
+        <p class="span-6 start-7">Each case is synthetic: fictional merchants, providers and customers. Open any of them in the live desk and follow the same steps.</p>
+      </div>
+      <div class="ex">
+        <article class="ex__card">
+          <div class="ex__top"><span class="ex__id">C-0053 · UPI</span><span class="ex__tag">synthetic</span></div>
+          <h3>Debited, but the order never confirmed</h3>
+          <dl class="ex__dl">
+            <div><dt>Amount</dt><dd>₹1,120, Tamarind Basket</dd></div>
+            <div><dt>Clock</dt><dd>T+5: reverse by 26 Nov, then ₹100 a day</dd></div>
+            <div><dt>Rule</dt><dd>RBI turnaround-time circular <span class="ex__ok">✓ checked</span></dd></div>
+            <div><dt>Next step</dt><dd><span class="ex__call ex__call--refund">↺ Refund</span> any ops agent can approve up to ₹5,000</dd></div>
+          </dl>
+          <a class="link" href="/desk/cases/C-0053">Open C-0053 in the desk</a>
+        </article>
+        <article class="ex__card">
+          <div class="ex__top"><span class="ex__id">C-0077 · Card</span><span class="ex__tag">synthetic</span></div>
+          <h3>A ₹62,999 chargeback: "not as described"</h3>
+          <dl class="ex__dl">
+            <div><dt>Claim</dt><dd>Mastercard 4853, Voltwick Electronics</dd></div>
+            <div><dt>Reply due</dt><dd>2 Dec <span class="ex__verify">? verify</span></dd></div>
+            <div><dt>Win chance</dt><dd><b>Weak</b> (modeled): delivered with an OTP, but silver sent when grey was listed</dd></div>
+            <div><dt>Next step</dt><dd>A person weighs fighting against refunding; above ₹25,000, two people approve</dd></div>
+          </dl>
+          <a class="link" href="/desk/cases/C-0077">Open C-0077 in the desk</a>
+        </article>
+        <article class="ex__card">
+          <div class="ex__top"><span class="ex__id">C-0065 · AI agent</span><span class="ex__tag">synthetic</span></div>
+          <h3>A shopping agent spent ₹3,666 on a ₹3,000 limit</h3>
+          <dl class="ex__dl">
+            <div><dt>Mandate</dt><dd>₹3,000 cap, signed by the customer</dd></div>
+            <div><dt>Found by</dt><dd>Code, reading the mandate, not the AI</dd></div>
+            <div><dt>Win chance</dt><dd><b>Weak</b> (modeled): the agent went over the limit, and the guard flagged it</dd></div>
+            <div><dt>Next step</dt><dd><span class="ex__call ex__call--refund">↺ Refund</span> likely; the log shows who acted outside the mandate</dd></div>
+          </dl>
+          <a class="link" href="/desk/cases/C-0065">Open C-0065 in the desk</a>
+        </article>
+        <article class="ex__card ex__card--open">
+          <div class="ex__top"><span class="ex__id">Pilot results</span><span class="ex__tag ex__tag--open">none yet</span></div>
+          <h3>Real results appear here after the pilot</h3>
+          <p>Time to an evidence pack, replies sent before the deadline, and disputes won or refunded, measured on a design partner's own cases and shared with their permission.</p>
+          <a class="link" href="pricing.html">How the pilot works</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="partners" aria-labelledby="partners-h">
     <div class="wrap">
       <div class="grid grid--top">
@@ -432,7 +511,7 @@
           <a class="nav__logo" href="#top"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
           <p class="footer__lede">A dispute and complaint desk for merchants on UPI and cards.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="product.html">The desk</a></li><li><a href="/desk">Live desk</a></li><li><a href="agent-payments.html">Agent payments</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Build</h3><ul><li><a href="developers.html">Developers</a></li><li><a href="trust.html">Trust</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="brand.html">Brand</a></li><li><a href="#contact">Contact</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
