@@ -1,0 +1,20 @@
+{"id": "Q01", "kind": "exact", "question": "How long does a bank have to reverse a failed UPI payment to a merchant?", "expected": ["R-UPI-P2M-TAT"], "related": []}
+{"id": "Q02", "kind": "paraphrase", "question": "A customer sent money to a friend on UPI. It left their account but the friend never got it. By when must it come back?", "expected": ["R-UPI-P2P-TAT"], "related": []}
+{"id": "Q03", "kind": "exact", "question": "What happens if the merchant does not answer a UDIR complaint in time?", "expected": ["R-UDIR-AUTO-CB"], "related": []}
+{"id": "Q04", "kind": "paraphrase", "question": "The customer says they never made this payment and someone else must have used their account. What should the desk do?", "expected": ["R-FRAUD-LANE"], "related": ["R-RBI-LIABILITY"]}
+{"id": "Q05", "kind": "exact", "question": "What is Visa reason code 10.4 and how long does the merchant have to reply?", "expected": ["R-VISA-104"], "related": ["R-PSP-NOTICE", "R-VISA-DAYCOUNT"]}
+{"id": "Q06", "kind": "paraphrase", "question": "The parcel arrived but looked nothing like the photos, and the customer disputed it on their Mastercard. Which rule applies?", "expected": ["R-MC-4853"], "related": []}
+{"id": "Q07", "kind": "exact", "question": "Mastercard chargeback for no cardholder authorization: what is the merchant's deadline?", "expected": ["R-MC-4837"], "related": ["R-PSP-NOTICE"]}
+{"id": "Q08", "kind": "paraphrase", "question": "Does a Rs 10,000 AutoPay debit need the customer's PIN, and how much warning must the customer get before it?", "expected": ["R-EMANDATE"], "related": []}
+{"id": "Q09", "kind": "exact", "question": "What is the most a merchant can take under UPI Reserve Pay?", "expected": ["R-RESERVE-PAY"], "related": []}
+{"id": "Q10", "kind": "paraphrase", "question": "The ATM took the money from the account but no cash came out. How soon must the bank fix it?", "expected": ["R-ATM-TAT"], "related": []}
+{"id": "Q11", "kind": "exact", "question": "What dispute ratio puts a merchant into Visa's monitoring program?", "expected": ["R-VISA-VAMP"], "related": ["R-DISPUTE-RATIO"]}
+{"id": "Q12", "kind": "paraphrase", "question": "If a customer's AI shopping assistant buys something with their Visa card, who is responsible for that purchase?", "expected": ["R-VISA-AGENT"], "related": ["R-VISA-CE-AGENT"]}
+{"id": "Q13", "kind": "exact", "question": "Can Compelling Evidence 3.0 use the login ID from an agentic payment provider?", "expected": ["R-VISA-CE-AGENT"], "related": ["R-VISA-104", "R-VISA-AGENT"]}
+{"id": "Q14", "kind": "paraphrase", "question": "The customer cancelled their bank auto-debit mandate, but their account was still debited. Who must fix it, and how fast?", "expected": ["R-NACH-REVOKED"], "related": ["R-NACH-DISPUTE"]}
+{"id": "Q15", "kind": "paraphrase", "question": "A wallet payment to our shop failed but the money left the customer's wallet. Both use the same wallet company. When is it due back?", "expected": ["R-PPI-ONUS-TAT"], "related": ["R-PPI-OFFUS"]}
+{"id": "Q16", "kind": "paraphrase", "question": "The card bank warned us before filing a chargeback. How quickly should we act, and why does it matter?", "expected": ["R-PREDISPUTE-ALERT"], "related": ["R-DISPUTE-RATIO"]}
+{"id": "Q17", "kind": "paraphrase", "question": "We told a customer they would get their money back by Friday. Does the desk track that?", "expected": ["R-MERCHANT-REFUND-SLA"], "related": []}
+{"id": "Q18", "kind": "exact", "question": "How much can a family member spend through UPI Circle full delegation?", "expected": ["R-UPI-CIRCLE"], "related": []}
+{"id": "Q19", "kind": "not_in_corpus", "question": "What is the GST rate on payment gateway fees?", "expected": [], "related": []}
+{"id": "Q20", "kind": "not_in_corpus", "question": "Which KYC documents does a PSP need to onboard a new merchant?", "expected": [], "related": []}

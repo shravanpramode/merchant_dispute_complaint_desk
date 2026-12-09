@@ -18,7 +18,7 @@ A prototype exploring how a merchant's operations team could resolve UPI and car
 - eNACH (bank-account auto-debit), net banking and wallets.
 - Pre-dispute alerts (a card bank's warning before it files a chargeback).
 
-**Status:** Day 1 build done (3 Dec 2026), plus a pilot website with light and dark modes and a brand kit (5 to 10 Dec). The Day 2 work is still to come: retrieval, golden set, evals, model comparison, metrics and the proof pack. See [PRD.md](PRD.md), [PLAN.md](PLAN.md) and [BUILD_LOG.md](BUILD_LOG.md).
+**Status:** Day 1 build done (3 Dec 2026), plus a pilot website with light and dark modes and a brand kit (5 to 10 Dec). Day 2 has started: rules retrieval is built and measured (10 Dec). Still to come: golden set, evals, model comparison, metrics and the proof pack. See [PRD.md](PRD.md), [PLAN.md](PLAN.md) and [BUILD_LOG.md](BUILD_LOG.md).
 
 ## Run it
 
@@ -28,7 +28,7 @@ By hand, in PowerShell from the project folder:
 
 ```powershell
 .venv\Scripts\python -m scripts.init_db        # builds data/desk.db: rules table + 178 synthetic cases, prints counts
-.venv\Scripts\python -m pytest -q              # 46 checks, no AI calls
+.venv\Scripts\python -m pytest -q              # 51 checks, no AI calls
 .venv\Scripts\python -m uvicorn api.main:app   # REST API; docs at http://127.0.0.1:8000/docs (every path under /v1)
 npm.cmd --prefix web run dev                       # website at http://localhost:3000, desk at http://localhost:3000/desk (needs the API running)
 ```
@@ -59,6 +59,7 @@ The Newman "Flows" folder resets the demo data first, then runs the following:
 | Spend guard | `desk/spend_guard.py` | Checks each AI-agent payment against the customer's mandate (7 checks), issues a signed receipt and logs it in a hash chain. |
 | Evidence and win-chance | `desk/evidence.py`, `desk/win_chance.py` | One evidence pack per case; a modeled strong / medium / weak score with reasons. |
 | Reason codes, connectors | `desk/reason_codes.py`, `desk/connectors.py` | One reason-code list across networks and PSPs; mock order, courier and helpdesk connectors. |
+| Rules retrieval (RAG) | `desk/retrieval/`, `evals/run_retrieval.py` | The "Ask the rules" box: finds rules by meaning and keywords, then answers only from them, with a citation, or says "not found". Three search methods measured on 20 questions; see [docs/retrieval_decision.md](docs/retrieval_decision.md). |
 | API, MCP, Postman | `api/main.py`, `mcp_server/`, `postman/`, `openapi/` | One logic core, several doors. |
 | Pilot website | `site/` | The public-facing pilot site: twelve static pages (including Brand and a preview of the feature animations), light and dark modes, and a scrolling prototype notice. The web app copies it in when it starts, so it opens at http://localhost:3000 and its "Live desk" link reaches the desk. Edit it in `site/` and rebuild with `.venv\Scripts\python site/tools/build_pages.py`; see [docs/website_sections.md](docs/website_sections.md). |
 | Web app | `web/` | The desk screens under `/desk`: queue, case detail, approvals, new case, agent payments, rules. It also serves the website at `/` (copied from `site/` by `web/scripts/sync-site.mjs`). |

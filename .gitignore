@@ -60,3 +60,6 @@ design/brand/kit/from-recraft/
 design/logo/final/fendr-brand_tweaked_amber/
 design/logo/to finalize/
 design/logo/review/
+
+# local embedding model for rules retrieval (downloaded once)
+.cache/

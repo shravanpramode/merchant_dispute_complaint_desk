@@ -36,12 +36,13 @@ Built from a full check of `CLAUDE.md`, `PLAN.md` (Part B, Part C), `BUILD_LOG.m
 
 ## Step 1. Day 2 of the build plan (none of it exists yet)
 
-**1.1 Rules retrieval with citations** (PLAN Day 2, 09:00)
-- [ ] **C:** a rules corpus generated from `data/rules.csv`.
-- [ ] **C:** three search methods: keyword (BM25), hybrid (meaning plus keyword) and tree-style.
-- [ ] **C:** an "Ask the rules" box on the desk's Rules page. Every answer cites a rule ID and its source.
-- [ ] **C:** 20 rule questions, a measured comparison table, and `docs/retrieval_decision.md`.
-- [ ] **You:** check 5 citations by hand against the source.
+**1.1 Rules retrieval with citations** (PLAN Day 2, 09:00): built 10 Dec 2026
+- [x] **C:** a rules corpus generated from `data/rules.csv` (`data/corpus/`).
+- [x] **C:** three search methods: keyword (BM25), hybrid (meaning plus keyword) and tree-style.
+- [x] **C:** an "Ask the rules" box on the desk's Rules page. Every answer cites a rule ID and its source.
+- [x] **C:** 20 rule questions, a measured comparison table, and `docs/retrieval_decision.md`. Measured: hybrid 20 of 20, tree-style 19, keyword 18.
+- [ ] **You:** check 5 citations by hand against the source (the list is at the end of `docs/retrieval_decision.md`), and review the 20 questions' expected rules.
+- [ ] **C, in step 2:** test whether hybrid's embedding model (about 65 MB, 12 s start-up) fits on Vercel; if not, the hosted box falls back to keyword automatically.
 
 **1.2 Golden set, evals and scorecard** (PLAN Day 2, 10:30)
 - [ ] **C:** draft `evals/golden_set.jsonl`, about 80 cases:

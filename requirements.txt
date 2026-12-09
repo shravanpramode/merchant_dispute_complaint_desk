@@ -16,11 +16,12 @@ pandas>=2.2
 
 # Retrieval (rules corpus)
 rank-bm25>=0.2.2         # chunked keyword retrieval baseline (no embeddings API needed)
+fastembed>=0.9           # local embedding model for hybrid retrieval (BAAI/bge-small-en-v1.5, downloaded once; no account)
 
 # Data, config, tests
 faker>=26.0              # synthetic, fictional data only
 pyyaml>=6.0              # autonomy policy file
 python-dotenv>=1.0       # reads .env without printing the key
 pytest>=8.2              # eval runner and refusal tests
-# Added later in the sprint: fastembed (Day 2 retrieval), psycopg[binary] (Supabase, Day 2 deploy)
+# Added later in the sprint: psycopg[binary] (Supabase, Day 2 deploy)
 pypdf>=5.0               # reads rulebook PDFs to verify rules

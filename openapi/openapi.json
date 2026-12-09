@@ -1359,6 +1359,64 @@
         }
       }
     },
+    "/v1/rules/ask": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Ask Rules",
+        "description": "Answers a rules question only from the rules table, citing rule IDs, or says \"not found\".\nUses one small AI call (about US$0.0003), so it needs the demo passcode when one is set.",
+        "operationId": "ask_rules_v1_rules_ask_post",
+        "parameters": [
+          {
+            "name": "x-demo-passcode",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-Passcode"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/rules/{rule_id}": {
       "get": {
         "tags": [
@@ -1810,6 +1868,41 @@
           "message"
         ],
         "title": "AlertIn"
+      },
+      "AskIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question",
+            "examples": [
+              "How long does a bank have to reverse a failed UPI payment to a merchant?"
+            ]
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "keyword",
+                  "hybrid",
+                  "tree"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method",
+            "description": "Leave empty for the chosen method (hybrid)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskIn"
       },
       "Attachment": {
         "properties": {

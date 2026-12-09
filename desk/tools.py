@@ -5,7 +5,6 @@ Every tool reads records or computes facts; none moves money. Decisions that mov
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 
 from desk import evidence, rules_engine
@@ -92,19 +91,17 @@ def check_deadline(conn: sqlite3.Connection, case_id: str, case_type: str) -> di
 
 
 def get_rule(conn: sqlite3.Connection, rule_id: str | None = None, query: str | None = None) -> dict:
-    """Look up a rule by id, or by keywords (simple keyword match; the retrieval comparison replaces this on Day 2)."""
+    """Look up a rule by id, or search by words with BM25 keyword ranking (desk/retrieval/keyword.py).
+    BM25 is used here, not the hybrid method, because it is instant and needs no model loaded inside the agent
+    or MCP server; the "Ask the rules" box uses hybrid (see docs/retrieval_decision.md)."""
+    from desk.retrieval import keyword
     cols = "id, role, title, value, citation, source_url, status, plain_summary"
     if rule_id:
         r = conn.execute(f"SELECT {cols} FROM rules WHERE id=?", (rule_id,)).fetchone()
         return {"rules": [dict(r)] if r else [], "note": None if r else f"No rule {rule_id}"}
-    words = {w for w in re.findall(r"[a-z0-9.]+", (query or "").lower()) if len(w) > 2}
-    scored = []
-    for r in conn.execute(f"SELECT {cols} FROM rules"):
-        text = f"{r['id']} {r['title']} {r['value']} {r['plain_summary']}".lower()
-        s = sum(1 for w in words if w in text)
-        if s:
-            scored.append((s, dict(r)))
-    return {"rules": [r for _, r in sorted(scored, key=lambda x: -x[0])[:3]]}
+    ids = keyword.search(query or "", k=3)["rule_ids"]
+    found = {r["id"]: dict(r) for r in conn.execute(f"SELECT {cols} FROM rules")}
+    return {"rules": [found[i] for i in ids if i in found]}
 
 
 def build_packet(conn: sqlite3.Connection, case_id: str) -> dict:

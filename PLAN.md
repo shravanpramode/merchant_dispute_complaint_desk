@@ -543,10 +543,10 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 **Done when:** code committed.
 
 ### Day 2, 09:00–10:30: rules retrieval with citations
-- [ ] `desk/retrieval/keyword.py` (BM25), `desk/retrieval/hybrid.py` (0.7 meaning + 0.3 keyword, HelloPM), `desk/retrieval/tree.py` (tree-style)
-- [ ] "Ask the rules" box on the Rules page; every answer cites a rule ID and source
-- [ ] `evals/retrieval_questions.jsonl` (20) and `evals/results/retrieval_comparison.md` (measured)
-- [ ] `docs/retrieval_decision.md`: the three methods, results, decision factors (accuracy, citation correctness, latency, cost, setup effort, explainability) and the method chosen, written for a pitch slide
+- [x] `desk/retrieval/keyword.py` (BM25), `desk/retrieval/hybrid.py` (0.7 meaning + 0.3 keyword, HelloPM), `desk/retrieval/tree.py` (tree-style)
+- [x] "Ask the rules" box on the Rules page; every answer cites a rule ID and source
+- [x] `evals/retrieval_questions.jsonl` (20) and `evals/results/retrieval_comparison.md` (measured)
+- [x] `docs/retrieval_decision.md`: the three methods, results, decision factors (accuracy, citation correctness, latency, cost, setup effort, explainability) and the method chosen, written for a pitch slide
 **You do:** check 5 citations by hand against the source.
 **Done when:** retrieval comparison table exists with measured numbers.
 

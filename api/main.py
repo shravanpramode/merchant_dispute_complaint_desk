@@ -20,6 +20,8 @@ import hashlib
 import hmac
 import json
 import os
+import threading
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -31,7 +33,24 @@ from pydantic import BaseModel, Field
 from desk import (actions, config, connectors, db, intake, presort, reason_codes, rules_engine, spend_guard, tools,
                   win_chance)
 
+@asynccontextmanager
+async def lifespan(_app):
+    # Load the rules-search embedding model in the background (about 12 s), so the first rules question is quick.
+    threading.Thread(target=_warm_rules_search, daemon=True).start()
+    yield
+
+
+def _warm_rules_search():
+    try:
+        from desk.retrieval import hybrid
+        if hybrid.available():
+            hybrid.warm_up()
+    except Exception:  # noqa: BLE001 - a failed warm-up only makes the first question slower
+        pass
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Fendr: Merchant Dispute and Complaint Desk API",
     version="0.2.0",
     description=f"{config.HONESTY_LINE} UPI, card, net banking, wallet and eNACH disputes, failed payments and mandate complaints "
@@ -399,6 +418,23 @@ def rules(c=Depends(conn)):
 @r.get("/rules/search", tags=["rules"])
 def search_rules(q: str, c=Depends(conn)):
     return tools.get_rule(c, query=q)
+
+
+class AskIn(BaseModel):
+    question: str = Field(..., min_length=3, max_length=500, examples=["How long does a bank have to reverse a failed UPI payment to a merchant?"])
+    method: Literal["keyword", "hybrid", "tree"] | None = Field(None, description="Leave empty for the chosen method (hybrid).")
+
+
+@r.post("/rules/ask", tags=["rules"])
+def ask_rules(body: AskIn, x_demo_passcode: str | None = Header(None)):
+    """Answers a rules question only from the rules table, citing rule IDs, or says "not found".
+    Uses one small AI call (about US$0.0003), so it needs the demo passcode when one is set."""
+    _passcode(x_demo_passcode)
+    from desk.retrieval import answer
+    try:
+        return answer.ask(body.question, method=body.method or answer.DEFAULT_METHOD)
+    except Exception as e:  # noqa: BLE001 - e.g. no API key: fail safely, never invent an answer
+        raise HTTPException(503, f"The rules assistant is unavailable ({type(e).__name__}). Browse the table below instead.")
 
 
 @r.get("/rules/{rule_id}", tags=["rules"])

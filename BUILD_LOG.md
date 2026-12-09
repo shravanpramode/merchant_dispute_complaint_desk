@@ -301,3 +301,32 @@ A running record of what was built, what I decided, and what confused me. It bec
 
 ### Still not built (Day 2 of the plan)
 Retrieval, golden set, evals, judge, refusal tests, scorecard, model comparison, traces page, rules-change alert, metrics, n8n W2 and W3, and the proof pack documents. The full list is in PLAN.md Part B.
+
+## 10 Dec 2026, later: Day 2 block 1, rules retrieval with citations
+
+### What was built
+- **A rules corpus.** `desk/retrieval/corpus.py` builds it from `data/rules.csv`, in the table's own words, not rulebook text. It has two shapes:
+  - 61 chunks for search;
+  - a six-section tree for tree-style search.
+  - Readable copies are in `data/corpus/`.
+- **Three search methods, sharing one answer step:**
+  - keyword (BM25);
+  - hybrid: 0.7 × meaning match from a small local embedding model + 0.3 × keyword;
+  - tree-style: the AI picks a section, then a rule.
+  - The answer step may only use the rules found, must cite them, and says "not found" otherwise. Code blocks any answer without a citation.
+- **"Ask the rules" box** on the desk's Rules page, through a new endpoint, `POST /v1/rules/ask`. It needs the demo passcode once one is set, because it spends a little on AI.
+- **Measured comparison** on 20 questions, in `evals/results/retrieval_comparison.md`:
+  - hybrid 20 of 20, tree-style 19, keyword 18;
+  - all three said "not found" for the two questions outside the rules;
+  - the whole run cost about US$0.02.
+- **The triage agent's `get_rule` tool** now uses BM25 instead of a simple word count.
+- 5 new offline tests (51 in total).
+
+### What I decided
+- **Hybrid for the box, keyword as the automatic fallback.** The reasons are in `docs/retrieval_decision.md`.
+- **Tree-style parked.** Its strength is long, structured rulebooks, which this 36-row table is not.
+
+### What could confuse me later
+- **Hybrid needs a one-time model download** (about 65 MB, into `.cache/`, git-ignored) and about 12 s to load. The API loads it in the background when it starts.
+- **Whether it fits on Vercel is not yet known.** That is tested in hosting prep.
+- **The 20 questions were drafted by the builder.** Their expected rules need my review, like the golden set.
