@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <title>Fendr agent payments: dispute evidence for AI-agent payments</title>
 <meta name="description" content="How Fendr turns an AI agent's mandate, spend-guard checks and log into dispute evidence, shown on a synthetic case where an agent paid over its limit.">
 <meta property="og:type" content="website">
@@ -40,6 +41,16 @@
   --display-tracking: -0.03em;
   --display-tracking-xl: -0.04em;
   --ly-scale: 0.98;
+  color-scheme: dark;
+}
+/* light mode (theme.js sets <html data-theme="light">): paper ground, ink text, Sage 600 for links and the
+   main button (the brand's sage on light); the inverse bands and the footer turn dark ink */
+html[data-theme="light"] {
+  --p-bg: #f6f5f0; --p-surface: #ebeae4; --p-ink: #1c1c1c; --p-muted: #5c5d58;
+  --p-accent: #617760; --p-accent-ink: #ffffff; --p-action: #617760; --p-action-ink: #ffffff;
+  --p-inv-bg: #1c1c1c; --p-inv-surface: #262626; --p-inv-ink: #f1f1ef; --p-inv-muted: #a3a49f;
+  --p-inv-accent: #8fa68e; --p-inv-accent-ink: #1c1c1c; --p-inv-action: #8fa68e; --p-inv-action-ink: #1c1c1c;
+  color-scheme: light;
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
@@ -70,11 +81,12 @@
       <div class="nav__item"><a class="nav__link" href="trust.html">Trust</a></div>
       <div class="nav__item"><a class="nav__link" href="pricing.html">Pricing</a></div>
     </nav>
-    <a class="nav__logo" href="index.html"><img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
+    <a class="nav__logo" href="index.html"><img class="logo-on-dark" src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"><img class="logo-on-light" src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto"></a>
     <div class="nav__actions">
       <a class="nav__link" href="/desk">Live desk</a>
       <a class="nav__link" href="about.html">About</a>
       <a class="btn btn--primary" href="mailto:pilot@fendr.example?subject=Fendr%20pilot">Request a pilot</a>
+      <button class="theme-btn" type="button" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode"><svg class="theme-btn__sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg><svg class="theme-btn__moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.4 12.6A6.9 6.9 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9z"/></svg></button>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the website copied in from ../site by scripts/sync-site.mjs (edit it in ../site)
+/public/*
+!/public/brand/

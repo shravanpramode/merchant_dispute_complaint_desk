@@ -269,3 +269,35 @@ A running record of what was built, what I decided, and what confused me. It bec
 - **Built:** a comparison of seven drawing styles (`site/machines-styles.html`), then all ten feature machines in the chosen "Studio" style (`site/machines.html`, `site/js/studio.js`).
 - **Decided:** a mix of the airy line style and the sage style. Sage is kept to lights and panels so the page doesn't look green. Plain canvas code was used instead of 3D, because it is lighter, calmer, and needs no library.
 - **Learned:** the first 3D version showed the right things but was tiring to look at. Fewer colors, thin lines, and more white space made the same story easier to follow.
+
+## 10 Dec 2026: light mode for the website
+
+### What was built
+- **Light mode on all 12 pages,** with one sun/moon button at the top right of the header (it stays in the bar on phones). Paper ground, ink text, Sage 600 for links and the main button; the inverse bands and the footer turn dark ink. The header logo swaps to the ink version.
+- **The choice is remembered** on the visitor's device (browser storage, nothing sent anywhere). Dark stays the default. A small script in each page's head sets the mode before the page draws, so it never flashes the wrong mode.
+- **Fixed colors redone for paper:** status tags, worked-case labels, hero card shadows, screenshots, machine previews. The home-page "paper trail" drawing now redraws in the new colors when you switch.
+
+### What I decided
+- **Default to dark,** because it is the brand's main look; light is a choice.
+
+### What surprised me
+- **An automatic contrast check found a dark-mode bug too:** the "Approve" button text in the home-page desk mock was greyed out by a broader rule in both modes. Fixed while adding light mode.
+
+## 10 Dec 2026: full check of the build, and the website joined to the desk
+
+### What was wrong, and is now fixed
+- **"Live desk" gave an error page.** The website ran on its own file server (port 4321), and `/desk` lives in the Next.js app (port 3000); the two were only to be joined when hosted. Now the web app copies the website in each time it starts or builds (`web/scripts/sync-site.mjs`) and shows it at `/`, so http://localhost:3000 is the website and its "Live desk" link opens the desk, the same as it will on Vercel. The copies are git-ignored; the website is still edited in `site/`.
+- **Website claims corrected:**
+  - the golden set showed "80, in review", but it is not built yet; it now says "0 of 80, not built yet";
+  - Postman checks updated from 29 to 31 (measured today: 31 requests, 40 checks, 0 failures);
+  - the MCP server's six tools are no longer called "read-only": five only read, and `build_packet` adds a draft evidence pack.
+- **README** now says how to open the website and the desk from one address.
+
+### Checked and working (measured 10 Dec 2026)
+- 46 Python tests pass. Newman: 31 requests, 40 checks, 0 failures (it includes one live AI triage call).
+- Website: 32 links and 57 files on 13 pages, none broken; every page passes a text-contrast check in light and dark mode.
+- Desk: all screens load, and every API call they use answers, except `/v1/metrics/funnel` (Day 2, not built).
+- The web app's production build (the one Vercel runs) succeeds; the MCP server loads.
+
+### Still not built (Day 2 of the plan)
+Retrieval, golden set, evals, judge, refusal tests, scorecard, model comparison, traces page, rules-change alert, metrics, n8n W2 and W3, and the proof pack documents. The full list is in PLAN.md Part B.

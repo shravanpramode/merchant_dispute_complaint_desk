@@ -17,9 +17,10 @@ export default function DeskNav() {
   return (
     <header className="sticky top-0 z-10 border-b border-ink-2 bg-ink text-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/" aria-label="Fendr home">
+        {/* a plain link: the home page is the static website, not a Next.js page */}
+        <a href="/" aria-label="Fendr website">
           <Logo dark />
-        </Link>
+        </a>
         <nav className="flex flex-wrap gap-1 text-sm">
           {LINKS.map((l) => {
             const active = l.href === "/desk" ? path === "/desk" || path.startsWith("/desk/cases") : path.startsWith(l.href);

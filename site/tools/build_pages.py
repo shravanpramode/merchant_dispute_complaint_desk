@@ -14,6 +14,15 @@ SITE = Path(__file__).resolve().parents[1]
 KIT = SITE.parent / "design" / "brand" / "kit"  # the brand kit, built by design/brand/tools/build_kit.py
 LOGO = ('<img src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" '
         'style="height:26px;width:auto">')
+# the header's logo: the cream one on the dark ground, the ink one in light mode (the footer stays dark in both)
+HEAD_LOGO = ('<img class="logo-on-dark" src="assets/brand/logo/fendr-horizontal-dark.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto">'
+             '<img class="logo-on-light" src="assets/brand/logo/fendr-horizontal-light-sage.svg" alt="Fendr" width="80" height="26" style="height:26px;width:auto">')
+# one button for light and dark mode (theme.js): a sun shows in dark mode, a moon in light mode
+THEME_BTN = ('<button class="theme-btn" type="button" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode">'
+             '<svg class="theme-btn__sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/>'
+             '<path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg>'
+             '<svg class="theme-btn__moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.4 12.6A6.9 6.9 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9z"/></svg>'
+             '</button>')
 
 
 def sync_brand():
@@ -51,6 +60,16 @@ ROOT = """:root {
   --display-tracking: -0.03em;
   --display-tracking-xl: -0.04em;
   --ly-scale: 0.98;
+  color-scheme: dark;
+}
+/* light mode (theme.js sets <html data-theme="light">): paper ground, ink text, Sage 600 for links and the
+   main button (the brand's sage on light); the inverse bands and the footer turn dark ink */
+html[data-theme="light"] {
+  --p-bg: #f6f5f0; --p-surface: #ebeae4; --p-ink: #1c1c1c; --p-muted: #5c5d58;
+  --p-accent: #617760; --p-accent-ink: #ffffff; --p-action: #617760; --p-action-ink: #ffffff;
+  --p-inv-bg: #1c1c1c; --p-inv-surface: #262626; --p-inv-ink: #f1f1ef; --p-inv-muted: #a3a49f;
+  --p-inv-accent: #8fa68e; --p-inv-accent-ink: #1c1c1c; --p-inv-action: #8fa68e; --p-inv-action-ink: #1c1c1c;
+  color-scheme: light;
 }"""
 
 
@@ -66,6 +85,7 @@ def head(title, desc, page_css="", fragments=(), moment=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:type" content="website">
@@ -119,11 +139,12 @@ def header(current):
     <nav class="nav__links" aria-label="Main">
 {links}
     </nav>
-    <a class="nav__logo" href="index.html">{LOGO}</a>
+    <a class="nav__logo" href="index.html">{HEAD_LOGO}</a>
     <div class="nav__actions">
       <a class="nav__link" href="{DESK}">Live desk</a>
       <a class="nav__link" href="about.html"{about_cur}>About</a>
       <a class="btn btn--primary" href="{PILOT}">Request a pilot</a>
+      {THEME_BTN}
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -511,8 +532,8 @@ page("pricing.html", "Fendr pricing: free sandbox and design-partner pilot",
 # ------------------------------------------------------------------------------------------------- developers
 dev_body = hero(
     "API, webhooks and MCP tools for the dispute desk",
-    "One REST API at /v1 behind every screen, signed and deduplicated webhooks for payment providers, and an MCP server with six read-only tools for AI assistants.",
-    [("API", "REST at /v1, OpenAPI file"), ("Webhooks", "HMAC-signed, idempotent"), ("MCP tools", "6, read-only"), ("Postman checks", "29 of 29 pass")],
+    "One REST API at /v1 behind every screen, signed and deduplicated webhooks for payment providers, and an MCP server with six tools for AI assistants: five only read, and one adds a draft evidence pack.",
+    [("API", "REST at /v1, OpenAPI file"), ("Webhooks", "HMAC-signed, idempotent"), ("MCP tools", "6; 5 read-only"), ("Postman checks", "31 of 31 pass")],
 ) + """  <section class="section" id="webhooks" aria-labelledby="webhooks-h">
     <div class="wrap">
       <div class="section-head">
@@ -558,7 +579,7 @@ dev_body = hero(
           """ + mock_rows("Built and planned", "integrations", [
               ("REST API and OpenAPI file", "Built", "in the repo", ""),
               ("Signed, idempotent webhooks", "Built", "3 test providers", ""),
-              ("MCP server, 6 tools", "Built", "read-only", ""),
+              ("MCP server, 6 tools", "Built", "5 read-only", ""),
               ("n8n intake and sentinel flows", "Built", "practice guides", ""),
               ("Real provider connectors", "Planned", "after the pilot", "open"),
               ("Order, courier and helpdesk", "Planned", "mock for now", "open"),
@@ -569,7 +590,7 @@ dev_body = hero(
   </section>
 """
 page("developers.html", "Fendr developers: API, webhooks and MCP tools for the dispute desk",
-     "The Fendr REST API, signed and idempotent provider webhooks, and an MCP server with six read-only tools for AI assistants.",
+     "The Fendr REST API, signed and idempotent provider webhooks, and an MCP server with six tools for AI assistants: five only read, and one adds a draft evidence pack.",
      "developers.html", dev_body, fragments=("code",),
      page_css="  #webhooks .panel { --p-h: 380px; }\n  #webhooks .card--open > .panel { margin-top: 0; }\n  #mcp .score { min-height: 420px; }")
 
@@ -631,9 +652,9 @@ about_body = hero(
         ("Rules table with sources", "36 rules", "17 checked", ""),
         ("Synthetic cases", "178", "16 types", ""),
         ("Automated checks", "46 pass", "pytest", ""),
-        ("Golden set", "80", "in review", "open"),
+        ("Golden set", "0 of 80", "not built yet", "open"),
         ("Practitioner conversations", "0", "5 to 10 planned", "open"),
-    ], "The build so far: a 36-rule table, 178 synthetic cases, 46 passing checks, an 80-case golden set in review and no practitioner conversations yet"),
+    ], "The build so far: a 36-rule table, 178 synthetic cases, 46 passing checks, an 80-case golden set planned but not built yet, and no practitioner conversations yet"),
 )
 about_body += split_section(
     "resources", "Resources from the build",
@@ -759,6 +780,7 @@ BRAND_CSS = """  .bk { min-height: 440px; display: grid; gap: 16px; align-conten
   .bk__mark { height: 150px; }
   .bk__sizes { display: flex; align-items: center; gap: 24px; padding: 14px 18px; background: #1c1c1c; border-radius: 4px; }
   .bk__cap { margin-left: auto; color: var(--u-muted); font: 400 13px/1 var(--ui-mono); }
+  .bk__sizes .bk__cap { color: #9a9b96; }
   .bk__paper { background: #f6f5f0; border-radius: 4px; display: grid; place-items: center; height: 110px; }
   .bk__two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .bk__paper--sage { background: #8fa68e; overflow: hidden; }
@@ -910,6 +932,7 @@ MACH_CSS = """
   .vcard figcaption { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 4px; font-size: 15px; line-height: 1.45; }
   .vcard figcaption span:last-child { grid-column: 2; color: var(--muted); }
   .vcard__id { font: 500 13px/1.6 var(--font-mono); color: #b1c4b0; }
+  html[data-theme="light"] .vcard__id { color: #617760; }
   .mach-key { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font: 500 13px/1 var(--font-mono); color: var(--muted); }
   .mach-key li { display: inline-flex; align-items: center; gap: 6px; }
   .mach-key svg { width: 16px; height: 16px; }

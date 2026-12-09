@@ -42,9 +42,13 @@ export function mountTrail(frame) {
   const pauseBtn = frame.querySelector(".art-pause");
 
   let W = 0, H = 0, dpr = 1, rand, noise, parts = [], stack = [], t = 0, running = false, paused = false, raf = 0;
-  const ink = readColour(frame, "--ink", "#1c1c1c");
-  const ground = readColour(frame, "--art-ground", "#c8c5ba");
-  const snag = readColour(frame, "--art-snag", "#b4531c");
+  let ink, ground, snag;
+  function colours() { // read again when the site switches between light and dark mode (theme.js)
+    ink = readColour(frame, "--ink", "#1c1c1c");
+    ground = readColour(frame, "--art-ground", "#c8c5ba");
+    snag = readColour(frame, "--art-snag", "#b4531c");
+  }
+  colours();
 
   function railY(r) { return H * (0.14 + (r / (RAILS - 1)) * 0.72); }
   const stackX = () => W * 0.88;
@@ -170,6 +174,8 @@ export function mountTrail(frame) {
   new IntersectionObserver((entries) => {
     for (const e of entries) (e.isIntersecting ? start : stop)();
   }, { threshold: 0.1 }).observe(frame);
+
+  window.addEventListener("fendr:theme", () => { colours(); if (!running || paused || reduce) { reset(); still(); } });
 
   let rt = 0;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { reset(); still(); }, 120); }).observe(canvas);

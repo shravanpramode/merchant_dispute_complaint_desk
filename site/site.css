@@ -193,3 +193,41 @@ html[data-announce="on"] .nav { background: linear-gradient(var(--p-surface) 0 c
   .ex__card { scroll-snap-align: start; }
 }
 @media (max-width: 639px) { .hero__cta { flex-wrap: nowrap; } .hero__cta > .btn { flex: 1 1 0; min-width: 0; width: auto; padding-inline: 12px; } }
+
+/* ---------- light and dark mode (theme.js) ---------- */
+/* the toggle: one small square button at the top right, a sun in dark mode and a moon in light mode */
+.theme-btn { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--r-btn); background: transparent; color: var(--ink); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.theme-btn:hover { background: var(--line); border-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+.theme-btn svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity .3s var(--ease), transform .45s var(--ease); }
+.theme-btn__moon { opacity: 0; transform: rotate(-70deg) scale(.6); }
+html[data-theme="light"] .theme-btn__sun { opacity: 0; transform: rotate(70deg) scale(.6); }
+html[data-theme="light"] .theme-btn__moon { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .theme-btn svg { transition: none; } }
+/* on a tablet and a phone the button stays in the bar beside the main button, and leaves the open menu sheet */
+@media (max-width: 1023px) {
+  .nav:not(.is-open) .nav__actions > .theme-btn.theme-btn { display: grid; }
+  .nav.is-open .nav__actions > .theme-btn { display: none; }
+}
+@media (max-width: 639px) { .theme-btn { width: 44px; height: 44px; } }
+/* the header logo: cream on the dark ground, ink in light mode */
+html[data-theme="light"] .nav .logo-on-dark, html:not([data-theme="light"]) .nav .logo-on-light { display: none; }
+/* a short cross-fade while the mode changes, then the page's own transitions again */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
+
+/* fixed colors that were set for the dark ground, set again for paper */
+html[data-theme="light"] .ex__tag, html[data-theme="light"] .score__tag { background: rgb(97 119 96 / .14); color: #394938; }
+html[data-theme="light"] .ex__tag--open, html[data-theme="light"] .score__tag--open { background: rgb(168 72 26 / .1); color: #8a3a12; }
+html[data-theme="light"] .ex__call--refund, html[data-theme="light"] .ex__ok { color: #1f7a4d; }
+html[data-theme="light"] .ex__verify { color: #5b3fb0; }
+html[data-theme="light"] .ex__card { background: #ffffff; }
+html[data-theme="light"] .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(28 28 28 / .08), 0 22px 48px -24px rgb(28 28 28 / .28); }
+html[data-theme="light"] .ly-collage .pc:not(.pc-dark) { border: 1px solid rgb(28 28 28 / .08); background: #ffffff; }
+html[data-theme="light"] .shots img { box-shadow: 0 18px 40px -24px rgb(28 28 28 / .35); }
+/* the gate's button text stays ink on sage in both modes (.case__gate span would grey it) */
+.case__gate .case__btn { color: #1c1c1c; }
+/* the machine previews: a hairline and a soft shadow so the near-white drawings stand off the paper */
+html[data-theme="light"] .vcard .vstage { border-color: rgb(28 28 28 / .1); box-shadow: 0 1px 2px rgb(28 28 28 / .05), 0 16px 32px -22px rgb(28 28 28 / .25); }

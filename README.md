@@ -18,7 +18,7 @@ A prototype exploring how a merchant's operations team could resolve UPI and car
 - eNACH (bank-account auto-debit), net banking and wallets.
 - Pre-dispute alerts (a card bank's warning before it files a chargeback).
 
-**Status:** Day 1 build done (3 Dec 2026). The Day 2 work is still to come: retrieval, golden set, evals, model comparison, metrics and the proof pack. See [PRD.md](PRD.md), [PLAN.md](PLAN.md) and [BUILD_LOG.md](BUILD_LOG.md).
+**Status:** Day 1 build done (3 Dec 2026), plus a pilot website with light and dark modes and a brand kit (5 to 10 Dec). The Day 2 work is still to come: retrieval, golden set, evals, model comparison, metrics and the proof pack. See [PRD.md](PRD.md), [PLAN.md](PLAN.md) and [BUILD_LOG.md](BUILD_LOG.md).
 
 ## Run it
 
@@ -30,7 +30,7 @@ By hand, in PowerShell from the project folder:
 .venv\Scripts\python -m scripts.init_db        # builds data/desk.db: rules table + 178 synthetic cases, prints counts
 .venv\Scripts\python -m pytest -q              # 46 checks, no AI calls
 .venv\Scripts\python -m uvicorn api.main:app   # REST API; docs at http://127.0.0.1:8000/docs (every path under /v1)
-npm.cmd --prefix web run dev                       # web app at http://localhost:3000 (needs the API running)
+npm.cmd --prefix web run dev                       # website at http://localhost:3000, desk at http://localhost:3000/desk (needs the API running)
 ```
 
 More:
@@ -60,8 +60,8 @@ The Newman "Flows" folder resets the demo data first, then runs the following:
 | Evidence and win-chance | `desk/evidence.py`, `desk/win_chance.py` | One evidence pack per case; a modeled strong / medium / weak score with reasons. |
 | Reason codes, connectors | `desk/reason_codes.py`, `desk/connectors.py` | One reason-code list across networks and PSPs; mock order, courier and helpdesk connectors. |
 | API, MCP, Postman | `api/main.py`, `mcp_server/`, `postman/`, `openapi/` | One logic core, several doors. |
-| Pilot website | `site/` | The public-facing pilot site: ten static pages, including a Brand page, with a scrolling prototype notice. Open `site/index.html`; see [docs/website_sections.md](docs/website_sections.md) section 8. |
-| Web app | `web/` | Landing page, queue, case detail, approvals, new case, agent payments, rules. |
+| Pilot website | `site/` | The public-facing pilot site: twelve static pages (including Brand and a preview of the feature animations), light and dark modes, and a scrolling prototype notice. The web app copies it in when it starts, so it opens at http://localhost:3000 and its "Live desk" link reaches the desk. Edit it in `site/` and rebuild with `.venv\Scripts\python site/tools/build_pages.py`; see [docs/website_sections.md](docs/website_sections.md). |
+| Web app | `web/` | The desk screens under `/desk`: queue, case detail, approvals, new case, agent payments, rules. It also serves the website at `/` (copied from `site/` by `web/scripts/sync-site.mjs`). |
 | Practice guides | `docs/practice/` | Beginner guides, starting at `00_start_here.md`: call the API in Postman, create your own API (FastAPI, then n8n), and build the intake agent in n8n. |
 | Agents and APIs, explained | `docs/how_fendr_uses_agents_and_apis.md` | Where each agent and API is used, why, and whether the desk could work without it. |
 

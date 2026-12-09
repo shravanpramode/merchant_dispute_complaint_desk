@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync-site": "node scripts/sync-site.mjs",
+    "predev": "node scripts/sync-site.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-site.mjs",
     "build": "next build",
     "start": "next start"
   },

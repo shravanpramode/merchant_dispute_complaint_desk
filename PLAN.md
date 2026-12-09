@@ -538,7 +538,7 @@ Times are a guide, not a contract. At the start of each block I tell you in two 
 **Done when:** the Day 1 demo works in the browser at desktop and phone widths.
 
 ### Day 1, 18:30–19:30: buffer, commit, build log
-- [ ] Fix anything late; `BUILD_LOG.md` Day 1 entry (built, decided, confusing); commit; push only with your OK
+- [x] Fix anything late; `BUILD_LOG.md` Day 1 entry (built, decided, confusing); commit; push only with your OK
 **You do:** note what confused you.
 **Done when:** code committed.
 
